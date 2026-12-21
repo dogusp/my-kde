@@ -416,7 +416,9 @@ electron_menus() {
     if [[ "$(systemctl --user show-environment 2>/dev/null | grep -c '^ELECTRON_FORCE_WINDOW_MENU_BAR=1$')" == 0 ]]; then
         run systemctl --user set-environment ELECTRON_FORCE_WINDOW_MENU_BAR=1 || true
         run dbus-update-activation-environment --systemd ELECTRON_FORCE_WINDOW_MENU_BAR=1 >/dev/null 2>&1 || true
-        ok "Electron apps keep their menus in their windows (apps opened from now on)"
+        # apps take their environment from what starts them: Overview's search (KWin) and KRunner
+        # took theirs at login, so only the next login reaches every app
+        ok "Electron apps keep their menus in their windows: log out and in once, then restart them"
     fi
     # the shell launches what the bar opens with its own environment: it takes the line at its restart
     local shell_pid; shell_pid="$(pgrep -xo plasmashell || true)"
@@ -1907,7 +1909,18 @@ PY
     # Electron apps keep their menus in their windows while the bar has the Global Menu
     if [[ ! -f "$CONF/environment.d/60-my-kde-electron-menu.conf" ]]; then doc_bad "Electron apps would lose their menus: ./install.sh plasma"
     elif ! systemctl --user show-environment 2>/dev/null | grep -qx 'ELECTRON_FORCE_WINDOW_MENU_BAR=1'; then doc_bad "Electron's menu line is not in this session yet: log in again, or ./install.sh plasma"
-    else ok "Electron apps keep their menus in their windows"; fi
+    else ok "Electron apps keep their menus in their windows"
+        # an Electron app started before the line was set keeps its menu out of reach until restarted
+        # the main process only: Electron's helpers carry --type= (and rewrite their command line)
+        local ep name stale=()
+        for ep in $(pgrep -f '^(/usr/share/code/code|/usr/lib/slack/slack|/opt/Freelens/freelens)( |$)' || true); do
+            [[ "$(tr '\0' ' ' < "/proc/$ep/cmdline" 2>/dev/null)" == *--type=* ]] && continue
+            tr '\0' '\n' < "/proc/$ep/environ" 2>/dev/null | grep -qx 'ELECTRON_FORCE_WINDOW_MENU_BAR=1' && continue
+            name="$(basename "$(readlink "/proc/$ep/exe" 2>/dev/null || echo "?")")"
+            [[ " ${stale[*]} " == *" $name "* ]] || stale+=("$name")
+        done
+        (( ${#stale[@]} )) && doc_bad "started before Electron's menu line, menus out of reach until restarted (after logging in again): ${stale[*]}"
+    fi
 
     CURRENT="fonts"
     local fam fams; fams="$(fc-list : family 2>/dev/null)"

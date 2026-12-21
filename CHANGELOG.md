@@ -6,6 +6,14 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [Unreleased]
+
+### Fixed
+
+- The install said Electron apps keep their menus from then on, but an app opened from Overview's
+  search or KRunner takes its environment from them, and they took theirs at login: it now says to
+  log in again, and `--doctor` names the Electron apps still running without the line.
+
 ## [2.7.0] - 2026-12-21
 
 ### Changed
