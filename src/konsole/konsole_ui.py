@@ -26,6 +26,11 @@ import os
 import re
 import sys
 
+# atomic writes (src/common/safe_write.py: copied next to this file by build.py)
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "common")]
+from safe_write import write_text  # noqa: E402
+
 HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
 DIR = os.path.join(DATA, "kxmlgui5", "konsole")
@@ -87,8 +92,7 @@ def apply():
         cut = cut.replace('<!DOCTYPE gui SYSTEM "kpartgui.dtd">', '<!DOCTYPE gui SYSTEM "kpartgui.dtd">\n' + MARK, 1)
         old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
         if cut != old:
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(cut)
+            write_text(path, cut)
             print("write\t%s" % path)
         print("own\t%s" % path)
 

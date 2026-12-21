@@ -262,8 +262,10 @@ headerbar windowcontrols button.minimize:backdrop:active, .titlebar windowcontro
     --overview-fg-color: {{fg}};
     --border-color: transparent;
     --accent-color: {{accent}};
-    --accent-bg-color: {{control_fill}};
-    --accent-fg-color: {{editor}};
+    /* white on the accent's selected tone, as macOS's buttons: a suggested button carries text, and
+       on the control fill white read 3.0 to 3.5:1 (light) and dark text sat on the blue (dark) */
+    --accent-bg-color: {{selection}};
+    --accent-fg-color: {{on_accent}};
     --active-toggle-bg-color: alpha({{fg}}, {{state_press}});
     --active-toggle-fg-color: {{fg}};
     --destructive-color: {{negative}};

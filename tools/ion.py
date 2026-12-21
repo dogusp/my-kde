@@ -31,9 +31,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src", "ion"))
 import core  # noqa: E402
 
+
+def _palette_colors(variant):
+    import build
+    return build.load_palette(variant)["colors"]
+
+
+core.PALETTE_COLORS = _palette_colors
+
 core.load_all()
 
 THEMES = {"my-kde-ion": "graphite", "my-kde-ion-light": "porcelain"}
+VARIANT_OF = {"graphite": "dark", "porcelain": "light"}
 FORBIDDEN = re.compile(r"<(filter|mask|clipPath|image|text|pattern|foreignObject|use|style(?! type=\"text/css\" id=\"current-color-scheme\"))\b")
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
 STROKE = re.compile(r'stroke="(?!none")[^"]*"')
@@ -87,7 +96,8 @@ def build(out):
         for x in ("22@2x", "22@3x"):
             os.symlink("22", os.path.join(base, "symbolic", x))
         for key, g in sorted(core.SYMBOLIC.items()):
-            svg, slot = core.sym_svg(key), core.sym_svg_slot(key)
+            v = VARIANT_OF[material]
+            svg, slot = core.sym_svg(key, variant=v), core.sym_svg_slot(key, variant=v)
             for n in g["names"]:
                 for nn in (n, n + "-symbolic") if not n.endswith("-symbolic") else (n,):
                     open(os.path.join(base, "symbolic", nn + ".svg"), "w").write(svg)
@@ -108,8 +118,9 @@ def bake_accent(svg, accent):
     return ACCENT_EL.sub(one, svg)
 
 
-def build_accent(out, accent):
-    """write the glyphs that use the accent into OUT/symbolic, the accent filled in; returns the count"""
+def build_accent(out, accent, variant="dark"):
+    """write the glyphs that use the accent into OUT/symbolic, the accent filled in, the rest in
+    VARIANT's colours; returns the count"""
     d = os.path.join(out, "symbolic")
     os.makedirs(os.path.join(d, "22"), exist_ok=True)
     for x in ("22@2x", "22@3x"):
@@ -117,10 +128,10 @@ def build_accent(out, accent):
             os.symlink("22", os.path.join(d, x))
     n = 0
     for key, g in sorted(core.SYMBOLIC.items()):
-        svg = core.sym_svg(key)
+        svg = core.sym_svg(key, variant=variant)
         if "ColorScheme-ActiveText" not in svg.split("</style>", 1)[1]:
             continue
-        svg, slot = bake_accent(svg, accent), bake_accent(core.sym_svg_slot(key), accent)
+        svg, slot = bake_accent(svg, accent), bake_accent(core.sym_svg_slot(key, variant=variant), accent)
         for name in g["names"]:
             for nn in (name, name + "-symbolic") if not name.endswith("-symbolic") else (name,):
                 with open(os.path.join(d, nn + ".svg"), "w") as f:
@@ -414,7 +425,7 @@ def sheet(out, sel):
                     for role, tok in (("text", "fg"), ("highlight", None), ("positive", "positive"), ("neutral", "neutral"),
                                       ("negative", "negative"), ("background", "bg0")):
                         cls = core.SYM_CLASSES[role]
-                        col = c[tok] if tok else core.TOK["symbolic"]["highlight"]
+                        col = c[tok] if tok else _palette_colors("dark")["accent"]
                         if m == "porcelain" and role == "highlight":
                             col = pal["variants"]["light"]["colors"].get("accent", col)
                         if role == "background":
@@ -449,7 +460,7 @@ def _sym_colored(key, m):
     svg = core.sym_svg(key, size=16)
     for role, tok in (("text", "fg"), ("highlight", None), ("positive", "positive"), ("neutral", "neutral"),
                       ("negative", "negative"), ("background", None)):
-        col = c[tok] if tok else core.TOK["symbolic"]["highlight"]
+        col = c[tok] if tok else _palette_colors("dark")["accent"]
         if role == "highlight" and m == "porcelain":
             col = c.get("accent", col)
         if role == "background":

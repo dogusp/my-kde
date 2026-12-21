@@ -66,6 +66,11 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
+# atomic writes (src/common/safe_write.py: copied next to this file by build.py)
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "common")]
+from safe_write import write_text  # noqa: E402
+
 HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local/share")
 UI_RC = os.path.join(DATA, "kxmlgui5/dolphin/dolphinui.rc")
@@ -227,17 +232,15 @@ def restore(state):
                 text = re.sub(r"\s*<%s>[^<]*</%s>" % (tag, tag), "", text)
             else:
                 text = re.sub(r"<%s>[^<]*</%s>" % (tag, tag), "<%s>%s</%s>" % (tag, v, tag), text)
-        with open(PLACES, "w", encoding="utf-8", newline="") as f:
-            f.write(text)
+        write_text(PLACES, text, newline="")
     shutil.rmtree(d)
 
 
 def _write_ui(tree):
     os.makedirs(os.path.dirname(UI_RC), exist_ok=True)
     ET.indent(tree, " ")
-    with open(UI_RC, "w", encoding="utf-8") as f:
-        f.write('<?xml version="1.0"?>\n<!DOCTYPE gui SYSTEM "kpartgui.dtd">\n')
-        f.write(ET.tostring(tree.getroot(), encoding="unicode") + "\n")
+    write_text(UI_RC, '<?xml version="1.0"?>\n<!DOCTYPE gui SYSTEM "kpartgui.dtd">\n'
+               + ET.tostring(tree.getroot(), encoding="unicode") + "\n")
 
 
 def shortcuts():
@@ -343,8 +346,7 @@ def viewprops(state):
     if attr is None:
         if _ini_text(_ini(base)) == _ini_text(cp) and have_file:
             return False
-        with open(VIEW_FILE, "w", encoding="utf-8") as f:
-            f.write(_ini_text(cp))
+        write_text(VIEW_FILE, _ini_text(cp))
         return True
     if attr and _ini_text(_ini(attr)) == _ini_text(cp):
         return False
@@ -363,8 +365,7 @@ def _viewprops_back(state):
         elif _xattr_get():
             os.removexattr(VIEW_DIR, VIEW_ATTR)
     if old["file"] is not None:
-        with open(VIEW_FILE, "w", encoding="utf-8") as f:
-            f.write(old["file"])
+        write_text(VIEW_FILE, old["file"])
     elif old["attr"] is None and os.path.exists(VIEW_FILE):
         os.remove(VIEW_FILE)
 
@@ -481,8 +482,7 @@ def _dock(name, shown):
         return False
     data[i] = int(shown)
     text = text[:m.start(1)] + base64.b64encode(bytes(data)).decode() + text[m.end(1):]
-    with open(STATE_RC, "w", encoding="utf-8", newline="") as f:
-        f.write(text)
+    write_text(STATE_RC, text, newline="")
     return True
 
 
@@ -555,8 +555,7 @@ def places(state):
             new = re.sub(r"<%s>[^<]*</%s>" % (tag, tag), "<%s>false</%s>" % (tag, tag), new)
         new = _set_place_hidden(new, "true")
     if new != text:
-        with open(PLACES, "w", encoding="utf-8", newline="") as f:
-            f.write(new)
+        write_text(PLACES, new, newline="")
     if first:
         # after the file: a failed write leaves the sections to the next run
         open(flag, "w").close()
@@ -602,8 +601,7 @@ def launch(qss):
             _out("own", dst)
             if have != text:
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
-                with open(dst, "w", encoding="utf-8", newline="\n") as f:
-                    f.write(text)
+                write_text(dst, text, newline="\n")
                 _out("write", dst)
     # the D-Bus service: org.freedesktop.FileManager1 is activated through plasma-dolphin.service
     text = ("# written by my-kde (src/dolphin/dolphin.py): Dolphin's places sidebar inset, see there\n"
@@ -612,8 +610,7 @@ def launch(qss):
     _out("own", DROPIN)
     if have != text:
         os.makedirs(os.path.dirname(DROPIN), exist_ok=True)
-        with open(DROPIN, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
+        write_text(DROPIN, text, newline="\n")
         _out("write", DROPIN)
 
 

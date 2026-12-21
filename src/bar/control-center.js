@@ -30,7 +30,7 @@ panels().forEach(function (p) {
     var clocks = p.widgets("org.mykde.clockdrawer");
     if (!clocks.length || done.indexOf("," + p.id + ",") >= 0) return;
     p.currentConfigGroup = ["General"];
-    // an order another bar script of this run asked for comes first (src/bar/panel-order.sh writes it)
+    // an order another bar script of this run asked for comes first (src/bar/panel_order.py writes it)
     var order = String(p.readConfig("myKdeOrder", "") || p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x !== ""; });
     var clock = String(clocks[0].id);
     if (order.indexOf(clock) < 0) return;   // no order saved yet: try on the next run

@@ -271,12 +271,26 @@ class SymDoc(Doc):
         return "".join(self.body)
 
 
-def _sheet():
-    c = TOK["symbolic"]
-    return "".join(".%s { color: %s; }" % (cls, c[role]) for role, cls in SYM_CLASSES.items())
+# The colours a symbolic icon's style sheet names, per variant. KDE replaces them with the colour
+# scheme's when it draws; GTK, Electron and anything else that reads the file as it is draws them as
+# written, for every name GTK does not recolour (all but *-symbolic). One dark set in both icon
+# themes drew document-open, edit-copy and go-next in the dark text colour on white in a light GTK3 app (1.3:1,
+# 2026-12-21). The colours come from the palette through build.load_palette (the accent is worked
+# out there): tools/ion.py sets PALETTE_COLORS to it.
+PALETTE_COLORS = None
+_SHEETS = {}
 
 
-def sym_svg(key, size=16, fitted=True, filled=True):
+def _sheet(variant):
+    if variant not in _SHEETS:
+        c = PALETTE_COLORS(variant)
+        roles = {"text": c["fg"], "highlight": c["accent"], "positive": c["positive"], "neutral": c["neutral"],
+                 "negative": c["negative"], "background": c["bg0"]}
+        _SHEETS[variant] = "".join(".%s { color: %s; }" % (cls, roles[role]) for role, cls in SYM_CLASSES.items())
+    return _SHEETS[variant]
+
+
+def sym_svg(key, size=16, fitted=True, filled=True, variant="dark"):
     s = SymDoc()
     SYMBOLIC[key]["draw"](s)
     # what both toolkits draw alike: fills only, as GTK paints a symbolic icon's fills and drops its
@@ -293,22 +307,24 @@ def sym_svg(key, size=16, fitted=True, filled=True):
             inner = '<g transform="translate(8 8) scale(%.4f) translate(%.3f %.3f)">%s</g>' % (k, -(x + w / 2), -(y + h / 2), inner)
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 16 16">'
             '<style type="text/css" id="current-color-scheme">%s</style><defs>%s</defs>%s</svg>\n'
-            % (size, size, _sheet(), "".join(s.defs), inner))
+            % (size, size, _sheet(variant), "".join(s.defs), inner))
 
 
-def sym_svg_slot(key, slot=22):
+def sym_svg_slot(key, slot=22, variant="dark"):
     """the glyph drawn at TOK["panel_glyph"] px in the middle of a SLOT px icon (the tray's 22): the
     glyph still fills its own box edge to edge, the slot round it is the bar's"""
     g = TOK["panel_glyph"]
     units = 16.0 * slot / g
     o = (units - 16) / 2
-    svg = sym_svg(key, size=slot)
+    svg = sym_svg(key, size=slot, variant=variant)
     return svg.replace('viewBox="0 0 16 16"', 'viewBox="%g %g %g %g"' % (-o, -o, units, units), 1)
 
 
 def sym_digest(key):
-    # the drawing itself: how its strokes are written out (outline.py) is not part of it
-    return hashlib.sha256(sym_svg(key, fitted=False, filled=False).encode()).hexdigest()[:16]
+    # the drawing itself: how its strokes are written out (outline.py) is not part of it, nor the
+    # colours its style sheet names (they are the palette's, per variant)
+    svg = sym_svg(key, fitted=False, filled=False)
+    return hashlib.sha256(re.sub(r"<style[^>]*>.*?</style>", "", svg, flags=re.S).encode()).hexdigest()[:16]
 
 
 _BOUNDS = None

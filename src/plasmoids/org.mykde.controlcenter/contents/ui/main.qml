@@ -34,7 +34,7 @@ PlasmoidItem {
 
     // the page in the popup: the tiles, or a list opened in place from one of them
     property string page: ""
-    onExpandedChanged: if (!root.expanded) page = ""
+    onExpandedChanged: () => { if (!root.expanded) page = ""; }
 
     // the accent's selected tone, white reads on it (the theme's selection, Pal.selected)
     readonly property color onColor: Pal.selected(Kirigami.Theme.highlightColor)

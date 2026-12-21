@@ -6,10 +6,49 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
-## [Unreleased]
+### Changed
+
+- Code comments are drawn in the muted text colour in Kate, VS Code, JetBrains IDEs and Freelens
+  (4.5:1 or more); in the faint one they read 2.2 to 2.9:1.
+- Filled buttons carry white text on the accent's selected tone, as macOS's: VS Code's buttons,
+  libadwaita's suggested buttons, JetBrains' accent and status fills (their text read 3.0 to 3.5:1
+  in the light variant, and the dark one put near-black text on the blue).
+- JetBrains IDEs draw a selected row in a list, tree or table as the rest of the desktop: the
+  accent's selected tone with white text, grey while the IDE is not focused.
+- Tooltips and drop-down lists take the raised tone of menus and popups (KDE's tooltip colours,
+  Union, VS Code, Freelens); Freelens and Teams draw no resting frames or rules, as everywhere else.
 
 ### Fixed
 
+- The Control Center's eject button now makes a USB stick or SD card safe to remove (it is
+  unmounted, its encryption closed, its drive powered off, as Plasma's "Safely remove"); it only
+  worked on optical drives before and failed silently on everything else. The row says what
+  happened, or the error.
+- The volume and brightness sliders move by 5 % on a wheel notch or an arrow key; they did not
+  move at all.
+- An install, an uninstall or a theme switch that stopped half-way could leave the desktop with no
+  bar: the shell is now stopped and started in one guarded place and always started again, and
+  every start clears systemd's limit of three starts a minute, which a quick run of switches hit.
+- The follower and the install take one lock, so a theme switch made during an install no longer
+  runs alongside it; the follower records a switch only once it is done (cut short, it left the
+  desktop half switched for good), follows a switch made while it ran, and logs to the journal
+  (`journalctl -t my-kde-follow`). Coming back from another global theme to ours applies ours again.
+- Files the desktop and apps read are written whole or not at all: theme packages are swapped in
+  with one rename, and Dolphin's places (every file dialog's bookmarks), the GTK and Flatpak
+  settings, Konsole's toolbars and JetBrains' settings and plugin jar are written beside the old file
+  and renamed over it. The bar's order is rebuilt section by section.
+- A failing step for VS Code or Dolphin skips that app with a warning instead of stopping the
+  install; one restore step that fails no longer stops `--uninstall`, which keeps the backups.
+- `--system` copied the user's own `~/.local/share/icons/hicolor` (web app and Teams icons) to
+  `/usr/local/share/icons` as root, and its removal emptied that folder; it now copies only the
+  theme's icon themes and checks every path root writes. The next `--system` takes the old copy
+  away.
+- In the light variant GTK and Electron apps drew plain-named symbolic icons (`document-open`,
+  `edit-copy`) in the dark variant's light grey, nearly invisible on white; each icon theme's
+  glyphs now name their own variant's colours.
+- Status colours on a selected row (Dolphin's git states, a failed job) read on it; the light green
+  was 1.0:1 on the blue row.
+- VS Code's selected menu item had the text colour on the blue row (2.89:1 in the light variant).
 - The install said Electron apps keep their menus from then on, but an app opened from Overview's
   search or KRunner takes its environment from them, and they took theirs at login: it now says to
   log in again, and `--doctor` names the Electron apps still running without the line.

@@ -76,7 +76,7 @@
     --window-highlight-color: var(--mk-selection);
     --view-highlight-color: var(--mk-selection);
 
-    --combobox-popup-background-color: var(--mk-bg2);
+    --combobox-popup-background-color: var(--mk-raised);   /* a popup: the raised tone, as menus */
     --combobox-popup-highlight-color: var(--mk-selection);
     --combobox-popup-text-color: var(--mk-fg);
 
@@ -85,7 +85,7 @@
     --card-pressed-color: mix({{bg2}}, {{fg}}, 0.08);
     --chip-background-color: var(--mk-bg3);
 
-    --tooltip-background-color: var(--mk-bg3);
+    --tooltip-background-color: var(--mk-raised);   /* a popup: the raised tone, as menus */
     --tooltip-text-color: var(--mk-fg-soft);
 
     --bar-active-background-color: var(--mk-bg3);

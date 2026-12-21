@@ -4,14 +4,14 @@
 // before, so a bar the user rearranges afterwards is left as they made it.
 //   launcher | separator | desktops | active app | menus ......... usage | separator | tray | clock
 // A script can add a widget only at a panel's end and cannot reorder, so the wanted order goes in
-// myKdeOrder and src/bar/panel-order.sh makes it the AppletOrder with the shell stopped.
+// myKdeOrder and src/bar/panel_order.py makes it the AppletOrder with the shell stopped.
 // Prints "done:<panel>:<menu id or ->:<removed spacer id or ->" per bar it changed.
 var done = ",DONE,", out = [];
 panels().forEach(function (p) {
     var clocks = p.widgets("org.mykde.clockdrawer");
     if (!clocks.length || done.indexOf("," + p.id + ",") >= 0) return;
     p.currentConfigGroup = ["General"];
-    // an order another bar script of this run asked for comes first (src/bar/panel-order.sh writes it)
+    // an order another bar script of this run asked for comes first (src/bar/panel_order.py writes it)
     var order = String(p.readConfig("myKdeOrder", "") || p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x !== ""; });
     var clock = String(clocks[0].id), at = order.indexOf(clock);
     if (at < 0) return;   // no order saved yet: Plasma has not laid the bar out, try on the next run

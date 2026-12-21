@@ -51,6 +51,9 @@ Tile {
                 Layout.fillWidth: true
                 from: 0
                 to: PulseAudio.NormalVolume
+                // 5 % a wheel notch or an arrow key, as Plasma's own volume: unset, Qt's 0.1 step
+                // on a 0..65536 range was rounded back and the wheel did nothing
+                stepSize: PulseAudio.NormalVolume / 20
                 value: tile.available ? tile.sink.volume : 0
                 onMoved: {
                     tile.sink.volume = value;

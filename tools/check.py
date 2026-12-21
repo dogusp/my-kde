@@ -558,6 +558,244 @@ def check_vscode_settings():
         fail("src/bar/electron-menu.conf: no ELECTRON_FORCE_WINDOW_MENU_BAR=1 (Electron apps lose their menus with the Global Menu)")
 
 
+def install_function(name):
+    """One function of install.sh, as bash text (install.sh runs its main flow when sourced)."""
+    text = open(os.path.join(ROOT, "install.sh"), encoding="utf-8").read()
+    m = re.search(r"^%s\(\) \{\n.*?^\}\n" % re.escape(name), text, re.M | re.S)
+    if not m:
+        fail("install.sh: no function %s" % name)
+        return ""
+    return m.group(0)
+
+
+def check_system_paths():
+    # --system runs as root: it copies only our icon themes (the user's own hicolor once went to
+    # /usr/local/share and its removal emptied that folder), and root replaces only paths under the
+    # login screen's folders, never climbing out
+    take = ["my-kde-ion", "my-kde-ion-light", "my-kde-symbolic", "Yaru", "Yaru-blue", "Yaru-blue-dark"]
+    skip = ["breeze", "breeze-dark", "hicolor", "Humanity", "..", "my-kde/..", "", "Yaru/../x", "default"]
+    good = ["plasma/desktoptheme/my-kde", "fonts/my-kde", "color-schemes/my-kde.colors", "icons/my-kde",
+            "icons/Yaru-blue", "icons/my-kde-macos", "union/styles/my-kde-light"]
+    bad = ["", "/etc", "../etc", "icons/..", "icons", "fonts/", "plasma", "icons/hicolor", "icons/hicolor/48x48",
+           "icons/breeze-dark", "icons/default", "color-schemes/x", "fonts//x", "icons/my-kde/../../x"]
+    script = install_function("own_icon_theme") + install_function("sys_rel_ok")
+    script += 'for x in "$@"; do case "$x" in T:*) own_icon_theme "${x#T:}" && echo "T:${x#T:}";; R:*) sys_rel_ok "${x#R:}" && echo "R:${x#R:}";; esac; done; true'
+    args = ["T:" + x for x in take + skip] + ["R:" + x for x in good + bad]
+    r = subprocess.run(["bash", "-c", script, "check"] + args, capture_output=True, text=True)
+    passed = set(r.stdout.split("\n")) - {""}
+    want = {"T:" + x for x in take} | {"R:" + x for x in good}
+    if passed != want:
+        fail("install.sh --system's path checks: passed %s, wanted %s" % (sorted(passed - want), sorted(want - passed)))
+
+
+def check_panel_order():
+    # panel_order.py: each section's myKdeOrder becomes its AppletOrder and goes, also when an
+    # earlier section gains its AppletOrder line (it dropped another section's line before)
+    sys.path.insert(0, os.path.join(ROOT, "src", "bar"))
+    import panel_order
+    before = "\n".join([
+        "[Containments][1][General]", "foo=1", "myKdeOrder=3;2",
+        "[Containments][2][General]", "AppletOrder=9;8", "keep=yes", "myKdeOrder=8;9",
+        "[Containments][3][General]", "AppletOrder=1;2", "",
+    ])
+    want = "\n".join([
+        "[Containments][1][General]", "AppletOrder=3;2", "foo=1",
+        "[Containments][2][General]", "AppletOrder=8;9", "keep=yes",
+        "[Containments][3][General]", "AppletOrder=1;2", "",
+    ])
+    got, changed = panel_order.reorder(before)
+    if got != want or not changed:
+        fail("src/bar/panel_order.py: wrong order written:\n" + got)
+    if panel_order.reorder(want) != (want, False):
+        fail("src/bar/panel_order.py: changes a file with no myKdeOrder")
+
+
+def check_safe_write():
+    # src/common/safe_write.py: the old file whole when a write fails half-way, the mode kept, no
+    # temp file left, and a copy that is a new inode (a running IDE keeps its mapped plugin jar)
+    import tempfile
+    sys.path.insert(0, os.path.join(ROOT, "src", "common"))
+    import safe_write
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "f.txt")
+        with open(path, "w") as f:
+            f.write("old\n")
+        os.chmod(path, 0o600)
+        try:
+            safe_write.write_text(path, object())  # not text: fails inside the write
+        except TypeError:
+            pass
+        if open(path).read() != "old\n" or os.listdir(tmp) != ["f.txt"]:
+            fail("src/common/safe_write.py: a failed write changed the file or left %s" % os.listdir(tmp))
+        safe_write.write_text(path, "new\n")
+        if open(path).read() != "new\n" or os.stat(path).st_mode & 0o777 != 0o600:
+            fail("src/common/safe_write.py: write_text lost the text or the mode")
+        src = os.path.join(tmp, "src.bin")
+        with open(src, "wb") as f:
+            f.write(b"jar")
+        dst = os.path.join(tmp, "dst.bin")
+        with open(dst, "wb") as f:
+            f.write(b"old jar")
+        before = os.stat(dst).st_ino
+        safe_write.copy_file(src, dst)
+        if open(dst, "rb").read() != b"jar" or os.stat(dst).st_ino == before:
+            fail("src/common/safe_write.py: copy_file rewrote the old file in place")
+        if sorted(os.listdir(tmp)) != ["dst.bin", "f.txt", "src.bin"]:
+            fail("src/common/safe_write.py: temp files left: %s" % os.listdir(tmp))
+
+
+def check_install_tree():
+    # install.sh's install_tree: a new copy swapped in whole (folder and file), nothing left beside
+    # it, and nothing rewritten when unchanged
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        script = ('DRY_RUN=0; HOME=/nonexistent; CHANGED=0; step() { :; }; record() { :; }; die() { echo "die $*"; exit 1; }\n'
+                  'run() { "$@"; }\n' + install_function("install_tree") +
+                  'set -e; install_tree "$1" "$2"; echo "changed=$CHANGED"')
+        def tree(base, files):
+            for rel, text in files.items():
+                os.makedirs(os.path.dirname(os.path.join(base, rel)), exist_ok=True)
+                with open(os.path.join(base, rel), "w") as f:
+                    f.write(text)
+        def read(base):
+            out = {}
+            for d, _, fs in os.walk(base):
+                for n in fs:
+                    out[os.path.relpath(os.path.join(d, n), base)] = open(os.path.join(d, n)).read()
+            return out
+        tree(os.path.join(tmp, "src"), {"a": "1", "sub/b": "2"})
+        tree(os.path.join(tmp, "dst", "pkg"), {"a": "0", "gone": "x"})
+        with open(os.path.join(tmp, "one.src"), "w") as f:
+            f.write("new")
+        with open(os.path.join(tmp, "dst", "one"), "w") as f:
+            f.write("old")
+        cases = [(os.path.join(tmp, "src"), os.path.join(tmp, "dst", "pkg"), "changed=1"),
+                 (os.path.join(tmp, "src"), os.path.join(tmp, "dst", "pkg"), "changed=0"),
+                 (os.path.join(tmp, "src"), os.path.join(tmp, "dst", "fresh"), "changed=1"),
+                 (os.path.join(tmp, "one.src"), os.path.join(tmp, "dst", "one"), "changed=1")]
+        for src, dst, want in cases:
+            r = subprocess.run(["bash", "-c", script, "t", src, dst], capture_output=True, text=True)
+            if r.stdout.strip() != want:
+                fail("install.sh install_tree %s -> %s: %s (wanted %s)" % (os.path.basename(src), os.path.basename(dst), (r.stdout + r.stderr).strip(), want))
+        if read(os.path.join(tmp, "dst", "pkg")) != {"a": "1", "sub/b": "2"} or read(os.path.join(tmp, "dst", "fresh")) != {"a": "1", "sub/b": "2"}:
+            fail("install.sh install_tree: the folder is not the new copy")
+        if open(os.path.join(tmp, "dst", "one")).read() != "new":
+            fail("install.sh install_tree: the file is not the new copy")
+        if sorted(os.listdir(os.path.join(tmp, "dst"))) != ["fresh", "one", "pkg"]:
+            fail("install.sh install_tree: left beside the target: %s" % sorted(os.listdir(os.path.join(tmp, "dst"))))
+
+
+def check_duplicate_keys():
+    # a dict literal naming one key twice keeps the last silently: VS Code's selected menu item
+    # got the text colour over the accent row that way (2.89:1 in the light variant)
+    import ast
+    for base in (os.path.join(ROOT, "tools"), os.path.join(ROOT, "src")):
+        for d, _, files in os.walk(base):
+            for n in files:
+                if not n.endswith(".py"):
+                    continue
+                path = os.path.join(d, n)
+                try:
+                    tree = ast.parse(open(path, encoding="utf-8").read(), path)
+                except SyntaxError as e:
+                    fail("%s: %s" % (os.path.relpath(path, ROOT), e))
+                    continue
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Dict):
+                        seen = set()
+                        for k in node.keys:
+                            if isinstance(k, ast.Constant):
+                                if k.value in seen:
+                                    fail("%s:%d: key %r written twice in one dict" % (os.path.relpath(path, ROOT), k.lineno, k.value))
+                                seen.add(k.value)
+
+
+def check_symbolic_sheets():
+    # every symbolic icon's style sheet names its own variant's text colour: GTK draws a plain name
+    # (document-open, not -symbolic) as written, and the light themes drew it in the dark #e0e0e0
+    import build as b
+    sheet = re.compile(r"\.ColorScheme-Text \{ color: (#[0-9a-f]{6}); \}")
+    icons = os.path.join(ROOT, "build", "icons")
+    for theme in sorted(os.listdir(icons)):
+        d = os.path.join(icons, theme, "symbolic")
+        if not os.path.isdir(d) or not theme.startswith("my-kde"):
+            continue
+        variant = "light" if theme == "my-kde-ion-light" or theme.startswith("my-kde-light") else "dark"
+        want = b.load_palette(variant)["colors"]["fg"]
+        wrong = []
+        for n in sorted(os.listdir(d)):
+            if n.endswith(".svg"):
+                m = sheet.search(open(os.path.join(d, n), encoding="utf-8").read())
+                if m and m.group(1) != want:
+                    wrong.append(n)
+        if wrong:
+            fail("build/icons/%s: %d symbolic icons name another variant's text colour (%s...), not %s"
+                 % (theme, len(wrong), ", ".join(wrong[:3]), want))
+
+
+def check_editor_comments():
+    # code comments are read all day: 4.5:1 on the editor's ground in every editor theme we build
+    import glob
+    for path in sorted(glob.glob(os.path.join(ROOT, "build", "kate", "*.theme"))):
+        d = json.load(open(path, encoding="utf-8"))
+        bg, fg = d["editor-colors"]["BackgroundColor"], d["text-styles"]["Comment"]["text-color"]
+        if contrast(fg, bg) < 4.5:
+            fail("%s: comments %s on %s read %.2f:1, under 4.5" % (os.path.relpath(path, ROOT), fg, bg, contrast(fg, bg)))
+    for path in sorted(glob.glob(os.path.join(ROOT, "build", "vscode", "extension", "themes", "*.json"))):
+        d = json.load(open(path, encoding="utf-8"))
+        bg = d["colors"]["editor.background"]
+        for t in d["tokenColors"]:
+            if "comment" in t.get("scope", []):
+                fg = t["settings"]["foreground"]
+                if contrast(fg, bg) < 4.5:
+                    fail("%s: comments %s on %s read %.2f:1, under 4.5" % (os.path.relpath(path, ROOT), fg, bg, contrast(fg, bg)))
+
+
+def check_filled_buttons():
+    # text on a filled control reads at 4.5:1 in every built theme: VS Code's buttons and selected
+    # menu row, JetBrains' accent fills under text-over-accent, libadwaita's suggested buttons
+    import glob
+    def need(where, fg, bg):
+        if contrast(fg[:7], bg[:7]) < 4.5:
+            fail("%s: %s on %s reads %.2f:1, under 4.5" % (where, fg, bg, contrast(fg[:7], bg[:7])))
+    for path in sorted(glob.glob(os.path.join(ROOT, "build", "vscode", "extension", "themes", "*.json"))):
+        c = json.load(open(path, encoding="utf-8"))["colors"]
+        where = os.path.relpath(path, ROOT)
+        need(where + " button", c["button.foreground"], c["button.background"])
+        need(where + " button hovered", c["button.foreground"], c["button.hoverBackground"])
+        need(where + " selected menu item", c["menu.selectionForeground"], c["menu.selectionBackground"])
+    for path in sorted(glob.glob(os.path.join(ROOT, "build", "jetbrains", "plugin", "themes", "*.theme.json"))):
+        c = json.load(open(path, encoding="utf-8"))["colors"]
+        for k in ("accent-brand-bg", "accent-error-bg", "accent-warning-bg", "accent-success-bg", "accent-neutral-bg"):
+            need("%s %s" % (os.path.relpath(path, ROOT), k), c["text-over-accent"], c[k])
+    for path in sorted(glob.glob(os.path.join(ROOT, "build", "gtk", "*.css"))):
+        text = open(path, encoding="utf-8").read()
+        bg = re.search(r"--accent-bg-color: (#[0-9a-f]{6});", text)
+        fg = re.search(r"--accent-fg-color: (#[0-9a-f]{6});", text)
+        if bg and fg:
+            need(os.path.relpath(path, ROOT) + " suggested button", fg.group(1), bg.group(1))
+
+
+def check_selection_status():
+    # the status colours KDE writes on a selected row read on it (the light green read 1.0:1 on the
+    # blue row), in every built colour scheme
+    import glob
+    for path in sorted(glob.glob(os.path.join(ROOT, "build", "color-schemes", "*.colors"))
+                       + glob.glob(os.path.join(ROOT, "build", "plasma-style", "*", "colors"))):
+        cp = configparser.ConfigParser(interpolation=None, strict=False)
+        cp.optionxform = str
+        cp.read(path, encoding="utf-8")
+        if not cp.has_section("Colors:Selection"):
+            continue
+        g = cp["Colors:Selection"]
+        hexof = lambda v: "#%02x%02x%02x" % tuple(int(x) for x in v.split(",")[:3])
+        bg = hexof(g["BackgroundNormal"])
+        for k in ("ForegroundNegative", "ForegroundNeutral", "ForegroundPositive", "ForegroundNormal"):
+            fg = hexof(g[k])
+            if contrast(fg, bg) < 4.5:
+                fail("%s [Colors:Selection] %s %s on %s reads %.2f:1, under 4.5" % (os.path.relpath(path, ROOT), k, fg, bg, contrast(fg, bg)))
+
+
 def main():
     check_palette()
     check_contrast()
@@ -568,6 +806,11 @@ def main():
     check_ion()
     check_place_glyphs()
     check_vscode_settings()
+    check_system_paths()
+    check_panel_order()
+    check_safe_write()
+    check_install_tree()
+    check_duplicate_keys()
     first = build()
     if first is not None:
         second = build()
@@ -580,6 +823,10 @@ def main():
         check_cursor_output()
         check_tab_close()
         check_icon_slots()
+        check_symbolic_sheets()
+        check_editor_comments()
+        check_filled_buttons()
+        check_selection_status()
         check_no_leftovers()
     if problems:
         print("check: %d problem(s)" % len(problems))

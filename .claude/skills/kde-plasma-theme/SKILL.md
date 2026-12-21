@@ -558,6 +558,29 @@ All items here are **(verify)** until checked on the machine.
   real `kwinoutputconfig.json`, `kwinrc` and the shell's appletsrc: back them up first, put them back
   after. A VMware guest cannot get a second screen from the VMX alone (`svga.numDisplays` adds
   connectors, but vmwgfx refuses a framebuffer on one the host window did not enable).
+- A plasmoid's popup opens without input over kglobalaccel: every applet has an `activate widget
+  <id>` action in the `plasmashell` component (the id is the applet's group in the appletsrc),
+  `qdbus6 org.kde.kglobalaccel /component/plasmashell invokeShortcut "activate widget <id>"`; the same
+  call closes it.
+
+## Robustness notes (verified 2026-12-21)
+
+- **systemd's start limit.** `plasma-plasmashell.service` has `StartLimitBurst=3` per 60 s: a fourth
+  start in a minute is refused and the desktop has no shell. Clear the count before each start
+  (`systemctl --user reset-failed plasma-plasmashell`), and put the start in an EXIT trap wherever
+  the shell is stopped.
+- **`solid-hardware6` exits 0 on failure**; its only sign is an `Error: …` line. `eject` works only on
+  optical drives (`… does not have the interface OpticalDrive`); Plasma's device notifier ejects a
+  disc and calls `StorageAccess::teardown()` for everything else, which is `solid-hardware6 unmount`
+  (Solid's UDisks2 backend then closes LUKS and powers the drive off).
+- **Swapping a folder in one step:** `mv -T --exchange new old` (coreutils 9.5+, a filesystem with
+  `RENAME_EXCHANGE`: btrfs, ext4, xfs) swaps two names atomically; it fails when the target does not
+  exist yet (plain `mv -T` then).
+- **GTK draws a symbolic SVG's style sheet as written** for every name it does not recolour (all
+  but `*-symbolic`): a light icon theme whose glyphs name the dark text colour is nearly invisible
+  in GTK and Electron apps, while KDE (which recolours by `ColorScheme-*`) looks right.
+- **A change made while a path unit's service runs may go unseen** (not verified; the follower
+  assumes it): a script triggered by one looks again at the end for a change it missed.
 
 ## JetBrains IDEs (theme plugin, data only)
 

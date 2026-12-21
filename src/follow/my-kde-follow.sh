@@ -15,11 +15,21 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 
+mkdir -p "$STATE"
+log() { logger -t my-kde-follow -- "$*" 2>/dev/null || true; }
+# One run at a time, and never alongside install.sh (it holds the same lock): two of them wrote
+# kdeglobals and restarted the shell at once. A run that waits finds the work done and exits.
+exec 9> "$STATE/lock"
+flock -w 300 9 || { log "another my-kde run held the lock for 5 minutes; skipped"; exit 0; }
+
 lnf="$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)"
 # ours: org.mykde.desktop[.light][.<accent>] -> my-kde[-light][-<accent>]; the default accent has no suffix
 case "$lnf" in
     "$LNF"|"$LNF".*) ;;
-    *) exit 0 ;;                 # another theme: not ours to follow
+    # another theme: not ours to follow. Noted, so coming back to the one of ours applied last
+    # applies it again (it exited early before, and the desktop stayed half Breeze). The variant
+    # and accent files stay: install.sh remembers the user's choice in them
+    *) : > "$STATE/foreign"; exit 0 ;;
 esac
 rest="${lnf#"$LNF"}"; rest="${rest#.}"
 variant=dark
@@ -27,11 +37,13 @@ variant=dark
 accent="${rest:-$DEFAULT_ACCENT}"
 pkg="$NAME"; [[ "$variant" == light ]] && pkg+="-light"; [[ -n "$rest" ]] && pkg+="-$rest"
 grep -q "^$pkg"$'\t' "$HERE/names.tsv" || exit 0
-mkdir -p "$STATE"
 qdbus="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus)"
-[[ "$(cat "$STATE/variant" 2>/dev/null)" == "$variant" && "$(cat "$STATE/accent" 2>/dev/null)" == "$accent" ]] && exit 0
-echo "$variant" > "$STATE/variant"   # first, so the writes below do not start a second run
-echo "$accent" > "$STATE/accent"
+[[ ! -e "$STATE/foreign" && "$(cat "$STATE/variant" 2>/dev/null)" == "$variant" && "$(cat "$STATE/accent" 2>/dev/null)" == "$accent" ]] && exit 0
+# The state is written only once everything below is done: written first (as before), a run cut
+# short (a logout, a crash) left it saying "applied" and every later switch exited early, with the
+# desktop half switched. The writes below trigger this unit again; that run waits for the lock,
+# then finds the state matching and exits.
+log "switching to $pkg"
 sleep 2                              # let the page finish writing its own settings first
 
 w() { kwriteconfig6 --notify --file "$1" --group "$2" --key "$3" "$4"; }
@@ -95,10 +107,28 @@ rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
 sleep 5
 rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
 rm -f "${XDG_CACHE_HOME:-$HOME/.cache}/icon-cache.kcache"
-systemctl --user restart plasma-plasmashell >/dev/null 2>&1
+# systemd refuses a fourth start within a minute (three quick switches in System Settings did it,
+# and the desktop was left with no shell): the count is cleared first, and a refusal is logged
+systemctl --user reset-failed plasma-plasmashell >/dev/null 2>&1
+systemctl --user restart plasma-plasmashell >/dev/null 2>&1 || {
+    log "the shell did not restart; starting it again"
+    sleep 2; systemctl --user reset-failed plasma-plasmashell >/dev/null 2>&1
+    systemctl --user start plasma-plasmashell >/dev/null 2>&1 || log "the shell did not start: systemctl --user start plasma-plasmashell"
+}
 # The new shell writes an entry while it starts, and that entry drew the next Dolphin with the other
 # variant's fields (dark path fields and an unreadable tab in the light variant, 2026-12-14): it goes
 # once the shell is up
 sleep 5
 rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/union"
+echo "$variant" > "$STATE/variant"
+echo "$accent" > "$STATE/accent"
+rm -f "$STATE/foreign"
+log "switched to $pkg"
+# a switch made while this ran may have gone unseen (a path unit may not queue a change made
+# while its service runs): if the theme moved on meanwhile, follow it now
+now="$(kreadconfig6 --file kdeglobals --group KDE --key LookAndFeelPackage)"
+if [[ "$now" != "$lnf" ]]; then
+    flock -u 9
+    exec "$0"
+fi
 exit 0

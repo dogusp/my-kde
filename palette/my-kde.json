@@ -223,11 +223,7 @@
       "teamviewer": "#0e8ee9", "mega": "#d9272e", "mattermost": "#0058cc"
     },
     "panel_glyph": 16,
-    "panel_glyph_comment": "The size a symbolic glyph is drawn at in the 22 px slot the bar's tray and applets ask for (2026-12-16, the user found them large at the full 22); elsewhere a glyph fills its whole box.",
-    "symbolic": {
-      "comment": "Default colours in a symbolic icon's style sheet; KDE replaces them with the colour scheme's when it draws (ColorScheme-Text, -Highlight, -PositiveText, -NeutralText, -NegativeText, -Background), so one file serves both variants and a selected row.",
-      "text": "#e0e0e0", "highlight": "#2ea5ff", "positive": "#30d158", "neutral": "#ffd600", "negative": "#ff4245", "background": "#282828"
-    }
+    "panel_glyph_comment": "The size a symbolic glyph is drawn at in the 22 px slot the bar's tray and applets ask for (2026-12-16, the user found them large at the full 22); elsewhere a glyph fills its whole box. A symbolic icon's style sheet takes its variant's own colours (src/ion/core.py _sheet): KDE replaces them with the colour scheme's, GTK draws them as written for every name but *-symbolic."
   },
   "wallpaper": {
     "comment": "Obsidian: a near-black ground with two faint graphite glows, top left and bottom right, no colour, so it sits under every accent; one image for both variants and the lock screen. Coordinates on a 3840x2160 frame; tools/render-wallpaper.sh turns it into src/wallpaper/obsidian.jpg.",

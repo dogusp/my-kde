@@ -87,6 +87,8 @@ Tile {
                 // 1 % at the bottom: dragging to the end never leaves the built-in screen black
                 from: Math.max(1, Math.round(tile.max / 100))
                 to: tile.max
+                // 5 % a wheel notch or an arrow key (unset, Qt's 0.1 step did nothing)
+                stepSize: Math.max(1, Math.round(tile.max / 20))
                 // read with the range: the maximum arrives after the value at start, and a value
                 // set while the range was still 0 stayed clamped at the bottom
                 value: tile.max > 0 ? tile.brightness : 0

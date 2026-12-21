@@ -6,7 +6,7 @@
    16.0,
    16.0
   ],
-  "digest": "48e954fe21920e26"
+  "digest": "e0f52bf0841b8146"
  },
  "app-grid": {
   "box": [
@@ -15,7 +15,7 @@
    16.0,
    16.0
   ],
-  "digest": "f5fc542e31aeed1e"
+  "digest": "7c9dd66ad733b5ae"
  },
  "appearance": {
   "box": [
@@ -24,7 +24,7 @@
    14.4,
    14.4
   ],
-  "digest": "ec18432d8eaf59c0"
+  "digest": "31dd5814b681e716"
  },
  "appointment-missed": {
   "box": [
@@ -33,7 +33,7 @@
    16.0,
    16.0
   ],
-  "digest": "1f2fe9e35daa3047"
+  "digest": "00d8236b75064bed"
  },
  "appointment-reminder": {
   "box": [
@@ -42,7 +42,7 @@
    16.0,
    16.0
   ],
-  "digest": "6bacba801f0f1467"
+  "digest": "c87bef7a516a480e"
  },
  "appointment-soon": {
   "box": [
@@ -51,7 +51,7 @@
    16.0,
    16.0
   ],
-  "digest": "90f0eadb8b0a0bb8"
+  "digest": "7193931e905ca6f8"
  },
  "archive-extract": {
   "box": [
@@ -60,7 +60,7 @@
    16.0,
    16.0
   ],
-  "digest": "f031a0f50aa7b2e2"
+  "digest": "f5a3cc523ab594c6"
  },
  "archive-insert": {
   "box": [
@@ -69,7 +69,7 @@
    16.0,
    16.0
   ],
-  "digest": "7e1cdf62085793e8"
+  "digest": "a3db21319daf5a09"
  },
  "archive-remove": {
   "box": [
@@ -78,7 +78,7 @@
    16.0,
    16.0
   ],
-  "digest": "bcfe1cb7fb0eb717"
+  "digest": "8d179ada0ada6f45"
  },
  "arrow-down": {
   "box": [
@@ -87,7 +87,7 @@
    16.0,
    8.0
   ],
-  "digest": "ed7aa9801301e67e"
+  "digest": "09b0bfa949f04c40"
  },
  "arrow-down-double": {
   "box": [
@@ -96,7 +96,7 @@
    16.0,
    16.0
   ],
-  "digest": "eb4f22898a746441"
+  "digest": "64bc04cf895ecafd"
  },
  "arrow-left": {
   "box": [
@@ -105,7 +105,7 @@
    8.0,
    16.0
   ],
-  "digest": "ec55a58d20a6e5b8"
+  "digest": "c2547c8a23137914"
  },
  "arrow-left-double": {
   "box": [
@@ -114,7 +114,7 @@
    16.0,
    16.0
   ],
-  "digest": "d01addfcdb205457"
+  "digest": "ab09fa6504beef55"
  },
  "arrow-right": {
   "box": [
@@ -123,7 +123,7 @@
    8.0,
    16.0
   ],
-  "digest": "ea4560da3df2e70b"
+  "digest": "79d11da8c897e0c1"
  },
  "arrow-right-double": {
   "box": [
@@ -132,7 +132,7 @@
    16.0,
    16.0
   ],
-  "digest": "7ad55428631e2a17"
+  "digest": "7ceac3dae4b62cd5"
  },
  "arrow-up": {
   "box": [
@@ -141,7 +141,7 @@
    16.0,
    8.0
   ],
-  "digest": "bcb1777e0a9f0887"
+  "digest": "7901f508f0fb7a51"
  },
  "arrow-up-double": {
   "box": [
@@ -150,7 +150,7 @@
    16.0,
    16.0
   ],
-  "digest": "f5b1db89534d3f3c"
+  "digest": "dea6713e8fe0ccdd"
  },
  "audio-headphones": {
   "box": [
@@ -159,7 +159,7 @@
    16.0,
    16.0
   ],
-  "digest": "74dfea29170ee12a"
+  "digest": "ba0b2c57aa39fd22"
  },
  "audio-headset": {
   "box": [
@@ -168,7 +168,7 @@
    16.0,
    16.0
   ],
-  "digest": "6cd598c90cc4ec69"
+  "digest": "64324107f35de73c"
  },
  "audio-volume-high": {
   "box": [
@@ -177,7 +177,7 @@
    16.0,
    12.0
   ],
-  "digest": "2b7ad877e3ca7125"
+  "digest": "300eb51531e9c200"
  },
  "audio-volume-high-danger": {
   "box": [
@@ -186,7 +186,7 @@
    16.0,
    12.0
   ],
-  "digest": "d07e84907645eebb"
+  "digest": "b08153b4c9e8b260"
  },
  "audio-volume-high-warning": {
   "box": [
@@ -195,7 +195,7 @@
    16.0,
    12.0
   ],
-  "digest": "eb5081c532f93fe9"
+  "digest": "242f26416c8f691c"
  },
  "audio-volume-low": {
   "box": [
@@ -204,7 +204,7 @@
    16.0,
    12.0
   ],
-  "digest": "03a74c491226413c"
+  "digest": "c6142bbe29918706"
  },
  "audio-volume-medium": {
   "box": [
@@ -213,7 +213,7 @@
    16.0,
    12.0
   ],
-  "digest": "e3f342717e92e404"
+  "digest": "ea89bc7b7c0dbd97"
  },
  "audio-volume-muted": {
   "box": [
@@ -222,7 +222,7 @@
    16.0,
    12.0
   ],
-  "digest": "792d0fb9b8d900cc"
+  "digest": "d43ae45ab0380787"
  },
  "battery-000": {
   "box": [
@@ -231,7 +231,7 @@
    16.0,
    10.0
   ],
-  "digest": "260140a82c7f7581"
+  "digest": "8c9b5302aedbfde7"
  },
  "battery-000-charging": {
   "box": [
@@ -240,7 +240,7 @@
    16.0,
    10.0
   ],
-  "digest": "fa0f9d5250f4363c"
+  "digest": "cd59db9c248f1622"
  },
  "battery-010": {
   "box": [
@@ -249,7 +249,7 @@
    16.0,
    10.0
   ],
-  "digest": "0a8583c0d4171dcb"
+  "digest": "fb0ace67bb3fcfb3"
  },
  "battery-010-charging": {
   "box": [
@@ -258,7 +258,7 @@
    16.0,
    10.0
   ],
-  "digest": "d85ef7cf47825378"
+  "digest": "10c0a34ae1b6f03f"
  },
  "battery-020": {
   "box": [
@@ -267,7 +267,7 @@
    16.0,
    10.0
   ],
-  "digest": "9c13a217b34ef491"
+  "digest": "7ccbf25f06e74e71"
  },
  "battery-020-charging": {
   "box": [
@@ -276,7 +276,7 @@
    16.0,
    10.0
   ],
-  "digest": "a4e3df2ed3b03337"
+  "digest": "8c7f531d4cf91c5b"
  },
  "battery-030": {
   "box": [
@@ -285,7 +285,7 @@
    16.0,
    10.0
   ],
-  "digest": "47d3c07bc9f28d8b"
+  "digest": "f266d9f157ca3d2b"
  },
  "battery-030-charging": {
   "box": [
@@ -294,7 +294,7 @@
    16.0,
    10.0
   ],
-  "digest": "40860277de5eaff1"
+  "digest": "1c386c28d752e8ae"
  },
  "battery-040": {
   "box": [
@@ -303,7 +303,7 @@
    16.0,
    10.0
   ],
-  "digest": "519e705c3ba2d9a7"
+  "digest": "aea1251af36a2246"
  },
  "battery-040-charging": {
   "box": [
@@ -312,7 +312,7 @@
    16.0,
    10.0
   ],
-  "digest": "f9f35ed9fe78c898"
+  "digest": "b6d4069c087ed750"
  },
  "battery-050": {
   "box": [
@@ -321,7 +321,7 @@
    16.0,
    10.0
   ],
-  "digest": "99c9adb8ef3cf805"
+  "digest": "3e76708d643195bd"
  },
  "battery-050-charging": {
   "box": [
@@ -330,7 +330,7 @@
    16.0,
    10.0
   ],
-  "digest": "514cdf3aec38df0f"
+  "digest": "4ec4857cb40bae5c"
  },
  "battery-060": {
   "box": [
@@ -339,7 +339,7 @@
    16.0,
    10.0
   ],
-  "digest": "b058c7f1ef83d023"
+  "digest": "546c50e0a2362a42"
  },
  "battery-060-charging": {
   "box": [
@@ -348,7 +348,7 @@
    16.0,
    10.0
   ],
-  "digest": "83757ab108d0adb0"
+  "digest": "489fa5ff12a24d70"
  },
  "battery-070": {
   "box": [
@@ -357,7 +357,7 @@
    16.0,
    10.0
   ],
-  "digest": "cf4bf0728b4e0635"
+  "digest": "f13dbbdd5a46136c"
  },
  "battery-070-charging": {
   "box": [
@@ -366,7 +366,7 @@
    16.0,
    10.0
   ],
-  "digest": "a91be78e224d8bc2"
+  "digest": "d840f67f3965a9a5"
  },
  "battery-080": {
   "box": [
@@ -375,7 +375,7 @@
    16.0,
    10.0
   ],
-  "digest": "bace23d31bd2bf4f"
+  "digest": "733d1fad6915aaf2"
  },
  "battery-080-charging": {
   "box": [
@@ -384,7 +384,7 @@
    16.0,
    10.0
   ],
-  "digest": "5154bd6e9f1b2bd5"
+  "digest": "bcfbda0f5e7a24b5"
  },
  "battery-090": {
   "box": [
@@ -393,7 +393,7 @@
    16.0,
    10.0
   ],
-  "digest": "7ee37d600cc64a94"
+  "digest": "0ad66efefec3c4e5"
  },
  "battery-090-charging": {
   "box": [
@@ -402,7 +402,7 @@
    16.0,
    10.0
   ],
-  "digest": "3f17f05b905e6f80"
+  "digest": "a2ec4544c21030a2"
  },
  "battery-100": {
   "box": [
@@ -411,7 +411,7 @@
    16.0,
    10.0
   ],
-  "digest": "8de0e8c0cf86e4df"
+  "digest": "f4723cdf4b2b9c0f"
  },
  "battery-100-charging": {
   "box": [
@@ -420,7 +420,7 @@
    16.0,
    10.0
   ],
-  "digest": "48e3495dab1e0fbf"
+  "digest": "69230479b732f12b"
  },
  "battery-missing": {
   "box": [
@@ -429,7 +429,7 @@
    16.0,
    10.0
   ],
-  "digest": "46c670cf8c4b232c"
+  "digest": "236a67dee057aeaf"
  },
  "battery-profile-balanced": {
   "box": [
@@ -438,7 +438,7 @@
    16.0,
    9.6
   ],
-  "digest": "4e4e61525783a871"
+  "digest": "345a82ca83ce1cba"
  },
  "battery-profile-performance": {
   "box": [
@@ -447,7 +447,7 @@
    16.0,
    9.6
   ],
-  "digest": "05a57a1978ea024b"
+  "digest": "1d895391d75e6270"
  },
  "battery-profile-powersave": {
   "box": [
@@ -456,7 +456,7 @@
    16.0,
    9.6
   ],
-  "digest": "aa97d295036da98e"
+  "digest": "1c572fb8d80bf537"
  },
  "battery-ups": {
   "box": [
@@ -465,7 +465,7 @@
    16.0,
    16.0
   ],
-  "digest": "f7e077f80ec47cc4"
+  "digest": "ebf1ef7bec19af9d"
  },
  "bluetooth-active": {
   "box": [
@@ -474,7 +474,7 @@
    10.0,
    16.0
   ],
-  "digest": "b1d4273a56d3efb9"
+  "digest": "9c253183fdef088e"
  },
  "bluetooth-inactive": {
   "box": [
@@ -483,7 +483,7 @@
    10.0,
    16.0
   ],
-  "digest": "78e247b55893c0c0"
+  "digest": "b076d3e501a85fb9"
  },
  "bluetooth-online": {
   "box": [
@@ -492,7 +492,7 @@
    10.0,
    16.0
   ],
-  "digest": "98be15022e11cbc7"
+  "digest": "892d98b4dfa4cdba"
  },
  "bookmark": {
   "box": [
@@ -501,7 +501,7 @@
    12.0,
    16.0
   ],
-  "digest": "5dd8196d8727b5eb"
+  "digest": "1168bc970031addb"
  },
  "bookmark-new": {
   "box": [
@@ -510,7 +510,7 @@
    16.0,
    16.0
   ],
-  "digest": "83cd5a99da240d6d"
+  "digest": "f2b40ff48e7ccef1"
  },
  "bookmark-remove": {
   "box": [
@@ -519,7 +519,7 @@
    16.0,
    16.0
   ],
-  "digest": "e60d55b3f8d9dfe1"
+  "digest": "af5eae8fa176d794"
  },
  "brightness": {
   "box": [
@@ -528,7 +528,7 @@
    16.0,
    16.0
   ],
-  "digest": "101ea2434afb05c9"
+  "digest": "07795eeb4049679f"
  },
  "brightness-low": {
   "box": [
@@ -537,7 +537,7 @@
    16.0,
    16.0
   ],
-  "digest": "1128f254e8ce697d"
+  "digest": "8b2338fbf53ea257"
  },
  "call-incoming": {
   "box": [
@@ -546,7 +546,7 @@
    16.0,
    16.0
   ],
-  "digest": "e00a0587bcacfb7d"
+  "digest": "d5e34698dfbc94ac"
  },
  "call-missed": {
   "box": [
@@ -555,7 +555,7 @@
    16.0,
    16.0
   ],
-  "digest": "db1a5683a9f99334"
+  "digest": "98948d5c1850f0a4"
  },
  "call-outgoing": {
   "box": [
@@ -564,7 +564,7 @@
    16.0,
    16.0
   ],
-  "digest": "1f3ab9c9c7d64182"
+  "digest": "eb820d3899d3465e"
  },
  "call-start": {
   "box": [
@@ -573,7 +573,7 @@
    16.0,
    16.0
   ],
-  "digest": "4aa6c702d20323c3"
+  "digest": "314a6c50dea02ff1"
  },
  "call-stop": {
   "box": [
@@ -582,7 +582,7 @@
    16.0,
    6.8
   ],
-  "digest": "2ae8eb0d712fca83"
+  "digest": "4eab43dbf09d04aa"
  },
  "camera-off": {
   "box": [
@@ -591,7 +591,7 @@
    12.8,
    16.0
   ],
-  "digest": "baa455ca3bf03a18"
+  "digest": "85e5483cf8e29b80"
  },
  "camera-on": {
   "box": [
@@ -600,7 +600,7 @@
    12.8,
    16.0
   ],
-  "digest": "111da2b12eaf51ef"
+  "digest": "e4897bd21303096e"
  },
  "camera-photo": {
   "box": [
@@ -609,7 +609,7 @@
    16.0,
    14.0
   ],
-  "digest": "a866353e1c6b10cb"
+  "digest": "6e2859b46ec25adf"
  },
  "camera-web": {
   "box": [
@@ -618,7 +618,7 @@
    12.8,
    16.0
   ],
-  "digest": "b65723bec5cfc2fa"
+  "digest": "60b2ff2a4be6ef90"
  },
  "checkbox": {
   "box": [
@@ -627,7 +627,7 @@
    16.0,
    12.0
   ],
-  "digest": "2b08d5a726728b16"
+  "digest": "0f9d55abde2ae00e"
  },
  "clock": {
   "box": [
@@ -636,7 +636,7 @@
    16.0,
    16.0
   ],
-  "digest": "a085bccc3c2c14bc"
+  "digest": "5f44d25bc2a07cad"
  },
  "cloud-download": {
   "box": [
@@ -645,7 +645,7 @@
    16.0,
    12.0
   ],
-  "digest": "04365af6d3602f4a"
+  "digest": "d822f775327cfafe"
  },
  "cloud-upload": {
   "box": [
@@ -654,7 +654,7 @@
    16.0,
    12.0
   ],
-  "digest": "ac5093878b4998f8"
+  "digest": "4d25c2f07d32665e"
  },
  "code-class": {
   "box": [
@@ -663,7 +663,7 @@
    16.0,
    16.0
   ],
-  "digest": "897e53765a6d8bae"
+  "digest": "7c1354ff7f3a5e4c"
  },
  "code-function": {
   "box": [
@@ -672,7 +672,7 @@
    16.0,
    16.0
   ],
-  "digest": "40396b9d17c8f5aa"
+  "digest": "3d732aea86d0e7ae"
  },
  "code-variable": {
   "box": [
@@ -681,7 +681,7 @@
    16.0,
    16.0
   ],
-  "digest": "f339eed06fea81cf"
+  "digest": "1c18a72bad985f09"
  },
  "color-management": {
   "box": [
@@ -690,7 +690,7 @@
    16.0,
    16.0
   ],
-  "digest": "344aa3b5aaac6e8b"
+  "digest": "bc40aa21fd9cdfaf"
  },
  "color-mode-black-white": {
   "box": [
@@ -699,7 +699,7 @@
    16.0,
    10.0
   ],
-  "digest": "ad01bcef94483fcb"
+  "digest": "9cd3b94bdb88c244"
  },
  "color-mode-hue-shift-negative": {
   "box": [
@@ -708,7 +708,7 @@
    16.0,
    16.0
   ],
-  "digest": "30856d67f728ffd1"
+  "digest": "06b966a9f2cbda0e"
  },
  "color-mode-hue-shift-positive": {
   "box": [
@@ -717,7 +717,7 @@
    16.0,
    16.0
   ],
-  "digest": "bb637e1af311eeda"
+  "digest": "f0f8f4801a6298b3"
  },
  "color-mode-invert-image": {
   "box": [
@@ -726,7 +726,7 @@
    16.0,
    14.0
   ],
-  "digest": "ffd23f4c0078825b"
+  "digest": "c10b7d12fcbf552b"
  },
  "color-mode-invert-text": {
   "box": [
@@ -735,7 +735,7 @@
    16.0,
    14.0
   ],
-  "digest": "190089013efe4918"
+  "digest": "a071cc248b5baea9"
  },
  "color-picker": {
   "box": [
@@ -744,7 +744,7 @@
    16.0,
    16.0
   ],
-  "digest": "5c7a80a93e2cbbfd"
+  "digest": "8e3f0868b129de61"
  },
  "computer": {
   "box": [
@@ -753,7 +753,7 @@
    16.0,
    14.0
   ],
-  "digest": "7baedfefb8801c09"
+  "digest": "355599cd0bf97c43"
  },
  "computer-laptop": {
   "box": [
@@ -762,7 +762,7 @@
    16.0,
    12.0
   ],
-  "digest": "0c58205dae97d961"
+  "digest": "a95e81c3b5aaba23"
  },
  "configure": {
   "box": [
@@ -771,7 +771,7 @@
    16.0,
    16.0
   ],
-  "digest": "dc25e0274b0e127e"
+  "digest": "d32e4063767600f2"
  },
  "configure-shortcuts": {
   "box": [
@@ -780,7 +780,7 @@
    16.0,
    16.0
   ],
-  "digest": "3e96a64947871f99"
+  "digest": "ecd6deea8216ceca"
  },
  "configure-toolbars": {
   "box": [
@@ -789,7 +789,7 @@
    16.0,
    16.0
   ],
-  "digest": "57de1fc586909921"
+  "digest": "f78d378326be1424"
  },
  "contact-new": {
   "box": [
@@ -798,7 +798,7 @@
    16.0,
    16.0
   ],
-  "digest": "af81b81efba41b0b"
+  "digest": "8cf3afe028e335ac"
  },
  "control-center": {
   "box": [
@@ -807,7 +807,7 @@
    14.4,
    12.7
   ],
-  "digest": "a9731e1b8121442a"
+  "digest": "1c22cf17b4303c23"
  },
  "debug-run": {
   "box": [
@@ -816,7 +816,7 @@
    16.0,
    16.0
   ],
-  "digest": "77e7bbd77cf5e88d"
+  "digest": "41c4c19b308ffac6"
  },
  "debug-step-into": {
   "box": [
@@ -825,7 +825,7 @@
    16.0,
    16.0
   ],
-  "digest": "b8f2f02f98c59787"
+  "digest": "bac25f3defbc3cd4"
  },
  "debug-step-out": {
   "box": [
@@ -834,7 +834,7 @@
    16.0,
    16.0
   ],
-  "digest": "dc6938be1efe2e95"
+  "digest": "08506f9e39abdbb6"
  },
  "debug-step-over": {
   "box": [
@@ -843,7 +843,7 @@
    16.0,
    16.0
   ],
-  "digest": "8c9a2cb2d6d9e1ce"
+  "digest": "95e97b5b63946354"
  },
  "dialog-error": {
   "box": [
@@ -852,7 +852,7 @@
    16.0,
    16.0
   ],
-  "digest": "6dbeb778f9534684"
+  "digest": "159200b7988031aa"
  },
  "dialog-information": {
   "box": [
@@ -861,7 +861,7 @@
    16.0,
    16.0
   ],
-  "digest": "93e62b84f20a57e1"
+  "digest": "57d2e662215eec88"
  },
  "dialog-positive": {
   "box": [
@@ -870,7 +870,7 @@
    16.0,
    16.0
   ],
-  "digest": "70f4af83f81f0b70"
+  "digest": "0c59e68be20ff013"
  },
  "dialog-question": {
   "box": [
@@ -879,7 +879,7 @@
    16.0,
    16.0
   ],
-  "digest": "b4b9c066b870c9d3"
+  "digest": "73159e327cb4cd1b"
  },
  "dialog-scripts": {
   "box": [
@@ -888,7 +888,7 @@
    16.0,
    14.0
   ],
-  "digest": "b2301704e2bfb8c3"
+  "digest": "b008f5a64912b166"
  },
  "dialog-text-and-font": {
   "box": [
@@ -897,7 +897,7 @@
    16.0,
    16.0
   ],
-  "digest": "23310130bb5607cd"
+  "digest": "e454845e450afdea"
  },
  "dialog-warning": {
   "box": [
@@ -906,7 +906,7 @@
    16.0,
    14.0
   ],
-  "digest": "5c9e4d1aabe991f7"
+  "digest": "0abbc2ea07bcb239"
  },
  "disk-quota": {
   "box": [
@@ -915,7 +915,7 @@
    16.0,
    16.0
   ],
-  "digest": "16631a92723b1791"
+  "digest": "99c2f298461d78b6"
  },
  "disk-quota-critical": {
   "box": [
@@ -924,7 +924,7 @@
    16.0,
    16.0
   ],
-  "digest": "7a85b38cc9591046"
+  "digest": "355306a0286ec3eb"
  },
  "disk-quota-high": {
   "box": [
@@ -933,7 +933,7 @@
    16.0,
    16.0
   ],
-  "digest": "656384ac3b42d448"
+  "digest": "e3838224d5af1fde"
  },
  "disk-quota-low": {
   "box": [
@@ -942,7 +942,7 @@
    16.0,
    16.0
   ],
-  "digest": "b97c03fa050d1a4a"
+  "digest": "f821414c6e69295f"
  },
  "display": {
   "box": [
@@ -951,7 +951,7 @@
    16.0,
    14.0
   ],
-  "digest": "761341991095a683"
+  "digest": "8321056e91d4e6c7"
  },
  "document-close": {
   "box": [
@@ -960,7 +960,7 @@
    16.0,
    16.0
   ],
-  "digest": "6e10110eb4d33f50"
+  "digest": "05629bc452c7c2f1"
  },
  "document-decrypt": {
   "box": [
@@ -969,7 +969,7 @@
    16.0,
    16.0
   ],
-  "digest": "6e92a04d36ff2456"
+  "digest": "ae50057485c918e4"
  },
  "document-edit": {
   "box": [
@@ -978,7 +978,7 @@
    16.0,
    16.0
   ],
-  "digest": "9c140a4d3cdaa506"
+  "digest": "e78671b550b4ed4d"
  },
  "document-encrypt": {
   "box": [
@@ -987,7 +987,7 @@
    16.0,
    16.0
   ],
-  "digest": "6778455e040167ec"
+  "digest": "9953b9e223eb1045"
  },
  "document-export": {
   "box": [
@@ -996,7 +996,7 @@
    16.0,
    16.0
   ],
-  "digest": "5a33c5667ae10b51"
+  "digest": "14597eb5c534d445"
  },
  "document-import": {
   "box": [
@@ -1005,7 +1005,7 @@
    16.0,
    16.0
   ],
-  "digest": "af243aac40421f20"
+  "digest": "2dc912857c7b7877"
  },
  "document-multiple": {
   "box": [
@@ -1014,7 +1014,7 @@
    16.0,
    16.0
   ],
-  "digest": "c296ef60b0bac616"
+  "digest": "504b667f5e4ab724"
  },
  "document-new": {
   "box": [
@@ -1023,7 +1023,7 @@
    16.0,
    16.0
   ],
-  "digest": "3f775db19dbc8219"
+  "digest": "79481e0e75c20827"
  },
  "document-open": {
   "box": [
@@ -1032,7 +1032,7 @@
    16.0,
    14.0
   ],
-  "digest": "87b5c1a007ded293"
+  "digest": "14cba85969633302"
  },
  "document-open-recent": {
   "box": [
@@ -1041,7 +1041,7 @@
    16.0,
    16.0
   ],
-  "digest": "7c589072b05125df"
+  "digest": "e02c5bc882a79ba6"
  },
  "document-preview": {
   "box": [
@@ -1050,7 +1050,7 @@
    16.0,
    16.0
   ],
-  "digest": "a28679bd6b6e2cdb"
+  "digest": "9dc9ec0b61f1eedf"
  },
  "document-properties": {
   "box": [
@@ -1059,7 +1059,7 @@
    12.0,
    16.0
   ],
-  "digest": "851d3102009aab71"
+  "digest": "3b1479a93bf0cf87"
  },
  "document-revert": {
   "box": [
@@ -1068,7 +1068,7 @@
    16.0,
    16.0
   ],
-  "digest": "a6d28d845b4e3c94"
+  "digest": "c67c16312b12b912"
  },
  "document-save": {
   "box": [
@@ -1077,7 +1077,7 @@
    16.0,
    16.0
   ],
-  "digest": "5f99ba9089734f0e"
+  "digest": "ca541fd894e4d6ce"
  },
  "document-save-all": {
   "box": [
@@ -1086,7 +1086,7 @@
    16.0,
    16.0
   ],
-  "digest": "22676976ab03dbc6"
+  "digest": "27a263e01e944708"
  },
  "document-save-as": {
   "box": [
@@ -1095,7 +1095,7 @@
    16.0,
    16.0
   ],
-  "digest": "33a7964bc9bb6046"
+  "digest": "aff1c72cd341f035"
  },
  "document-scan": {
   "box": [
@@ -1104,7 +1104,7 @@
    16.0,
    16.0
   ],
-  "digest": "1e6e27b01bbfe364"
+  "digest": "4c4290bbf891d5d6"
  },
  "document-share": {
   "box": [
@@ -1113,7 +1113,7 @@
    16.0,
    16.0
   ],
-  "digest": "2515d3d1d6eebc83"
+  "digest": "2de86e2052d22829"
  },
  "document-single": {
   "box": [
@@ -1122,7 +1122,7 @@
    12.0,
    16.0
   ],
-  "digest": "552059ab395ec33f"
+  "digest": "96cca5520d17a854"
  },
  "download": {
   "box": [
@@ -1131,7 +1131,7 @@
    16.0,
    16.0
   ],
-  "digest": "6184a5748a89133b"
+  "digest": "b315aac2d8135202"
  },
  "drag-handle": {
   "box": [
@@ -1140,7 +1140,7 @@
    10.0,
    16.0
   ],
-  "digest": "a83e974908884fc8"
+  "digest": "7e55fc7d97d9ba8b"
  },
  "draw-arrow": {
   "box": [
@@ -1149,7 +1149,7 @@
    16.0,
    16.0
   ],
-  "digest": "ffbd316381dfd418"
+  "digest": "c075b5aadfbec1e2"
  },
  "draw-ellipse": {
   "box": [
@@ -1158,7 +1158,7 @@
    16.0,
    16.0
   ],
-  "digest": "b06c1de8423a031b"
+  "digest": "a050c4be4b14b3d3"
  },
  "draw-eraser": {
   "box": [
@@ -1167,7 +1167,7 @@
    16.0,
    16.0
   ],
-  "digest": "ef9824d2afb4f42d"
+  "digest": "6a31acef8bc1105d"
  },
  "draw-freehand": {
   "box": [
@@ -1176,7 +1176,7 @@
    16.0,
    16.0
   ],
-  "digest": "fcc2d4137781f1cb"
+  "digest": "28ef8857098a6ed0"
  },
  "draw-highlight": {
   "box": [
@@ -1185,7 +1185,7 @@
    16.0,
    16.0
   ],
-  "digest": "b14653cfa5b3f45b"
+  "digest": "e02b0f9fa3592854"
  },
  "draw-line": {
   "box": [
@@ -1194,7 +1194,7 @@
    16.0,
    16.0
   ],
-  "digest": "8aa3654dc63d7101"
+  "digest": "266eafcedc23fa4a"
  },
  "draw-polygon": {
   "box": [
@@ -1203,7 +1203,7 @@
    16.0,
    16.0
   ],
-  "digest": "4bc03f8fd2e5ae5a"
+  "digest": "e15259a477e34f00"
  },
  "draw-polyline": {
   "box": [
@@ -1212,7 +1212,7 @@
    16.0,
    16.0
   ],
-  "digest": "5b6f18bacf4dc8d4"
+  "digest": "d0ceb1c42df51886"
  },
  "draw-rectangle": {
   "box": [
@@ -1221,7 +1221,7 @@
    16.0,
    12.0
   ],
-  "digest": "68f2062d5dd9ac36"
+  "digest": "461ce431572cab59"
  },
  "draw-star": {
   "box": [
@@ -1230,7 +1230,7 @@
    16.0,
    16.0
   ],
-  "digest": "fc365ccfc5aea4d6"
+  "digest": "c9a668850e76843c"
  },
  "draw-text": {
   "box": [
@@ -1239,7 +1239,7 @@
    14.0,
    16.0
   ],
-  "digest": "6e6ecee614ffc9d0"
+  "digest": "004e2e925cd95e65"
  },
  "draw-triangle": {
   "box": [
@@ -1248,7 +1248,7 @@
    16.0,
    14.0
   ],
-  "digest": "3fa8ff13c5cdde80"
+  "digest": "dd64a59122fc7039"
  },
  "drive-harddisk": {
   "box": [
@@ -1257,7 +1257,7 @@
    16.0,
    10.0
   ],
-  "digest": "f6d9aef767ecebf1"
+  "digest": "7451803aaf138181"
  },
  "drive-removable-media": {
   "box": [
@@ -1266,7 +1266,7 @@
    10.0,
    16.0
   ],
-  "digest": "a865aabc13edc2d1"
+  "digest": "6f7be5a839e17bdf"
  },
  "edit-clear": {
   "box": [
@@ -1275,7 +1275,7 @@
    16.0,
    12.0
   ],
-  "digest": "e294aa17cfc0c928"
+  "digest": "80b7ab85c5266b2e"
  },
  "edit-clear-all": {
   "box": [
@@ -1284,7 +1284,7 @@
    16.0,
    14.0
   ],
-  "digest": "1af4b63e3f38b19b"
+  "digest": "75dc923065c28fac"
  },
  "edit-clear-history": {
   "box": [
@@ -1293,7 +1293,7 @@
    16.0,
    16.0
   ],
-  "digest": "dd2920e46ad9f3b2"
+  "digest": "82bb6a743960615b"
  },
  "edit-comment": {
   "box": [
@@ -1302,7 +1302,7 @@
    16.0,
    16.0
   ],
-  "digest": "f1c0c5ffaa015651"
+  "digest": "7ad91b3f158024e6"
  },
  "edit-copy": {
   "box": [
@@ -1311,7 +1311,7 @@
    16.0,
    16.0
   ],
-  "digest": "225e2e6c5ee5465f"
+  "digest": "aab5e63fbbc29559"
  },
  "edit-copy-path": {
   "box": [
@@ -1320,7 +1320,7 @@
    16.0,
    16.0
   ],
-  "digest": "d0d3ca213e01b52f"
+  "digest": "a9574e7295cdfa6b"
  },
  "edit-cut": {
   "box": [
@@ -1329,7 +1329,7 @@
    16.0,
    16.0
   ],
-  "digest": "eb516f08351218ce"
+  "digest": "7bfcf4bdb52661e1"
  },
  "edit-delete": {
   "box": [
@@ -1338,7 +1338,7 @@
    16.0,
    16.0
   ],
-  "digest": "baa84097c7ec6e68"
+  "digest": "4676c914e8b5eca5"
  },
  "edit-find": {
   "box": [
@@ -1347,7 +1347,7 @@
    16.0,
    16.0
   ],
-  "digest": "1980ba00dfe55d56"
+  "digest": "cfeff05a7b5800c3"
  },
  "edit-image": {
   "box": [
@@ -1356,7 +1356,7 @@
    16.0,
    14.0
   ],
-  "digest": "bf2224fcc94a97a1"
+  "digest": "99d35bed39df31ec"
  },
  "edit-line-width": {
   "box": [
@@ -1365,7 +1365,7 @@
    16.0,
    14.0
   ],
-  "digest": "e3171e9c1722a5b1"
+  "digest": "9feb5f2c4f9efa29"
  },
  "edit-move": {
   "box": [
@@ -1374,7 +1374,7 @@
    16.0,
    16.0
   ],
-  "digest": "8055db3ef75118d6"
+  "digest": "351cab1a22742dd2"
  },
  "edit-paste-style": {
   "box": [
@@ -1383,7 +1383,7 @@
    16.0,
    16.0
   ],
-  "digest": "506a0a05acacafd5"
+  "digest": "3ee1fb3b5c6b252e"
  },
  "edit-redo": {
   "box": [
@@ -1392,7 +1392,7 @@
    16.0,
    14.0
   ],
-  "digest": "69605586d354de20"
+  "digest": "7f1bc24fe4ed7a8f"
  },
  "edit-rename": {
   "box": [
@@ -1401,7 +1401,7 @@
    16.0,
    16.0
   ],
-  "digest": "8ee5409815ebbf19"
+  "digest": "8c9c3c45ee42e595"
  },
  "edit-reset": {
   "box": [
@@ -1410,7 +1410,7 @@
    14.4,
    16.0
   ],
-  "digest": "b418d65b98e41eb3"
+  "digest": "b473063484373533"
  },
  "edit-select-all": {
   "box": [
@@ -1419,7 +1419,7 @@
    16.0,
    16.0
   ],
-  "digest": "8ceefc2f6230d00b"
+  "digest": "56e6bb46b7878318"
  },
  "edit-select-invert": {
   "box": [
@@ -1428,7 +1428,7 @@
    16.0,
    16.0
   ],
-  "digest": "729bd86176fe9134"
+  "digest": "9c8137b24c62c114"
  },
  "edit-select-none": {
   "box": [
@@ -1437,7 +1437,7 @@
    16.0,
    16.0
   ],
-  "digest": "2086321de28ee81d"
+  "digest": "9202ca43a5f6828f"
  },
  "edit-select-text": {
   "box": [
@@ -1446,7 +1446,7 @@
    16.0,
    16.0
   ],
-  "digest": "02cc26d82fd406dd"
+  "digest": "f71229b1ee1ba6a2"
  },
  "edit-table-cell-merge": {
   "box": [
@@ -1455,7 +1455,7 @@
    16.0,
    14.0
   ],
-  "digest": "d6852db70eeaa124"
+  "digest": "3c747e21f960d5c5"
  },
  "edit-table-cell-split": {
   "box": [
@@ -1464,7 +1464,7 @@
    16.0,
    14.0
   ],
-  "digest": "38419b1882503696"
+  "digest": "160e3cc2180c9a5d"
  },
  "edit-table-delete-column": {
   "box": [
@@ -1473,7 +1473,7 @@
    16.0,
    16.0
   ],
-  "digest": "803ced79a0317dba"
+  "digest": "7e1b640dac4bf8bf"
  },
  "edit-table-delete-row": {
   "box": [
@@ -1482,7 +1482,7 @@
    16.0,
    16.0
   ],
-  "digest": "3778f9dc94db2569"
+  "digest": "2b51976ccced6b08"
  },
  "edit-table-insert-column-left": {
   "box": [
@@ -1491,7 +1491,7 @@
    16.0,
    16.0
   ],
-  "digest": "038d00197593fd9d"
+  "digest": "fbd4c12714521ef9"
  },
  "edit-table-insert-column-right": {
   "box": [
@@ -1500,7 +1500,7 @@
    16.0,
    16.0
   ],
-  "digest": "35755dfd6e04d12f"
+  "digest": "04d08b725dec01f7"
  },
  "edit-table-insert-row-above": {
   "box": [
@@ -1509,7 +1509,7 @@
    16.0,
    16.0
   ],
-  "digest": "2ea5fe1ccbf061e0"
+  "digest": "885647e71ae6f83b"
  },
  "edit-table-insert-row-below": {
   "box": [
@@ -1518,7 +1518,7 @@
    16.0,
    16.0
   ],
-  "digest": "004e2834bc4cc4b9"
+  "digest": "8d469a411c891a6d"
  },
  "edit-undo": {
   "box": [
@@ -1527,7 +1527,7 @@
    16.0,
    14.0
   ],
-  "digest": "98f6532e04054aeb"
+  "digest": "ddb2ff743c6c44f2"
  },
  "emblem-important": {
   "box": [
@@ -1536,7 +1536,7 @@
    16.0,
    16.0
   ],
-  "digest": "f32d85a533bb2c3f"
+  "digest": "b7125110cd30e686"
  },
  "flag": {
   "box": [
@@ -1545,7 +1545,7 @@
    14.0,
    16.0
   ],
-  "digest": "7c6c20437965a83b"
+  "digest": "891cc2b68bcedd73"
  },
  "folder-new": {
   "box": [
@@ -1554,7 +1554,7 @@
    16.0,
    14.0
   ],
-  "digest": "6ed20428bf0ab0f9"
+  "digest": "15d4b7519d06d283"
  },
  "folder-open-recent": {
   "box": [
@@ -1563,7 +1563,7 @@
    16.0,
    14.0
   ],
-  "digest": "83baef7054353c92"
+  "digest": "1a327868afe22b62"
  },
  "format-border-set-all": {
   "box": [
@@ -1572,7 +1572,7 @@
    16.0,
    16.0
   ],
-  "digest": "1ef431856ec68efb"
+  "digest": "aff7ff602996725e"
  },
  "format-border-set-bottom": {
   "box": [
@@ -1581,7 +1581,7 @@
    16.0,
    16.0
   ],
-  "digest": "7cc65b3fbe15de25"
+  "digest": "112482e1df00e736"
  },
  "format-border-set-diagonal-bl-tr": {
   "box": [
@@ -1590,7 +1590,7 @@
    16.0,
    16.0
   ],
-  "digest": "70e427528a6542e7"
+  "digest": "cc6a246098d05887"
  },
  "format-border-set-diagonal-tl-br": {
   "box": [
@@ -1599,7 +1599,7 @@
    16.0,
    16.0
   ],
-  "digest": "61d35ecf219a19a6"
+  "digest": "8674c5b20e7feb80"
  },
  "format-border-set-external": {
   "box": [
@@ -1608,7 +1608,7 @@
    16.0,
    16.0
   ],
-  "digest": "bfd6b418d4e546a3"
+  "digest": "f1ebb7052834c631"
  },
  "format-border-set-internal": {
   "box": [
@@ -1617,7 +1617,7 @@
    16.0,
    16.0
   ],
-  "digest": "0a6c53dc57438c6c"
+  "digest": "8784ab6893465d56"
  },
  "format-border-set-internal-horizontal": {
   "box": [
@@ -1626,7 +1626,7 @@
    16.0,
    16.0
   ],
-  "digest": "f42c0b97449127f4"
+  "digest": "62e4ea40d5755f63"
  },
  "format-border-set-internal-vertical": {
   "box": [
@@ -1635,7 +1635,7 @@
    16.0,
    16.0
   ],
-  "digest": "416417b466268452"
+  "digest": "4aa01a3f7764b50d"
  },
  "format-border-set-left": {
   "box": [
@@ -1644,7 +1644,7 @@
    16.0,
    16.0
   ],
-  "digest": "99d17c56348b6235"
+  "digest": "9fe62a358442ff3b"
  },
  "format-border-set-none": {
   "box": [
@@ -1653,7 +1653,7 @@
    16.0,
    16.0
   ],
-  "digest": "e3c5d58041c3aca2"
+  "digest": "563148511bbb0357"
  },
  "format-border-set-right": {
   "box": [
@@ -1662,7 +1662,7 @@
    16.0,
    16.0
   ],
-  "digest": "7c825220baf7f50b"
+  "digest": "da2042b0073bb9f2"
  },
  "format-border-set-top": {
   "box": [
@@ -1671,7 +1671,7 @@
    16.0,
    16.0
   ],
-  "digest": "2dbe7f6162722159"
+  "digest": "5a548e1456edfad0"
  },
  "format-font-size-less": {
   "box": [
@@ -1680,7 +1680,7 @@
    16.0,
    16.0
   ],
-  "digest": "f35a6263a9b13c55"
+  "digest": "8defdaa6a34080b9"
  },
  "format-font-size-more": {
   "box": [
@@ -1689,7 +1689,7 @@
    16.0,
    16.0
   ],
-  "digest": "82e9f06fd751ef72"
+  "digest": "5bcdc4b0a024b8c7"
  },
  "format-indent-less": {
   "box": [
@@ -1698,7 +1698,7 @@
    16.0,
    14.0
   ],
-  "digest": "7cff9e62803e0b3b"
+  "digest": "11a4c496975040c8"
  },
  "format-indent-more": {
   "box": [
@@ -1707,7 +1707,7 @@
    16.0,
    14.0
   ],
-  "digest": "121cfac94843ec08"
+  "digest": "6e4dc76cfec78e19"
  },
  "format-justify-center": {
   "box": [
@@ -1716,7 +1716,7 @@
    16.0,
    14.0
   ],
-  "digest": "f95ef8680350dd0d"
+  "digest": "d79b9d0b8a78ee4e"
  },
  "format-justify-fill": {
   "box": [
@@ -1725,7 +1725,7 @@
    16.0,
    14.0
   ],
-  "digest": "cda926100cb9fd3b"
+  "digest": "c5acc4c3c9c31f40"
  },
  "format-justify-left": {
   "box": [
@@ -1734,7 +1734,7 @@
    16.0,
    14.0
   ],
-  "digest": "f5d003343307f4e0"
+  "digest": "d71584520616063b"
  },
  "format-justify-right": {
   "box": [
@@ -1743,7 +1743,7 @@
    16.0,
    14.0
   ],
-  "digest": "d5f49f087e2de5b6"
+  "digest": "7fa35dc7f31e4a55"
  },
  "format-list-ordered": {
   "box": [
@@ -1752,7 +1752,7 @@
    16.0,
    16.0
   ],
-  "digest": "7118fe15c5cdb892"
+  "digest": "b5e3cc539c7d08e9"
  },
  "format-list-unordered": {
   "box": [
@@ -1761,7 +1761,7 @@
    16.0,
    16.0
   ],
-  "digest": "e8d9e2a921e871b9"
+  "digest": "234800d393d8a6f6"
  },
  "format-text-blockquote": {
   "box": [
@@ -1770,7 +1770,7 @@
    16.0,
    12.0
   ],
-  "digest": "feaaf82cb895e32c"
+  "digest": "720cbe07624bcbe1"
  },
  "format-text-bold": {
   "box": [
@@ -1779,7 +1779,7 @@
    12.0,
    16.0
   ],
-  "digest": "f1a6eb42496e1df7"
+  "digest": "a1cb2d879de36621"
  },
  "format-text-code": {
   "box": [
@@ -1788,7 +1788,7 @@
    16.0,
    14.0
   ],
-  "digest": "7bf942d4625752ed"
+  "digest": "cb0b48e34f807a12"
  },
  "format-text-color": {
   "box": [
@@ -1797,7 +1797,7 @@
    16.0,
    16.0
   ],
-  "digest": "72d28a04ba90f532"
+  "digest": "9811ec78f352488e"
  },
  "format-text-direction-ltr": {
   "box": [
@@ -1806,7 +1806,7 @@
    16.0,
    16.0
   ],
-  "digest": "ef2774e7a0f2fa07"
+  "digest": "f149f67f1a952bcf"
  },
  "format-text-direction-rtl": {
   "box": [
@@ -1815,7 +1815,7 @@
    16.0,
    16.0
   ],
-  "digest": "d430122f5f92d2b9"
+  "digest": "8345ff1f91ce2580"
  },
  "format-text-italic": {
   "box": [
@@ -1824,7 +1824,7 @@
    12.0,
    16.0
   ],
-  "digest": "0189c26002d6cafa"
+  "digest": "540e0d34812b40ae"
  },
  "format-text-lowercase": {
   "box": [
@@ -1833,7 +1833,7 @@
    16.0,
    8.0
   ],
-  "digest": "0a70a7fcc09edb47"
+  "digest": "0175d9a332ef6258"
  },
  "format-text-strikethrough": {
   "box": [
@@ -1842,7 +1842,7 @@
    16.0,
    16.0
   ],
-  "digest": "639309987aa42c2f"
+  "digest": "6849a11486ce654b"
  },
  "format-text-subscript": {
   "box": [
@@ -1851,7 +1851,7 @@
    16.0,
    16.0
   ],
-  "digest": "8343c50d576738c3"
+  "digest": "adb382525b237596"
  },
  "format-text-superscript": {
   "box": [
@@ -1860,7 +1860,7 @@
    16.0,
    16.0
   ],
-  "digest": "0a48ec4494225cca"
+  "digest": "4f5c4ee1794dcacf"
  },
  "format-text-underline": {
   "box": [
@@ -1869,7 +1869,7 @@
    14.0,
    16.0
   ],
-  "digest": "58c52d7040ab1ed4"
+  "digest": "b2c22f7ae7dbdf0e"
  },
  "format-text-uppercase": {
   "box": [
@@ -1878,7 +1878,7 @@
    16.0,
    14.0
   ],
-  "digest": "b65a251fd4d0b2d7"
+  "digest": "bd7d51b6220d71cd"
  },
  "games-config-options": {
   "box": [
@@ -1887,7 +1887,7 @@
    16.0,
    16.0
   ],
-  "digest": "9b971a49299f20d4"
+  "digest": "176066cda9c9d68d"
  },
  "games-config-tiles": {
   "box": [
@@ -1896,7 +1896,7 @@
    16.0,
    16.0
   ],
-  "digest": "e00b8c5889ff7183"
+  "digest": "718d2274bc41cc24"
  },
  "games-highscores": {
   "box": [
@@ -1905,7 +1905,7 @@
    16.0,
    16.0
   ],
-  "digest": "e00f7934d44b3016"
+  "digest": "88993ea51e185065"
  },
  "games-hint": {
   "box": [
@@ -1914,7 +1914,7 @@
    12.0,
    16.0
   ],
-  "digest": "611c14d97280d564"
+  "digest": "0090c84bbcb882af"
  },
  "get-hot-new-stuff": {
   "box": [
@@ -1923,7 +1923,7 @@
    16.0,
    16.0
   ],
-  "digest": "3a3a667fcd9b4f75"
+  "digest": "e67429b69ca960c5"
  },
  "globe": {
   "box": [
@@ -1932,7 +1932,7 @@
    16.0,
    16.0
   ],
-  "digest": "562267e5a3880553"
+  "digest": "78396d258286c337"
  },
  "go-down": {
   "box": [
@@ -1941,7 +1941,7 @@
    14.0,
    16.0
   ],
-  "digest": "876999a9f93d79a9"
+  "digest": "ee79606411a84b27"
  },
  "go-home": {
   "box": [
@@ -1950,7 +1950,7 @@
    16.0,
    16.0
   ],
-  "digest": "d56f59662b952cda"
+  "digest": "58a848284740700f"
  },
  "go-jump": {
   "box": [
@@ -1959,7 +1959,7 @@
    16.0,
    14.0
   ],
-  "digest": "ee4e59fad0664c3d"
+  "digest": "aa844f316f1c0da3"
  },
  "go-jump-today": {
   "box": [
@@ -1968,7 +1968,7 @@
    16.0,
    16.0
   ],
-  "digest": "43fa0f68ab37e33e"
+  "digest": "478939dae912f8db"
  },
  "go-next": {
   "box": [
@@ -1977,7 +1977,7 @@
    16.0,
    14.0
   ],
-  "digest": "1638127c35849763"
+  "digest": "9be50d3d076346e2"
  },
  "go-previous": {
   "box": [
@@ -1986,7 +1986,7 @@
    16.0,
    14.0
   ],
-  "digest": "1a39a8d40494aa77"
+  "digest": "9fb41b9c77d77517"
  },
  "go-up": {
   "box": [
@@ -1995,7 +1995,7 @@
    14.0,
    16.0
   ],
-  "digest": "111c33d960e9c293"
+  "digest": "eae38f4bf96765f5"
  },
  "handle-sort": {
   "box": [
@@ -2004,7 +2004,7 @@
    14.0,
    16.0
   ],
-  "digest": "b53148f21959b6e0"
+  "digest": "8bf5922e49ef27f9"
  },
  "help-donate": {
   "box": [
@@ -2013,7 +2013,7 @@
    16.0,
    14.6
   ],
-  "digest": "9666fc95a83bb38f"
+  "digest": "0012276256674034"
  },
  "image-loading": {
   "box": [
@@ -2022,7 +2022,7 @@
    16.0,
    16.0
   ],
-  "digest": "7b490b6414be47ae"
+  "digest": "bdf62a4f6bef47ba"
  },
  "image-missing": {
   "box": [
@@ -2031,7 +2031,7 @@
    16.0,
    16.0
   ],
-  "digest": "0f5416fc698a7218"
+  "digest": "4df6f3cdd740d23f"
  },
  "input-caps-on": {
   "box": [
@@ -2040,7 +2040,7 @@
    16.0,
    16.0
   ],
-  "digest": "415e93b2f2d9fe44"
+  "digest": "89b6a6b4c22d7851"
  },
  "input-keyboard": {
   "box": [
@@ -2049,7 +2049,7 @@
    16.0,
    12.0
   ],
-  "digest": "67c3db4fb20b3e0c"
+  "digest": "fc845385eef23201"
  },
  "input-keyboard-battery": {
   "box": [
@@ -2058,7 +2058,7 @@
    16.0,
    16.0
   ],
-  "digest": "201239783669ba5b"
+  "digest": "b65a405f6a6c8c2c"
  },
  "input-keyboard-brightness": {
   "box": [
@@ -2067,7 +2067,7 @@
    16.0,
    16.0
   ],
-  "digest": "d93865bf37790be8"
+  "digest": "f86b6d780b733c10"
  },
  "input-keyboard-virtual-hide": {
   "box": [
@@ -2076,7 +2076,7 @@
    16.0,
    16.0
   ],
-  "digest": "001ff8b4b05390fe"
+  "digest": "bb8761285b350b2c"
  },
  "input-keyboard-virtual-off": {
   "box": [
@@ -2085,7 +2085,7 @@
    16.0,
    12.8
   ],
-  "digest": "504f84b5ebe67115"
+  "digest": "637006fba28b9649"
  },
  "input-keyboard-virtual-on": {
   "box": [
@@ -2094,7 +2094,7 @@
    16.0,
    12.0
   ],
-  "digest": "71abe8e2911c8404"
+  "digest": "8eddda97baec5620"
  },
  "input-keyboard-virtual-show": {
   "box": [
@@ -2103,7 +2103,7 @@
    16.0,
    16.0
   ],
-  "digest": "21908c3def29cb3f"
+  "digest": "f45bbf2c504a0373"
  },
  "input-mouse": {
   "box": [
@@ -2112,7 +2112,7 @@
    10.0,
    16.0
   ],
-  "digest": "fedd716ac462cd1b"
+  "digest": "fd08300fceed8238"
  },
  "input-mouse-click-left": {
   "box": [
@@ -2121,7 +2121,7 @@
    10.0,
    16.0
   ],
-  "digest": "7cfd1f60adaf6ad7"
+  "digest": "f09953d92674e339"
  },
  "input-mouse-click-middle": {
   "box": [
@@ -2130,7 +2130,7 @@
    10.0,
    16.0
   ],
-  "digest": "e258b2f56821167b"
+  "digest": "0ff8e9aef6342dff"
  },
  "input-mouse-click-right": {
   "box": [
@@ -2139,7 +2139,7 @@
    10.0,
    16.0
   ],
-  "digest": "92fc4b82b5393601"
+  "digest": "e31d51e65a0c43ec"
  },
  "input-num-on": {
   "box": [
@@ -2148,7 +2148,7 @@
    16.0,
    16.0
   ],
-  "digest": "8b2da3d56e34eb66"
+  "digest": "79264eb323442378"
  },
  "input-touchpad": {
   "box": [
@@ -2157,7 +2157,7 @@
    16.0,
    14.0
   ],
-  "digest": "114d08a9d6dd3009"
+  "digest": "a58a91bca68f0878"
  },
  "input-touchpad-off": {
   "box": [
@@ -2166,7 +2166,7 @@
    16.0,
    14.0
   ],
-  "digest": "4ff57982dc488d3d"
+  "digest": "b7d8cb35d533a435"
  },
  "insert-horizontal-rule": {
   "box": [
@@ -2175,7 +2175,7 @@
    16.0,
    14.0
   ],
-  "digest": "02ff3e2531648729"
+  "digest": "e35f57bba89a24cb"
  },
  "insert-image": {
   "box": [
@@ -2184,7 +2184,7 @@
    16.0,
    14.0
   ],
-  "digest": "dcc41393ebbda2af"
+  "digest": "70b5b3a15818ca4c"
  },
  "insert-link": {
   "box": [
@@ -2193,7 +2193,7 @@
    16.0,
    16.0
   ],
-  "digest": "f7093f2d4cf8f092"
+  "digest": "b99b4c25d0be51b2"
  },
  "insert-table": {
   "box": [
@@ -2202,7 +2202,7 @@
    16.0,
    14.0
   ],
-  "digest": "0ff99331e49c05ea"
+  "digest": "2003e7eeb50413be"
  },
  "journal-new": {
   "box": [
@@ -2211,7 +2211,7 @@
    16.0,
    16.0
   ],
-  "digest": "5078f1c132842eab"
+  "digest": "0650360a18338049"
  },
  "kalarm-disabled": {
   "box": [
@@ -2220,7 +2220,7 @@
    16.0,
    16.0
   ],
-  "digest": "26c74ca02af9537f"
+  "digest": "2d20587f137dbdc3"
  },
  "kdeconnect-tray": {
   "box": [
@@ -2229,7 +2229,7 @@
    10.0,
    16.0
   ],
-  "digest": "d7e02af3d201106f"
+  "digest": "ffe1895016be53c4"
  },
  "keyboard-layout": {
   "box": [
@@ -2238,7 +2238,7 @@
    16.0,
    16.0
   ],
-  "digest": "ffba0e510da0cae3"
+  "digest": "19659645c6bab47f"
  },
  "klipper": {
   "box": [
@@ -2247,7 +2247,7 @@
    12.0,
    16.0
   ],
-  "digest": "4766691214d3be47"
+  "digest": "fef620859c318aa7"
  },
  "list-add": {
   "box": [
@@ -2256,7 +2256,7 @@
    16.0,
    16.0
   ],
-  "digest": "5d7a1d432d05b322"
+  "digest": "506e984c2179e01e"
  },
  "list-add-user": {
   "box": [
@@ -2265,7 +2265,7 @@
    16.0,
    16.0
   ],
-  "digest": "f9d2f7fceafb902b"
+  "digest": "41d873421380d1c8"
  },
  "list-remove": {
   "box": [
@@ -2274,7 +2274,7 @@
    16.0,
    16.0
   ],
-  "digest": "b6c9880899b823ad"
+  "digest": "fd6bbbd21fe90db7"
  },
  "list-remove-user": {
   "box": [
@@ -2283,7 +2283,7 @@
    16.0,
    16.0
   ],
-  "digest": "d7e146b8ad2b7a71"
+  "digest": "5cf44a38c3ed8922"
  },
  "lock": {
   "box": [
@@ -2292,7 +2292,7 @@
    12.0,
    16.0
   ],
-  "digest": "4fb37679d99ca8ba"
+  "digest": "72ea17d424e0781b"
  },
  "mail-attachment": {
   "box": [
@@ -2301,7 +2301,7 @@
    16.0,
    16.0
   ],
-  "digest": "7fa9052e5746bfba"
+  "digest": "adbd0c52df671206"
  },
  "mail-encrypted": {
   "box": [
@@ -2310,7 +2310,7 @@
    16.0,
    16.0
   ],
-  "digest": "d00bbaee83b08782"
+  "digest": "fd0299819a2945b7"
  },
  "mail-forward": {
   "box": [
@@ -2319,7 +2319,7 @@
    16.0,
    12.0
   ],
-  "digest": "861ba8fa773da3c1"
+  "digest": "f770e8945b63da13"
  },
  "mail-mark-junk": {
   "box": [
@@ -2328,7 +2328,7 @@
    16.0,
    16.0
   ],
-  "digest": "0fed56fd927ac883"
+  "digest": "a8f52fcf2a22a318"
  },
  "mail-mark-notjunk": {
   "box": [
@@ -2337,7 +2337,7 @@
    16.0,
    16.0
   ],
-  "digest": "0a3369a9be16db08"
+  "digest": "a9c3407fb418ea63"
  },
  "mail-mark-unread": {
   "box": [
@@ -2346,7 +2346,7 @@
    16.0,
    14.0
   ],
-  "digest": "884bc169ed69994c"
+  "digest": "3005d3dc7f60f95b"
  },
  "mail-message": {
   "box": [
@@ -2355,7 +2355,7 @@
    16.0,
    12.0
   ],
-  "digest": "645575a28b9843d5"
+  "digest": "9b932e494f83b8af"
  },
  "mail-message-new": {
   "box": [
@@ -2364,7 +2364,7 @@
    16.0,
    16.0
   ],
-  "digest": "585aa8216dd3d2cf"
+  "digest": "8ac7632ff74f248f"
  },
  "mail-queue": {
   "box": [
@@ -2373,7 +2373,7 @@
    16.0,
    16.0
   ],
-  "digest": "1901a356cc744ef7"
+  "digest": "e1ac55b6943ca100"
  },
  "mail-reply-all": {
   "box": [
@@ -2382,7 +2382,7 @@
    16.0,
    12.0
   ],
-  "digest": "e5566046bcb851d0"
+  "digest": "09232ade05d19c49"
  },
  "mail-reply-sender": {
   "box": [
@@ -2391,7 +2391,7 @@
    16.0,
    12.0
   ],
-  "digest": "3e1b1c89fca7e776"
+  "digest": "ac8e25ed34ef2391"
  },
  "mail-send": {
   "box": [
@@ -2400,7 +2400,7 @@
    16.0,
    16.0
   ],
-  "digest": "6554cdb19ddcc736"
+  "digest": "9e7720c29140e336"
  },
  "mail-signature-unknown": {
   "box": [
@@ -2409,7 +2409,7 @@
    16.0,
    16.0
   ],
-  "digest": "f33f6281b95fc5e8"
+  "digest": "3a950a1dbc017e73"
  },
  "mail-signed": {
   "box": [
@@ -2418,7 +2418,7 @@
    16.0,
    16.0
   ],
-  "digest": "44d8e3bd17983490"
+  "digest": "590fb1383dcff519"
  },
  "mail-thread-ignored": {
   "box": [
@@ -2427,7 +2427,7 @@
    16.0,
    16.0
   ],
-  "digest": "49d6b1031bbf4739"
+  "digest": "f62b59152af53d0a"
  },
  "mail-thread-watch": {
   "box": [
@@ -2436,7 +2436,7 @@
    16.0,
    16.0
   ],
-  "digest": "0796616d26d93047"
+  "digest": "cf655a2a6f2ef813"
  },
  "mark": {
   "box": [
@@ -2445,7 +2445,7 @@
    14.0,
    14.0
   ],
-  "digest": "0946d830e7d90c7e"
+  "digest": "d49a78ee41f07b84"
  },
  "media-eject": {
   "box": [
@@ -2454,7 +2454,7 @@
    16.0,
    14.0
   ],
-  "digest": "45b58a57541b300a"
+  "digest": "19e27a21a6d64135"
  },
  "media-mount": {
   "box": [
@@ -2463,7 +2463,7 @@
    16.0,
    14.0
   ],
-  "digest": "c9e6d1f950ef96e5"
+  "digest": "75bf6ee8e5dcbf43"
  },
  "media-optical": {
   "box": [
@@ -2472,7 +2472,7 @@
    16.0,
    16.0
   ],
-  "digest": "603126b7a5dff575"
+  "digest": "6e4261ec894988d8"
  },
  "media-playback-pause": {
   "box": [
@@ -2481,7 +2481,7 @@
    14.0,
    16.0
   ],
-  "digest": "2615603dd707a56a"
+  "digest": "9e3d63a7136fa496"
  },
  "media-playback-start": {
   "box": [
@@ -2490,7 +2490,7 @@
    14.0,
    16.0
   ],
-  "digest": "46489eda93c19e20"
+  "digest": "03e7587213983507"
  },
  "media-playback-stop": {
   "box": [
@@ -2499,7 +2499,7 @@
    14.0,
    16.0
   ],
-  "digest": "4ebbfbd1c039d07d"
+  "digest": "f9b77e84f967a803"
  },
  "media-playlist-append": {
   "box": [
@@ -2508,7 +2508,7 @@
    16.0,
    14.0
   ],
-  "digest": "9d60ebc850bd85ce"
+  "digest": "556c62123d0d300f"
  },
  "media-playlist-normal": {
   "box": [
@@ -2517,7 +2517,7 @@
    16.0,
    14.8
   ],
-  "digest": "1a0cc279a1a70b4e"
+  "digest": "507b35d6a97be8f7"
  },
  "media-playlist-play": {
   "box": [
@@ -2526,7 +2526,7 @@
    16.0,
    14.0
   ],
-  "digest": "a81daef4339bca61"
+  "digest": "decfaf9d4361cae2"
  },
  "media-playlist-repeat": {
   "box": [
@@ -2535,7 +2535,7 @@
    16.0,
    16.0
   ],
-  "digest": "85eaae030173fafd"
+  "digest": "bfb1b7a6cff13215"
  },
  "media-playlist-repeat-song": {
   "box": [
@@ -2544,7 +2544,7 @@
    16.0,
    16.0
   ],
-  "digest": "869399049f0fd466"
+  "digest": "40966906882ed152"
  },
  "media-playlist-shuffle": {
   "box": [
@@ -2553,7 +2553,7 @@
    16.0,
    14.8
   ],
-  "digest": "b25b4cb7bdd2863f"
+  "digest": "7aa6495803e780c1"
  },
  "media-record": {
   "box": [
@@ -2562,7 +2562,7 @@
    16.0,
    16.0
   ],
-  "digest": "58021a76c0c0e8ee"
+  "digest": "2b690333f2019833"
  },
  "media-repeat-none": {
   "box": [
@@ -2571,7 +2571,7 @@
    16.0,
    16.0
   ],
-  "digest": "4981c2c5467be334"
+  "digest": "d30c34bc8dd135c3"
  },
  "media-seek-backward": {
   "box": [
@@ -2580,7 +2580,7 @@
    16.0,
    12.0
   ],
-  "digest": "8c2ad0344e408027"
+  "digest": "0dfd3cf2593ecfc4"
  },
  "media-seek-forward": {
   "box": [
@@ -2589,7 +2589,7 @@
    16.0,
    12.0
   ],
-  "digest": "140854e649f67df7"
+  "digest": "d15586f8c68bc320"
  },
  "media-skip-backward": {
   "box": [
@@ -2598,7 +2598,7 @@
    16.0,
    16.0
   ],
-  "digest": "2afc1713e1e6c7ae"
+  "digest": "9091a16d8bafdc83"
  },
  "media-skip-forward": {
   "box": [
@@ -2607,7 +2607,7 @@
    16.0,
    16.0
   ],
-  "digest": "de3eb8af5a8919e6"
+  "digest": "edf60be7c6dd4b47"
  },
  "meeting-attending": {
   "box": [
@@ -2616,7 +2616,7 @@
    16.0,
    16.0
   ],
-  "digest": "fa4e2007cfce49f7"
+  "digest": "1a7a986d7ac9e627"
  },
  "meeting-attending-tentative": {
   "box": [
@@ -2625,7 +2625,7 @@
    16.0,
    16.0
   ],
-  "digest": "9d3fe6ede49081b3"
+  "digest": "a05add33084b4b48"
  },
  "meeting-organizer": {
   "box": [
@@ -2634,7 +2634,7 @@
    16.0,
    16.0
   ],
-  "digest": "e8471d8530d65f89"
+  "digest": "d08ce005b5d06854"
  },
  "microphone": {
   "box": [
@@ -2643,7 +2643,7 @@
    12.0,
    16.0
   ],
-  "digest": "09745cd5057a240a"
+  "digest": "a597cdc59f01894a"
  },
  "microphone-sensitivity-high": {
   "box": [
@@ -2652,7 +2652,7 @@
    12.0,
    16.0
   ],
-  "digest": "bfb3c2ce99cb5123"
+  "digest": "5c210daac47ae689"
  },
  "microphone-sensitivity-low": {
   "box": [
@@ -2661,7 +2661,7 @@
    12.0,
    16.0
   ],
-  "digest": "cc68d04acd712366"
+  "digest": "8f2f473e7e394a3e"
  },
  "microphone-sensitivity-medium": {
   "box": [
@@ -2670,7 +2670,7 @@
    12.0,
    16.0
   ],
-  "digest": "a8e353e6726ee891"
+  "digest": "9d74eba43a2a2a08"
  },
  "microphone-sensitivity-muted": {
   "box": [
@@ -2679,7 +2679,7 @@
    13.6,
    16.0
   ],
-  "digest": "5ad4ca0b731afb2e"
+  "digest": "cf2e7312f47ce78d"
  },
  "my-kde-button-close": {
   "box": [
@@ -2688,7 +2688,7 @@
    16.0,
    16.0
   ],
-  "digest": "4091b4a17e5385db"
+  "digest": "4cd04d4a0d4f2503"
  },
  "network-flightmode-off": {
   "box": [
@@ -2697,7 +2697,7 @@
    16.0,
    16.0
   ],
-  "digest": "c0156ff595e9ae68"
+  "digest": "440226b61984c38c"
  },
  "network-flightmode-on": {
   "box": [
@@ -2706,7 +2706,7 @@
    16.0,
    16.0
   ],
-  "digest": "e109e605c8c69b95"
+  "digest": "62d2a5bf2c8bab20"
  },
  "network-mobile-0": {
   "box": [
@@ -2715,7 +2715,7 @@
    16.0,
    12.0
   ],
-  "digest": "933ef39abbf67047"
+  "digest": "f8810f41ba14e2c2"
  },
  "network-mobile-0-locked": {
   "box": [
@@ -2724,7 +2724,7 @@
    16.0,
    12.0
   ],
-  "digest": "b24f60aaa6f4129b"
+  "digest": "5221690ed2d2147c"
  },
  "network-mobile-100": {
   "box": [
@@ -2733,7 +2733,7 @@
    16.0,
    12.0
   ],
-  "digest": "675d51405aec6e84"
+  "digest": "8532902760b8f04a"
  },
  "network-mobile-100-locked": {
   "box": [
@@ -2742,7 +2742,7 @@
    16.0,
    12.0
   ],
-  "digest": "15112896bb4fa039"
+  "digest": "47a5c4b1f6789ebf"
  },
  "network-mobile-20": {
   "box": [
@@ -2751,7 +2751,7 @@
    16.0,
    12.0
   ],
-  "digest": "81e9d54c8272b10a"
+  "digest": "26bca1dcbbd439dc"
  },
  "network-mobile-20-locked": {
   "box": [
@@ -2760,7 +2760,7 @@
    16.0,
    12.0
   ],
-  "digest": "1fc83daabebeb64a"
+  "digest": "642ea92a32a8981d"
  },
  "network-mobile-40": {
   "box": [
@@ -2769,7 +2769,7 @@
    16.0,
    12.0
   ],
-  "digest": "a2face07345dbf7b"
+  "digest": "6abab6feb02ae35f"
  },
  "network-mobile-40-locked": {
   "box": [
@@ -2778,7 +2778,7 @@
    16.0,
    12.0
   ],
-  "digest": "eabbea1fc269c353"
+  "digest": "48327cc61b802f42"
  },
  "network-mobile-60": {
   "box": [
@@ -2787,7 +2787,7 @@
    16.0,
    12.0
   ],
-  "digest": "8ea433c115a17c81"
+  "digest": "7449bcc35eff2341"
  },
  "network-mobile-60-locked": {
   "box": [
@@ -2796,7 +2796,7 @@
    16.0,
    12.0
   ],
-  "digest": "f5ead9cb152f879a"
+  "digest": "0482b0a7e58a1a77"
  },
  "network-mobile-80": {
   "box": [
@@ -2805,7 +2805,7 @@
    16.0,
    12.0
   ],
-  "digest": "3824f42a77d92333"
+  "digest": "286bb1b14eaf1184"
  },
  "network-mobile-80-locked": {
   "box": [
@@ -2814,7 +2814,7 @@
    16.0,
    12.0
   ],
-  "digest": "4177209d2614addb"
+  "digest": "caede25f790d30d8"
  },
  "network-mobile-off": {
   "box": [
@@ -2823,7 +2823,7 @@
    16.0,
    12.0
   ],
-  "digest": "933ef39abbf67047"
+  "digest": "f8810f41ba14e2c2"
  },
  "network-vpn": {
   "box": [
@@ -2832,7 +2832,7 @@
    14.0,
    16.0
   ],
-  "digest": "96454407962701c4"
+  "digest": "c0f2cb502c4fc6c3"
  },
  "network-wired": {
   "box": [
@@ -2841,7 +2841,7 @@
    16.0,
    14.0
   ],
-  "digest": "3d19427a55ce395d"
+  "digest": "74413a16c7df5023"
  },
  "network-wired-activated": {
   "box": [
@@ -2850,7 +2850,7 @@
    16.0,
    14.0
   ],
-  "digest": "7fe06f50123fa48e"
+  "digest": "a887a49c877a9323"
  },
  "network-wired-activated-limited": {
   "box": [
@@ -2859,7 +2859,7 @@
    16.0,
    14.0
   ],
-  "digest": "11482697e34d5bd2"
+  "digest": "311e717de4183370"
  },
  "network-wired-activated-locked": {
   "box": [
@@ -2868,7 +2868,7 @@
    16.0,
    14.0
   ],
-  "digest": "cb811f61d39668d8"
+  "digest": "8151e37237976582"
  },
  "network-wired-disconnected": {
   "box": [
@@ -2877,7 +2877,7 @@
    16.0,
    14.0
   ],
-  "digest": "071b644c71c04b92"
+  "digest": "7c9cf71e9e14261b"
  },
  "network-wireless-0": {
   "box": [
@@ -2886,7 +2886,7 @@
    16.0,
    12.0
   ],
-  "digest": "d283fd76c4e1a9a3"
+  "digest": "eb241d5ad4fc199d"
  },
  "network-wireless-0-limited": {
   "box": [
@@ -2895,7 +2895,7 @@
    16.0,
    12.0
   ],
-  "digest": "d283fd76c4e1a9a3"
+  "digest": "eb241d5ad4fc199d"
  },
  "network-wireless-0-locked": {
   "box": [
@@ -2904,7 +2904,7 @@
    16.0,
    12.0
   ],
-  "digest": "c8b7f08c30ba4dde"
+  "digest": "97911c5c86cfd99f"
  },
  "network-wireless-100": {
   "box": [
@@ -2913,7 +2913,7 @@
    16.0,
    12.0
   ],
-  "digest": "d68557ca1c5b3283"
+  "digest": "3de63aecb97cd751"
  },
  "network-wireless-100-limited": {
   "box": [
@@ -2922,7 +2922,7 @@
    16.0,
    12.0
   ],
-  "digest": "0db6acdaf2ecf878"
+  "digest": "d75e1f7dba84c48e"
  },
  "network-wireless-100-locked": {
   "box": [
@@ -2931,7 +2931,7 @@
    16.0,
    12.0
   ],
-  "digest": "a11915de7ba92abb"
+  "digest": "042d6cd6abb482ca"
  },
  "network-wireless-20": {
   "box": [
@@ -2940,7 +2940,7 @@
    16.0,
    12.0
   ],
-  "digest": "7057775814014957"
+  "digest": "b1c3d39177eaeacc"
  },
  "network-wireless-20-limited": {
   "box": [
@@ -2949,7 +2949,7 @@
    16.0,
    12.0
   ],
-  "digest": "c4397512779d639e"
+  "digest": "0e255906918fbeea"
  },
  "network-wireless-20-locked": {
   "box": [
@@ -2958,7 +2958,7 @@
    16.0,
    12.0
   ],
-  "digest": "17dc341ee91c8330"
+  "digest": "cc47f0c8a7f4ade7"
  },
  "network-wireless-40": {
   "box": [
@@ -2967,7 +2967,7 @@
    16.0,
    12.0
   ],
-  "digest": "6cb445360cb47180"
+  "digest": "496bd43f12f85171"
  },
  "network-wireless-40-limited": {
   "box": [
@@ -2976,7 +2976,7 @@
    16.0,
    12.0
   ],
-  "digest": "efb396e47e7ae26d"
+  "digest": "1975ef15bb3b9565"
  },
  "network-wireless-40-locked": {
   "box": [
@@ -2985,7 +2985,7 @@
    16.0,
    12.0
   ],
-  "digest": "66c262e4f36048f3"
+  "digest": "6feb4c0b1bc28dc2"
  },
  "network-wireless-60": {
   "box": [
@@ -2994,7 +2994,7 @@
    16.0,
    12.0
   ],
-  "digest": "46b9be91f5d20b05"
+  "digest": "a701bcf51f0f31ac"
  },
  "network-wireless-60-limited": {
   "box": [
@@ -3003,7 +3003,7 @@
    16.0,
    12.0
   ],
-  "digest": "321404291462018c"
+  "digest": "72d09ab174c48653"
  },
  "network-wireless-60-locked": {
   "box": [
@@ -3012,7 +3012,7 @@
    16.0,
    12.0
   ],
-  "digest": "f3e858ed283735a7"
+  "digest": "406fef3793e0d1a5"
  },
  "network-wireless-80": {
   "box": [
@@ -3021,7 +3021,7 @@
    16.0,
    12.0
   ],
-  "digest": "190e4aaba8bf1cd3"
+  "digest": "ae5fd4a79a15c764"
  },
  "network-wireless-80-limited": {
   "box": [
@@ -3030,7 +3030,7 @@
    16.0,
    12.0
   ],
-  "digest": "425460b328aeb871"
+  "digest": "76ffe5c973901bf2"
  },
  "network-wireless-80-locked": {
   "box": [
@@ -3039,7 +3039,7 @@
    16.0,
    12.0
   ],
-  "digest": "658ad819910143b2"
+  "digest": "e3c4f5a97015ebc9"
  },
  "network-wireless-acquiring": {
   "box": [
@@ -3048,7 +3048,7 @@
    16.0,
    12.0
   ],
-  "digest": "f100e1572e63a09b"
+  "digest": "1415630aa9ee45d5"
  },
  "network-wireless-disconnected": {
   "box": [
@@ -3057,7 +3057,7 @@
    16.0,
    12.0
   ],
-  "digest": "ca15b1f19751297c"
+  "digest": "a0e44066a20621b8"
  },
  "non-starred": {
   "box": [
@@ -3066,7 +3066,7 @@
    16.0,
    15.1
   ],
-  "digest": "7e1db480e22efecc"
+  "digest": "fd8c007aff35f788"
  },
  "notification-active": {
   "box": [
@@ -3075,7 +3075,7 @@
    14.4,
    16.0
   ],
-  "digest": "222c099d885ca6a3"
+  "digest": "b3824ec1bc74dd1d"
  },
  "notification-disabled": {
   "box": [
@@ -3084,7 +3084,7 @@
    14.4,
    16.0
   ],
-  "digest": "76f3958c0c0d7d98"
+  "digest": "f41ac18152219c48"
  },
  "notification-inactive": {
   "box": [
@@ -3093,7 +3093,7 @@
    14.4,
    16.0
   ],
-  "digest": "096fb8ba09b63c93"
+  "digest": "12cb8eeef501448a"
  },
  "notification-progress-active": {
   "box": [
@@ -3102,7 +3102,7 @@
    14.4,
    16.0
   ],
-  "digest": "961f43f86793c863"
+  "digest": "ff630eeb06549c41"
  },
  "object-flip-horizontal": {
   "box": [
@@ -3111,7 +3111,7 @@
    16.0,
    14.0
   ],
-  "digest": "a86e4db2b99bb4e8"
+  "digest": "7a8dafd127b4c167"
  },
  "object-flip-vertical": {
   "box": [
@@ -3120,7 +3120,7 @@
    14.0,
    16.0
   ],
-  "digest": "46c5d7d8f51ca27f"
+  "digest": "eb06bcbdca9894a5"
  },
  "object-group": {
   "box": [
@@ -3129,7 +3129,7 @@
    16.0,
    16.0
   ],
-  "digest": "e03c2faf1105cd54"
+  "digest": "11ea118d9f93be8e"
  },
  "object-order-back": {
   "box": [
@@ -3138,7 +3138,7 @@
    16.0,
    16.0
   ],
-  "digest": "9e8d48022f299a1b"
+  "digest": "3ab9251216048e89"
  },
  "object-order-front": {
   "box": [
@@ -3147,7 +3147,7 @@
    16.0,
    16.0
   ],
-  "digest": "5a8cdc9256c0dc6f"
+  "digest": "501f6be7246aa82b"
  },
  "object-rotate-left": {
   "box": [
@@ -3156,7 +3156,7 @@
    16.0,
    16.0
   ],
-  "digest": "14dd72567bef467b"
+  "digest": "ff4f8adb3a8ef176"
  },
  "object-rotate-right": {
   "box": [
@@ -3165,7 +3165,7 @@
    16.0,
    16.0
   ],
-  "digest": "08fe327ba9817a42"
+  "digest": "ea683b1b06cd2b38"
  },
  "object-ungroup": {
   "box": [
@@ -3174,7 +3174,7 @@
    16.0,
    16.0
   ],
-  "digest": "4415a6715298eaa1"
+  "digest": "7b674eecf3c65882"
  },
  "object-unlocked": {
   "box": [
@@ -3183,7 +3183,7 @@
    12.0,
    16.0
   ],
-  "digest": "d084994e6173d353"
+  "digest": "f34bf012f8711b98"
  },
  "open-menu": {
   "box": [
@@ -3192,7 +3192,7 @@
    16.0,
    14.0
   ],
-  "digest": "80eac6438b927a45"
+  "digest": "f6bbdc64a2464831"
  },
  "password-generate": {
   "box": [
@@ -3201,7 +3201,7 @@
    16.0,
    16.0
   ],
-  "digest": "b488c0c772188904"
+  "digest": "6d1aee6a17f09544"
  },
  "phone": {
   "box": [
@@ -3210,7 +3210,7 @@
    10.0,
    16.0
   ],
-  "digest": "68e88b5361191306"
+  "digest": "cf769c2db8a6fb82"
  },
  "place-folder": {
   "box": [
@@ -3219,7 +3219,7 @@
    16.0,
    14.0
   ],
-  "digest": "fbf336d6dd4e922d"
+  "digest": "c43f1ea9d3d75661"
  },
  "place-music": {
   "box": [
@@ -3228,7 +3228,7 @@
    14.0,
    14.0
   ],
-  "digest": "2cdc2e1af9acb925"
+  "digest": "a4348680d4dd0513"
  },
  "place-pictures": {
   "box": [
@@ -3237,7 +3237,7 @@
    16.0,
    14.0
   ],
-  "digest": "3d994c2f74f99f1a"
+  "digest": "c9653e256cbe16b7"
  },
  "place-trash-full": {
   "box": [
@@ -3246,7 +3246,7 @@
    16.0,
    16.0
   ],
-  "digest": "9c65b001fc07f537"
+  "digest": "2e14854a1681d330"
  },
  "place-videos": {
   "box": [
@@ -3255,7 +3255,7 @@
    16.0,
    10.0
   ],
-  "digest": "52d0ac75864ee3b6"
+  "digest": "3ff2fa7080ba0095"
  },
  "printer": {
   "box": [
@@ -3264,7 +3264,7 @@
    16.0,
    16.0
   ],
-  "digest": "f398359a10f41f8c"
+  "digest": "8f389d4f79357ea3"
  },
  "printer-error": {
   "box": [
@@ -3273,7 +3273,7 @@
    16.0,
    16.0
   ],
-  "digest": "305c89c041173213"
+  "digest": "895a63f1ee9da670"
  },
  "process-stop": {
   "box": [
@@ -3282,7 +3282,7 @@
    16.0,
    16.0
   ],
-  "digest": "a0a830cea3906a45"
+  "digest": "1cc58e97dbc98e1a"
  },
  "process-working": {
   "box": [
@@ -3291,7 +3291,7 @@
    16.0,
    16.0
   ],
-  "digest": "9d03a7093a881c61"
+  "digest": "105fe685d0bff05a"
  },
  "redshift-status-off": {
   "box": [
@@ -3300,7 +3300,7 @@
    16.0,
    16.0
   ],
-  "digest": "5fc8493b8fe236c9"
+  "digest": "790ba2cc3e0930bc"
  },
  "redshift-status-on": {
   "box": [
@@ -3309,7 +3309,7 @@
    16.0,
    16.0
   ],
-  "digest": "cccde7778f053c57"
+  "digest": "6ab40cf3fa5a5151"
  },
  "remove-link": {
   "box": [
@@ -3318,7 +3318,7 @@
    16.0,
    16.0
   ],
-  "digest": "7bf459941ad8fa96"
+  "digest": "18bc4bfb74f0074a"
  },
  "rotation-locked": {
   "box": [
@@ -3327,7 +3327,7 @@
    16.0,
    16.0
   ],
-  "digest": "d9b62db8398fc1fa"
+  "digest": "24a1b9b451978bf1"
  },
  "rotation-locked-landscape": {
   "box": [
@@ -3336,7 +3336,7 @@
    16.0,
    16.0
   ],
-  "digest": "4e96f233eb686fc7"
+  "digest": "2f5fcc517898d1fa"
  },
  "rotation-locked-portrait": {
   "box": [
@@ -3345,7 +3345,7 @@
    16.0,
    16.0
   ],
-  "digest": "7132bf44ea04b65f"
+  "digest": "6d4e80135bbf1403"
  },
  "run-build": {
   "box": [
@@ -3354,7 +3354,7 @@
    16.0,
    16.0
   ],
-  "digest": "26f7b3fff20500ba"
+  "digest": "1523930c90ce022a"
  },
  "run-build-clean": {
   "box": [
@@ -3363,7 +3363,7 @@
    16.0,
    16.0
   ],
-  "digest": "8b0d0f9081903692"
+  "digest": "9a985d6bc72d7c0c"
  },
  "rune-bluetooth": {
   "box": [
@@ -3372,7 +3372,7 @@
    9.0,
    14.0
   ],
-  "digest": "5abedf33a160561a"
+  "digest": "53cda2316b14ab1a"
  },
  "semi-starred": {
   "box": [
@@ -3381,7 +3381,7 @@
    16.0,
    15.2
   ],
-  "digest": "f4b9ff3efeb44127"
+  "digest": "987f041e8ccc98cb"
  },
  "show-menu": {
   "box": [
@@ -3390,7 +3390,7 @@
    16.0,
    14.0
   ],
-  "digest": "8a1dfd80adcbc406"
+  "digest": "7baa3ff55111b73f"
  },
  "sidebar-collapse-left": {
   "box": [
@@ -3399,7 +3399,7 @@
    16.0,
    14.0
   ],
-  "digest": "b8617a4a82196ee7"
+  "digest": "4b74036f9a682f1d"
  },
  "sidebar-collapse-right": {
   "box": [
@@ -3408,7 +3408,7 @@
    16.0,
    14.0
   ],
-  "digest": "44a63f1e38fa7a08"
+  "digest": "429eea51807648e8"
  },
  "sidebar-expand-left": {
   "box": [
@@ -3417,7 +3417,7 @@
    16.0,
    14.0
   ],
-  "digest": "b0ffd9dbab933121"
+  "digest": "211207904ed84ec5"
  },
  "sidebar-expand-right": {
   "box": [
@@ -3426,7 +3426,7 @@
    16.0,
    14.0
   ],
-  "digest": "f61c673eb90aaa07"
+  "digest": "aa4edd0c54de288c"
  },
  "starred": {
   "box": [
@@ -3435,7 +3435,7 @@
    16.0,
    15.2
   ],
-  "digest": "5c9f48e70e06ab0f"
+  "digest": "f3ec94f005d47b6d"
  },
  "state-download": {
   "box": [
@@ -3444,7 +3444,7 @@
    16.0,
    16.0
   ],
-  "digest": "965db04fc36ee717"
+  "digest": "2576e6174f489e02"
  },
  "state-offline": {
   "box": [
@@ -3453,7 +3453,7 @@
    16.0,
    16.0
   ],
-  "digest": "674ff9937a1fe7d2"
+  "digest": "9ac8193d42c1213c"
  },
  "state-pause": {
   "box": [
@@ -3462,7 +3462,7 @@
    16.0,
    16.0
   ],
-  "digest": "7472fd451ed4619f"
+  "digest": "94ba290b8fba230d"
  },
  "state-sync": {
   "box": [
@@ -3471,7 +3471,7 @@
    16.0,
    16.0
   ],
-  "digest": "6ec819ff078a761e"
+  "digest": "5f56c10ffbe2717d"
  },
  "system-hibernate": {
   "box": [
@@ -3480,7 +3480,7 @@
    14.2,
    16.0
   ],
-  "digest": "946b692fc5638de1"
+  "digest": "d296ff3e2d7acbdd"
  },
  "system-log-out": {
   "box": [
@@ -3489,7 +3489,7 @@
    16.0,
    16.0
   ],
-  "digest": "961c9a23effa1c4b"
+  "digest": "c4de133ed268fed3"
  },
  "system-reboot": {
   "box": [
@@ -3498,7 +3498,7 @@
    14.4,
    16.0
   ],
-  "digest": "32335733e6680219"
+  "digest": "b4dba5cfef498512"
  },
  "system-reboot-update": {
   "box": [
@@ -3507,7 +3507,7 @@
    14.4,
    16.0
   ],
-  "digest": "74aa92b9be10bf76"
+  "digest": "3ce5061760f9f3a8"
  },
  "system-run": {
   "box": [
@@ -3516,7 +3516,7 @@
    16.0,
    16.0
   ],
-  "digest": "eccb9e2573c4b3d8"
+  "digest": "202495d4ec59bfdc"
  },
  "system-shutdown": {
   "box": [
@@ -3525,7 +3525,7 @@
    14.4,
    16.0
   ],
-  "digest": "18d442c176c4ad68"
+  "digest": "1039dbd40b3f0746"
  },
  "system-software-update": {
   "box": [
@@ -3534,7 +3534,7 @@
    16.0,
    16.0
   ],
-  "digest": "80701f44c985afde"
+  "digest": "6e96577643d1fec1"
  },
  "system-suspend": {
   "box": [
@@ -3543,7 +3543,7 @@
    16.0,
    16.0
   ],
-  "digest": "6d2aca5fe8fc8161"
+  "digest": "7e33cac6c18de1b6"
  },
  "system-suspend-inhibited": {
   "box": [
@@ -3552,7 +3552,7 @@
    16.0,
    16.0
   ],
-  "digest": "fc338ee8a3becea4"
+  "digest": "03ed9e264fc21713"
  },
  "system-suspend-uninhibited": {
   "box": [
@@ -3561,7 +3561,7 @@
    16.0,
    16.0
   ],
-  "digest": "efcd441b51638d9f"
+  "digest": "8051bddce33556cf"
  },
  "system-switch-user": {
   "box": [
@@ -3570,7 +3570,7 @@
    16.0,
    16.0
   ],
-  "digest": "fa4cad1dca899474"
+  "digest": "cf56b83aa4c24ba1"
  },
  "tab-close-other": {
   "box": [
@@ -3579,7 +3579,7 @@
    16.0,
    14.0
   ],
-  "digest": "45531c2f49a6f218"
+  "digest": "94bad96d5b3c75c8"
  },
  "tab-detach": {
   "box": [
@@ -3588,7 +3588,7 @@
    16.0,
    14.0
   ],
-  "digest": "f2a36943bfd32f19"
+  "digest": "1e85dccdfd37ee7c"
  },
  "tab-new": {
   "box": [
@@ -3597,7 +3597,7 @@
    16.0,
    14.0
   ],
-  "digest": "0c29d367e60f2308"
+  "digest": "65f4f8b9908210e4"
  },
  "tag": {
   "box": [
@@ -3606,7 +3606,7 @@
    16.0,
    16.0
   ],
-  "digest": "6659f2914c216679"
+  "digest": "5ae663edf98e1fab"
  },
  "task-new": {
   "box": [
@@ -3615,7 +3615,7 @@
    16.0,
    16.0
   ],
-  "digest": "fabf3203ed4f40d1"
+  "digest": "ab0336eee6502854"
  },
  "task-recurring": {
   "box": [
@@ -3624,7 +3624,7 @@
    16.0,
    16.0
   ],
-  "digest": "fb0d8eaa7cb22adc"
+  "digest": "69ed217ffba1a7f5"
  },
  "task-reminder": {
   "box": [
@@ -3633,7 +3633,7 @@
    16.0,
    16.0
   ],
-  "digest": "cf01fd6f8bf2642a"
+  "digest": "dbd8ec05d9f677dd"
  },
  "temperature-cold": {
   "box": [
@@ -3642,7 +3642,7 @@
    8.0,
    16.0
   ],
-  "digest": "62196561b177f4c8"
+  "digest": "0d9eb33c60c96c50"
  },
  "temperature-normal": {
   "box": [
@@ -3651,7 +3651,7 @@
    8.0,
    16.0
   ],
-  "digest": "d79ac05cb6640525"
+  "digest": "642696e3442a659f"
  },
  "temperature-warm": {
   "box": [
@@ -3660,7 +3660,7 @@
    8.0,
    16.0
   ],
-  "digest": "13a6630cb427bac3"
+  "digest": "a74b77fae430665e"
  },
  "text-wrap": {
   "box": [
@@ -3669,7 +3669,7 @@
    16.0,
    16.0
   ],
-  "digest": "18cd7fc62358fe42"
+  "digest": "1282f186f6001eba"
  },
  "tools-check-spelling": {
   "box": [
@@ -3678,7 +3678,7 @@
    16.0,
    16.0
   ],
-  "digest": "9e4158ccccccd653"
+  "digest": "93a804dd8b2f1261"
  },
  "tools-report-bug": {
   "box": [
@@ -3687,7 +3687,7 @@
    16.0,
    16.0
   ],
-  "digest": "aa242368357cabd8"
+  "digest": "6ef44cc9b618fa8a"
  },
  "tools-wizard": {
   "box": [
@@ -3696,7 +3696,7 @@
    16.0,
    16.0
   ],
-  "digest": "5109ccc9ac8c42f9"
+  "digest": "f3e9ff4aa7db19a9"
  },
  "transform-crop": {
   "box": [
@@ -3705,7 +3705,7 @@
    16.0,
    16.0
   ],
-  "digest": "5d42f0e737f11b35"
+  "digest": "9d50d97eb0d0a393"
  },
  "transform-move": {
   "box": [
@@ -3714,7 +3714,7 @@
    16.0,
    16.0
   ],
-  "digest": "4c6fdd9d3b2f45b1"
+  "digest": "1f86c6d0f09ed2c8"
  },
  "transform-scale": {
   "box": [
@@ -3723,7 +3723,7 @@
    16.0,
    16.0
   ],
-  "digest": "d87719386b8bebf2"
+  "digest": "016d9b98413e3338"
  },
  "transform-shear-down": {
   "box": [
@@ -3732,7 +3732,7 @@
    16.0,
    16.0
   ],
-  "digest": "8b0dc865128d6bba"
+  "digest": "0a9a585fa51216fb"
  },
  "transform-shear-left": {
   "box": [
@@ -3741,7 +3741,7 @@
    16.0,
    16.0
   ],
-  "digest": "57fab9342f3a3dd9"
+  "digest": "5c58bbf0109fbcd1"
  },
  "transform-shear-right": {
   "box": [
@@ -3750,7 +3750,7 @@
    16.0,
    16.0
   ],
-  "digest": "ce30a49233b0a36b"
+  "digest": "75158bbf8343b8c2"
  },
  "transform-shear-up": {
   "box": [
@@ -3759,7 +3759,7 @@
    16.0,
    16.0
   ],
-  "digest": "536c5c8f165d9731"
+  "digest": "35db647fdfba8566"
  },
  "trash-empty": {
   "box": [
@@ -3768,7 +3768,7 @@
    16.0,
    16.0
   ],
-  "digest": "fd233f1435c7a490"
+  "digest": "a1b6faa6014f1e98"
  },
  "update-busy": {
   "box": [
@@ -3777,7 +3777,7 @@
    16.0,
    16.0
   ],
-  "digest": "c3306081a23654ec"
+  "digest": "1bad0a8a03c0d503"
  },
  "update-high": {
   "box": [
@@ -3786,7 +3786,7 @@
    16.0,
    16.0
   ],
-  "digest": "b80d96d330e6e906"
+  "digest": "fb93bb695ad1fc7e"
  },
  "update-medium": {
   "box": [
@@ -3795,7 +3795,7 @@
    16.0,
    16.0
   ],
-  "digest": "3b5e024f08e2386f"
+  "digest": "1971a2bf4ebce33a"
  },
  "update-none": {
   "box": [
@@ -3804,7 +3804,7 @@
    16.0,
    16.0
   ],
-  "digest": "2c99d188a32362c6"
+  "digest": "6734a0790fe49709"
  },
  "upload": {
   "box": [
@@ -3813,7 +3813,7 @@
    16.0,
    16.0
   ],
-  "digest": "152506719c19c30c"
+  "digest": "ee917253cea1be75"
  },
  "user-available": {
   "box": [
@@ -3822,7 +3822,7 @@
    16.0,
    16.0
   ],
-  "digest": "844d20ed79248c5d"
+  "digest": "21c5008e4045477e"
  },
  "user-away": {
   "box": [
@@ -3831,7 +3831,7 @@
    16.0,
    16.0
   ],
-  "digest": "7b4a5ada88715fa8"
+  "digest": "55aa011e884bc2ac"
  },
  "user-busy": {
   "box": [
@@ -3840,7 +3840,7 @@
    16.0,
    16.0
   ],
-  "digest": "a5392cfdeef3ee9e"
+  "digest": "341de6e91b0fa5bf"
  },
  "user-group-new": {
   "box": [
@@ -3849,7 +3849,7 @@
    16.0,
    16.0
   ],
-  "digest": "ccb4dd5da1265305"
+  "digest": "b5d68450e82837a5"
  },
  "user-identity": {
   "box": [
@@ -3858,7 +3858,7 @@
    16.0,
    16.0
   ],
-  "digest": "2482a483183ca547"
+  "digest": "11310714e057f98e"
  },
  "user-offline": {
   "box": [
@@ -3867,7 +3867,7 @@
    16.0,
    16.0
   ],
-  "digest": "1b03dc0b4ce506f8"
+  "digest": "1384f3e2f5355365"
  },
  "vcs-branch": {
   "box": [
@@ -3876,7 +3876,7 @@
    16.0,
    16.0
   ],
-  "digest": "9e30493e8d7ea098"
+  "digest": "e53f83525208424e"
  },
  "vcs-commit": {
   "box": [
@@ -3885,7 +3885,7 @@
    16.0,
    8.0
   ],
-  "digest": "29dc029535518470"
+  "digest": "b92f6a35cf996d52"
  },
  "vcs-diff": {
   "box": [
@@ -3894,7 +3894,7 @@
    10.0,
    16.0
   ],
-  "digest": "aa04ac6866ab82ef"
+  "digest": "745f14bb66f1a0e4"
  },
  "vcs-merge": {
   "box": [
@@ -3903,7 +3903,7 @@
    16.0,
    16.0
   ],
-  "digest": "e3977e67a523156f"
+  "digest": "3c65d94f9db1df43"
  },
  "vcs-pull": {
   "box": [
@@ -3912,7 +3912,7 @@
    10.0,
    16.0
   ],
-  "digest": "c3979c0133cc2c94"
+  "digest": "a5ccf9d9823a2c01"
  },
  "vcs-push": {
   "box": [
@@ -3921,7 +3921,7 @@
    10.0,
    16.0
   ],
-  "digest": "4d4a7d2f3da957e8"
+  "digest": "69d42c0fd7babd47"
  },
  "vcs-stash": {
   "box": [
@@ -3930,7 +3930,7 @@
    16.0,
    16.0
   ],
-  "digest": "4e823757e37cb990"
+  "digest": "0657068871738e2a"
  },
  "view-barcode-qr": {
   "box": [
@@ -3939,7 +3939,7 @@
    16.0,
    16.0
   ],
-  "digest": "276cdc78bf14490e"
+  "digest": "ad5557d7bcd7510c"
  },
  "view-calendar": {
   "box": [
@@ -3948,7 +3948,7 @@
    16.0,
    16.0
   ],
-  "digest": "c34885ab0f7e9a4a"
+  "digest": "0e0dda7fa297d965"
  },
  "view-calendar-birthday": {
   "box": [
@@ -3957,7 +3957,7 @@
    16.0,
    16.0
   ],
-  "digest": "28ba900f1cbf9a4a"
+  "digest": "a3cd1d63033d7f44"
  },
  "view-calendar-holiday": {
   "box": [
@@ -3966,7 +3966,7 @@
    16.0,
    16.0
   ],
-  "digest": "227b4487f0c2bf37"
+  "digest": "bf69f78ea1f8e4c5"
  },
  "view-calendar-special-occasion": {
   "box": [
@@ -3975,7 +3975,7 @@
    16.0,
    16.0
   ],
-  "digest": "367d2ff5a23bd34c"
+  "digest": "e2d0ae3213c36f33"
  },
  "view-calendar-wedding-anniversary": {
   "box": [
@@ -3984,7 +3984,7 @@
    16.0,
    16.0
   ],
-  "digest": "2e9317428d1b6dd4"
+  "digest": "3ed328c5c90cb1b0"
  },
  "view-certificate": {
   "box": [
@@ -3993,7 +3993,7 @@
    14.0,
    16.0
   ],
-  "digest": "8ae0c97a925705ca"
+  "digest": "dd556ad6056af9b1"
  },
  "view-file-columns": {
   "box": [
@@ -4002,7 +4002,7 @@
    16.0,
    14.0
   ],
-  "digest": "c582b858e03aa0ec"
+  "digest": "7df584fd1e61bd00"
  },
  "view-filter": {
   "box": [
@@ -4011,7 +4011,7 @@
    16.0,
    16.0
   ],
-  "digest": "b48ef2225e72561e"
+  "digest": "c15c6a8ff8433cc9"
  },
  "view-hidden": {
   "box": [
@@ -4020,7 +4020,7 @@
    16.0,
    16.0
   ],
-  "digest": "c19057a5f7e27105"
+  "digest": "b074a5dc7093f942"
  },
  "view-history": {
   "box": [
@@ -4029,7 +4029,7 @@
    16.0,
    16.0
   ],
-  "digest": "10cc9cf9fa43a7d8"
+  "digest": "f942eaaacd91c1f1"
  },
  "view-left-close": {
   "box": [
@@ -4038,7 +4038,7 @@
    16.0,
    14.0
   ],
-  "digest": "2c0483533b733ec7"
+  "digest": "8d72cb3d200eb3c4"
  },
  "view-list-details": {
   "box": [
@@ -4047,7 +4047,7 @@
    16.0,
    16.0
   ],
-  "digest": "874a57a2ef384bee"
+  "digest": "01bc870076703b36"
  },
  "view-list-icons": {
   "box": [
@@ -4056,7 +4056,7 @@
    16.0,
    16.0
   ],
-  "digest": "06a7cae93686a41a"
+  "digest": "00151c69d752c09f"
  },
  "view-list-text": {
   "box": [
@@ -4065,7 +4065,7 @@
    16.0,
    14.0
   ],
-  "digest": "53f5df38cd9f6575"
+  "digest": "468d27e9a0996e7d"
  },
  "view-list-tree": {
   "box": [
@@ -4074,7 +4074,7 @@
    16.0,
    16.0
   ],
-  "digest": "4d22b6c6dedf1b62"
+  "digest": "2794761fc46f6418"
  },
  "view-more": {
   "box": [
@@ -4083,7 +4083,7 @@
    16.0,
    4.0
   ],
-  "digest": "2f11212df19e2d4d"
+  "digest": "c12974dd2d205785"
  },
  "view-pages-continuous": {
   "box": [
@@ -4092,7 +4092,7 @@
    10.0,
    16.0
   ],
-  "digest": "5bee32a88a292f3e"
+  "digest": "989778d2c4387661"
  },
  "view-pages-facing": {
   "box": [
@@ -4101,7 +4101,7 @@
    16.0,
    12.0
   ],
-  "digest": "711aec27dc1f30a7"
+  "digest": "5fdcb6a09a9aa86e"
  },
  "view-pages-overview": {
   "box": [
@@ -4110,7 +4110,7 @@
    14.0,
    16.0
   ],
-  "digest": "457099139e562d6e"
+  "digest": "a87487956c0e0e79"
  },
  "view-pages-single": {
   "box": [
@@ -4119,7 +4119,7 @@
    12.0,
    16.0
   ],
-  "digest": "6c02cfadfea3287d"
+  "digest": "259eb96ac1f0b80e"
  },
  "view-pim-calendar": {
   "box": [
@@ -4128,7 +4128,7 @@
    16.0,
    16.0
   ],
-  "digest": "c34885ab0f7e9a4a"
+  "digest": "0e0dda7fa297d965"
  },
  "view-pim-contacts": {
   "box": [
@@ -4137,7 +4137,7 @@
    16.0,
    12.0
   ],
-  "digest": "b588bceb000e18b4"
+  "digest": "ccac831be3ea8bd0"
  },
  "view-pim-journal": {
   "box": [
@@ -4146,7 +4146,7 @@
    16.0,
    16.0
   ],
-  "digest": "2f3d8e7130dad427"
+  "digest": "e3b87a57de929cb5"
  },
  "view-pim-mail": {
   "box": [
@@ -4155,7 +4155,7 @@
    16.0,
    12.0
   ],
-  "digest": "645575a28b9843d5"
+  "digest": "9b932e494f83b8af"
  },
  "view-pim-news": {
   "box": [
@@ -4164,7 +4164,7 @@
    16.0,
    16.0
   ],
-  "digest": "c5c7d3cb0e868e2f"
+  "digest": "be9a833a8ee8c56a"
  },
  "view-pim-notes": {
   "box": [
@@ -4173,7 +4173,7 @@
    16.0,
    16.0
   ],
-  "digest": "9959bfb7fe4586cc"
+  "digest": "8e925f34058044d8"
  },
  "view-pim-tasks": {
   "box": [
@@ -4182,7 +4182,7 @@
    16.0,
    16.0
   ],
-  "digest": "10f817956a0bef4f"
+  "digest": "e6ff8d5cb11065d1"
  },
  "view-pim-tasks-pending": {
   "box": [
@@ -4191,7 +4191,7 @@
    16.0,
    16.0
   ],
-  "digest": "b0791255c31a3e27"
+  "digest": "3fa0e253b4cd4747"
  },
  "view-presentation": {
   "box": [
@@ -4200,7 +4200,7 @@
    16.0,
    16.0
   ],
-  "digest": "b09e137bbfed1252"
+  "digest": "01e34f8e12e1aa94"
  },
  "view-preview": {
   "box": [
@@ -4209,7 +4209,7 @@
    16.0,
    14.0
   ],
-  "digest": "3d994c2f74f99f1a"
+  "digest": "c9653e256cbe16b7"
  },
  "view-right-close": {
   "box": [
@@ -4218,7 +4218,7 @@
    16.0,
    14.0
   ],
-  "digest": "be23558043078a4a"
+  "digest": "0eff7cd04eeb1579"
  },
  "view-right-new": {
   "box": [
@@ -4227,7 +4227,7 @@
    16.0,
    14.0
   ],
-  "digest": "23d15ef2599f9596"
+  "digest": "ff18d8ffd17aaf2f"
  },
  "view-sidetree": {
   "box": [
@@ -4236,7 +4236,7 @@
    16.0,
    14.0
   ],
-  "digest": "c1e0356d79f280de"
+  "digest": "fc6ba8a696c85e9c"
  },
  "view-sort-ascending": {
   "box": [
@@ -4245,7 +4245,7 @@
    16.0,
    14.0
   ],
-  "digest": "68d5acb5bb88be92"
+  "digest": "a1c30a3bbba8ca6b"
  },
  "view-sort-descending": {
   "box": [
@@ -4254,7 +4254,7 @@
    16.0,
    14.0
   ],
-  "digest": "e62a42103a229d90"
+  "digest": "bb636c653c957325"
  },
  "view-split-left-right": {
   "box": [
@@ -4263,7 +4263,7 @@
    16.0,
    14.0
   ],
-  "digest": "00ca9e159f4e9b27"
+  "digest": "7ccb01bda0beff46"
  },
  "view-split-top-bottom": {
   "box": [
@@ -4272,7 +4272,7 @@
    16.0,
    14.0
   ],
-  "digest": "64eecf964c9f7587"
+  "digest": "c878cf5f7f5afdb0"
  },
  "view-visible": {
   "box": [
@@ -4281,7 +4281,7 @@
    16.0,
    12.0
   ],
-  "digest": "0dcec3675e428ab6"
+  "digest": "ce7238aeeccf65da"
  },
  "virtual-desktops": {
   "box": [
@@ -4290,7 +4290,7 @@
    16.0,
    14.0
   ],
-  "digest": "d9339925f1b07347"
+  "digest": "4323bc2de2a63986"
  },
  "window": {
   "box": [
@@ -4299,7 +4299,7 @@
    16.0,
    14.0
   ],
-  "digest": "db12da301ca907e2"
+  "digest": "f44fdeaf714c8752"
  },
  "window-close": {
   "box": [
@@ -4308,7 +4308,7 @@
    16.0,
    16.0
   ],
-  "digest": "4b44f042e7ce49c7"
+  "digest": "f24bfa9d9e9c5ae0"
  },
  "window-duplicate": {
   "box": [
@@ -4317,7 +4317,7 @@
    16.0,
    16.0
   ],
-  "digest": "c4b3bf2c8dfde894"
+  "digest": "2e534c26ab7dd541"
  },
  "window-keep-above": {
   "box": [
@@ -4326,7 +4326,7 @@
    16.0,
    14.0
   ],
-  "digest": "a82d19755e9b772c"
+  "digest": "5cf7a20838a41354"
  },
  "window-keep-below": {
   "box": [
@@ -4335,7 +4335,7 @@
    16.0,
    14.0
   ],
-  "digest": "e2602e96e0ddcd38"
+  "digest": "0d9a04828b49b711"
  },
  "window-maximize": {
   "box": [
@@ -4344,7 +4344,7 @@
    16.0,
    16.0
   ],
-  "digest": "21133f4f8a26f6ba"
+  "digest": "1c694d607dcdb2b4"
  },
  "window-minimize": {
   "box": [
@@ -4353,7 +4353,7 @@
    16.0,
    16.0
   ],
-  "digest": "36fa9bc147c62a77"
+  "digest": "9b4ca2defac74e2c"
  },
  "window-new": {
   "box": [
@@ -4362,7 +4362,7 @@
    16.0,
    14.0
   ],
-  "digest": "f5e0f1526ac0ccb0"
+  "digest": "5936999d27b604b5"
  },
  "window-pin": {
   "box": [
@@ -4371,7 +4371,7 @@
    14.0,
    16.0
   ],
-  "digest": "4be08125f7138130"
+  "digest": "367ab72c039c7feb"
  },
  "window-restore": {
   "box": [
@@ -4380,7 +4380,7 @@
    16.0,
    16.0
   ],
-  "digest": "8d7a30289058f4a8"
+  "digest": "930915d23519e3be"
  },
  "window-unpin": {
   "box": [
@@ -4389,7 +4389,7 @@
    16.0,
    16.0
   ],
-  "digest": "ecca63c09179cb50"
+  "digest": "250d869c0782ead6"
  },
  "zoom-fit-best": {
   "box": [
@@ -4398,7 +4398,7 @@
    16.0,
    16.0
   ],
-  "digest": "64f8e346caaf783d"
+  "digest": "25eb31e21e812137"
  },
  "zoom-fit-height": {
   "box": [
@@ -4407,7 +4407,7 @@
    14.0,
    16.0
   ],
-  "digest": "6fb5504f7a21380a"
+  "digest": "ad1258d9b13230e2"
  },
  "zoom-fit-width": {
   "box": [
@@ -4416,7 +4416,7 @@
    16.0,
    14.0
   ],
-  "digest": "5367c5167c49bfcf"
+  "digest": "c6f3db2f24fee124"
  },
  "zoom-in": {
   "box": [
@@ -4425,7 +4425,7 @@
    16.0,
    16.0
   ],
-  "digest": "27308fc7c53a0175"
+  "digest": "b84d9ada4bb87db2"
  },
  "zoom-original": {
   "box": [
@@ -4434,7 +4434,7 @@
    16.0,
    16.0
   ],
-  "digest": "d8579861e9561ea4"
+  "digest": "89b72db5a6abc401"
  },
  "zoom-out": {
   "box": [
@@ -4443,6 +4443,6 @@
    16.0,
    16.0
   ],
-  "digest": "caf56786ae3e6100"
+  "digest": "3a63c26eebcc2c1d"
  }
 }

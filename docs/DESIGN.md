@@ -33,8 +33,8 @@ every choice below.
 | --- | --- | --- |
 | Grounds | `bg0` bar, `bg1` window and title bar (`header`), `bg2` view, `bg3` raised/hover fields, `raised` menus and popups, `editor` | macOS's neutral greys (2026-12-21); each surface sits one step from its neighbour |
 | Lines | `border` hairlines and separators, `border_strong` hovered field edges, slider/check outlines | |
-| Text | `fg` body, `fg_soft` secondary values, `muted` captions and labels, `faint` disabled and hints | body text 7:1 to 16:1, secondary 4.5:1 (checked by `check.py`) |
-| Accent | one of macOS's eight accents (`palette.accents.colors`, Apple's dark and light values; blue by default), a theme each in dark and light | `accent_tokens` in `build.py` works them out per variant: `accent` toward white or black until 4.8:1 on the window and view; `selection` and `control_fill` darkened in OKLCH (chroma kept) until white reads on them; `tint` and `text_selection` mixed from the accent |
+| Text | `fg` body, `fg_soft` secondary values, `muted` captions, labels and code comments (italic), `faint` disabled and hints, never text read at length | body text 7:1 to 16:1, secondary 4.5:1 (checked by `check.py`, comments in every built editor theme too) |
+| Accent | one of macOS's eight accents (`palette.accents.colors`, Apple's dark and light values; blue by default), a theme each in dark and light | `accent_tokens` in `build.py` works them out per variant: `accent` toward white or black until 4.8:1 on the window and view; `selection` and `control_fill` darkened in OKLCH (chroma kept) until white reads on them; `tint` and `text_selection` mixed from the accent. `control_fill` is sized for a mark (a tick, a switch's pill: 3:1); anything that carries text on the accent (a filled button, a selected row or menu item) is `selection` with `on_accent`, 4.5:1 and more (checked in the built VS Code, JetBrains and GTK themes). Status colours on a selected row are moved toward its text until they read 4.5:1 on it |
 | Meaning | `accent` focus, current, links; `selection` a selected row (the accent in full, `on_accent` white on it); `tint` quiet states (checked buttons, open tabs, Plasma's highlights); `text_selection` selected text; `positive` `neutral` `negative` status (Apple's hues) | status at least 3:1, and at least 6 L* apart from each other, also under simulated red-green colour blindness (`check.py`) |
 | State | `state.hover` 0.07, `state.press` 0.11 | text colour at this opacity over what is under it |
 | Radius | `popup` 10, `panel` 0 (the bar: square since 2026-12-15), `frame` 0 (a window's own frame: square since 2026-12-15), `window` 8 (cards, Alt+Tab), `tooltip` 6, `control` 6, `small` 4, `tiny` 3 | every corner in the theme is one of these (2026-12-12: the scale was 14/12/10/10/8 and some 30 corners were hand-written; the user found it too round) |
@@ -112,7 +112,7 @@ Rules that follow from the table:
   Code's tab close has no themeable shape or resting fill; Dolphin's "+" (new tab) cannot be reached
   in Union 6.8, whose tool buttons carry no parent context, so it stays a plain tool button.
 - Pills (fully round ends) only for the current desktop dot and things that read as one token.
-- Surfaces: windows square (since 2026-12-15; rounded before), popups 14 px, tooltips 10 px, the bar 12 px when it floated (on the edge since 2026-12-15).
+- Surfaces: windows square (since 2026-12-15; rounded before), popups 10 px, tooltips 6 px, the bar 12 px when it floated (on the edge since 2026-12-15).
 
 ## 5. Colour use
 

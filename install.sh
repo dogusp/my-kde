@@ -43,6 +43,7 @@ SYSTEM=0
 UNINSTALL=0
 DOCTOR=0
 RESTART_SHELL=0   # set when widget code or the application style changed: the shell loads them only at start
+ORDER_ASKED=0     # set when a bar script left a myKdeOrder: written with the shell stopped, at the end
 VARIANT=""      # dark | light; empty: the one last applied (STATE/variant), else dark
 ACCENT=""       # one of Ubuntu's accents; empty: the one last applied (STATE/accent), else the default
 WANTED=()
@@ -73,6 +74,59 @@ run() {
         "$@"
     fi
 }
+
+# ------------------------------------------------------------------ the shell and the follower
+
+# Whatever stops the desktop shell or holds the follower goes through these, and the EXIT trap
+# below puts both back on every way out (an error, die, Ctrl+C): an install that failed half-way
+# left the desktop with no bar, or the follower off until the next login. systemd refuses a fourth
+# start of plasmashell within a minute (StartLimitBurst=3), so every start clears that count first,
+# and one run starts it at most twice (the end of the run, and the tray's bell with --layout).
+SHELL_STOPPED=0
+FOLLOW_HELD=0
+shell_stop() {
+    run systemctl --user stop plasma-plasmashell.service
+    (( DRY_RUN )) || SHELL_STOPPED=1
+}
+shell_start() {
+    run systemctl --user reset-failed plasma-plasmashell.service >/dev/null 2>&1 || true
+    run systemctl --user start plasma-plasmashell.service
+    (( DRY_RUN )) && return 0
+    SHELL_STOPPED=0
+    local _
+    for _ in $(seq 30); do   # up to 15 s, until it answers (what follows may talk to it)
+        "$QDBUS" org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && return 0
+        sleep 0.5
+    done
+    warn "the desktop shell did not answer within 15 s"
+}
+follow_hold() {
+    (( DRY_RUN )) && return 0
+    systemctl --user stop my-kde-follow.path >/dev/null 2>&1 || true
+    FOLLOW_HELD=1
+}
+follow_release() {
+    (( FOLLOW_HELD )) || return 0
+    FOLLOW_HELD=0
+    [[ -e "$CONF/systemd/user/my-kde-follow.path" ]] || return 0
+    systemctl --user start my-kde-follow.path >/dev/null 2>&1 \
+        || warn "the follower did not start (systemctl --user start my-kde-follow.path)"
+}
+on_exit() {
+    local rc=$?
+    trap - ERR
+    if (( SHELL_STOPPED )); then
+        printf '%swarn%s  %-11s the run stopped with the desktop shell down: starting it again\n' "$C_YELLOW" "$C_OFF" "$CURRENT" >&2
+        systemctl --user reset-failed plasma-plasmashell.service >/dev/null 2>&1 || true
+        systemctl --user start plasma-plasmashell.service >/dev/null 2>&1 \
+            || printf '%sfail%s  %-11s the shell did not start: systemctl --user start plasma-plasmashell.service\n' "$C_RED" "$C_OFF" "$CURRENT" >&2
+        SHELL_STOPPED=0
+    fi
+    follow_release
+    exit "$rc"
+}
+trap on_exit EXIT
+trap 'exit 130' INT TERM
 
 # ------------------------------------------------------------------ args
 
@@ -174,8 +228,25 @@ install_tree() {
     fi
     step "write      ${dst/#$HOME/\~}"
     run mkdir -p "$(dirname "$dst")"
-    run rm -rf "$dst"
-    run cp -r "$src" "$dst"
+    # The new copy is made beside the old one and swapped in with one rename: removed first and
+    # copied after, the active colour scheme, Plasma style or icon theme was gone while KWin and
+    # running apps could read it, and a failure in between left a part of a package. mv --exchange
+    # swaps two names in one step (coreutils 9.5, a filesystem with RENAME_EXCHANGE: btrfs, ext4,
+    # xfs); without it a file is still replaced in one rename, a folder in two quick steps.
+    local tmp
+    tmp="$(dirname "$dst")/.$(basename "$dst").my-kde-new"
+    run rm -rf "$tmp"
+    run cp -r "$src" "$tmp"
+    if [[ ! -e "$dst" && ! -L "$dst" ]]; then
+        run mv -T "$tmp" "$dst"
+    elif (( ! DRY_RUN )) && mv -T --exchange "$tmp" "$dst" 2>/dev/null; then
+        rm -rf "$tmp"   # the old copy, now under the temporary name
+    elif [[ -d "$dst" && ! -L "$dst" ]]; then
+        run rm -rf "$dst"
+        run mv -T "$tmp" "$dst"
+    else
+        run mv -T -f "$tmp" "$dst"
+    fi
     record "$dst"
     CHANGED=1
 }
@@ -302,8 +373,8 @@ c_plasma() {
     menu_bar
     electron_menus
     control_center
-    # the order the two above asked for, in one shell restart (none when neither changed a bar)
-    (( APPLY && ! DRY_RUN )) && { bash "$REPO/src/bar/panel-order.sh" || warn "could not write the bar's new order"; }
+    # the order the bar scripts above asked for is written at the end of the run, with the shell
+    # stopped once for everything (the one shell restart at the end)
     desktop_markers
     meta_overview
 }
@@ -389,7 +460,7 @@ s.push("org.kde.plasma.battery");t.writeConfig("shownItems",s);o.push("added:"+t
 # The bar as macOS's menu bar (2026-12-21, the user): the clock at the right end and Plasma's Global
 # Menu after the active app's name (src/bar/menu-bar.js), once per bar; a bar done before is
 # remembered in $STATE/menu-bar, so the user's later changes to it stay. The order is written after
-# control_center, with the shell stopped (src/bar/panel-order.sh), which restarts it once.
+# control_center, with the shell stopped (src/bar/panel_order.py, in the one shell restart at the end).
 menu_bar() {
     (( APPLY )) || return 0
     local seen js out t
@@ -400,6 +471,7 @@ menu_bar() {
         || { warn "Plasma refused to rearrange the bar: $out"; return 0; }
     [[ "$out" == *done:* ]] || return 0
     for t in $out; do printf '%s\n' "$t" >> "$STATE/menu-bar"; done
+    ORDER_ASKED=1
     ok "the clock is at the bar's right end, the app's menus after its name"
 }
 
@@ -440,6 +512,7 @@ control_center() {
         || { warn "Plasma refused to add the Control Center: $out"; return 0; }
     [[ "$out" == *done:* ]] || return 0
     for t in $out; do printf '%s\n' "$t" >> "$STATE/control-center"; done
+    ORDER_ASKED=1
     ok "the Control Center sits before the clock; the tray's arrow is gone"
 }
 
@@ -786,7 +859,9 @@ c_vscode() {
             step "unchanged  $cli extension"
         else
             step "install    $cli extension $VSCODE_ID"
-            run "$cli" --install-extension "$vsix" --force >/dev/null 2>&1 || die "$cli could not install $vsix"
+            # one editor's broken CLI (half-updated, say) skips that editor, not the rest of the run
+            run "$cli" --install-extension "$vsix" --force >/dev/null 2>&1 \
+                || { warn "$cli could not install $VSCODE_ID: skipped (try again after updating $cli)"; continue; }
             (( DRY_RUN )) || sha256sum "$vsix" | cut -d' ' -f1 > "$stamp"
             CHANGED=1
         fi
@@ -968,7 +1043,9 @@ c_dolphin() {
         step "would set Dolphin's shortcuts, panels and places sections"
     else
         mkdir -p "$STATE"
-        done="$(python3 "$BUILD/dolphin/dolphin.py" apply "$STATE")" || die "dolphin.py failed"
+        # a file of Dolphin's it cannot read (edited by hand) skips Dolphin's settings, not the run
+        done="$(python3 "$BUILD/dolphin/dolphin.py" apply "$STATE")" \
+            || { warn "Dolphin's settings were not written (dolphin.py apply failed; its error is above)"; done=""; }
     fi
     # the places sidebar's inset: a style sheet Dolphin starts with, from its menu entry and its
     # D-Bus service (dolphin.py launch)
@@ -977,7 +1054,8 @@ c_dolphin() {
         step "would start Dolphin with $NAME's style sheet (its menu entry, plasma-dolphin.service)"
     else
         local kind what wrote=0 out
-        out="$(python3 "$BUILD/dolphin/dolphin.py" launch "$DATA/$NAME/dolphin/places.qss")" || die "dolphin.py launch failed"
+        out="$(python3 "$BUILD/dolphin/dolphin.py" launch "$DATA/$NAME/dolphin/places.qss")" \
+            || { warn "Dolphin keeps its old start (dolphin.py launch failed; its error is above)"; out=""; }
         while IFS=$'\t' read -r kind what; do
             case "$kind" in
                 own)   record "$what" ;;
@@ -1129,7 +1207,7 @@ tray_show_bell() {
     local rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc" section shown g
     local args=()
     sleep 2
-    run systemctl --user stop plasma-plasmashell.service
+    shell_stop
     # Plasma 6.8 keeps the tray's items under the tray applet itself; older releases in a
     # separate org.kde.plasma.private.systemtray containment. Take whichever this one wrote.
     section="$(awk '/^\[/ { h = $0 }
@@ -1145,7 +1223,7 @@ tray_show_bell() {
     else
         warn "could not find the tray; the bell stays behind the arrow"
     fi
-    run systemctl --user start plasma-plasmashell.service
+    shell_start
 }
 
 # Removing a panel leaves its widgets' global shortcuts ("activate widget N") registered, so a
@@ -1250,13 +1328,18 @@ uninstall() {
     xwayland_cursor
     # the session's Electron line goes with its file (the manifest); the running session forgets it too
     run systemctl --user unset-environment ELECTRON_FORCE_WINDOW_MENU_BAR >/dev/null 2>&1 || true
-    [[ -d "$STATE/dolphin" ]] && run python3 "$REPO/src/dolphin/dolphin.py" restore "$STATE"
-    run python3 "$REPO/src/gtk/gtk.py" remove
-    run python3 "$REPO/src/gtk/gtk.py" unflatpak "$STATE"
-    [[ -d "$STATE/jetbrains" ]] && run python3 "$REPO/src/jetbrains/jetbrains.py" restore "$STATE"
-    [[ -d "$STATE/apps" ]] && run python3 "$REPO/src/apps/apps.py" restore "$STATE"
+    # each app's restore on its own: one that fails (a file the user edited by hand) is named and the
+    # rest goes on; it stopped the whole uninstall before, at the same place on every try. Its
+    # backups stay in the state folder, so nothing is lost
+    restore_failed=0
+    restore() { run "$@" || { warn "could not undo: $(basename "$2") $3 (its backup stays in ${STATE/#$HOME/\~})"; restore_failed=1; }; }
+    [[ -d "$STATE/dolphin" ]] && restore python3 "$REPO/src/dolphin/dolphin.py" restore "$STATE"
+    restore python3 "$REPO/src/gtk/gtk.py" remove
+    restore python3 "$REPO/src/gtk/gtk.py" unflatpak "$STATE"
+    [[ -d "$STATE/jetbrains" ]] && restore python3 "$REPO/src/jetbrains/jetbrains.py" restore "$STATE"
+    [[ -d "$STATE/apps" ]] && restore python3 "$REPO/src/apps/apps.py" restore "$STATE"
     if [[ -s "$STATE/vscode-editors" ]]; then
-        run python3 "$REPO/src/vscode/vscode.py" restore "$STATE"
+        restore python3 "$REPO/src/vscode/vscode.py" restore "$STATE"
         local cli
         while IFS= read -r cli; do
             command -v "$cli" >/dev/null 2>&1 || continue
@@ -1271,7 +1354,7 @@ uninstall() {
     # the follower stops before its files go
     run systemctl --user disable --now my-kde-follow.path >/dev/null 2>&1 || true
     # files go before the shell restarts, so it does not start against half-removed packages
-    run systemctl --user stop plasma-plasmashell.service
+    shell_stop
     if [[ -f "$STATE/layout-applied" && -f "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" ]]; then
         step "restoring your previous panels"
         run cp "$STATE/plasma-org.kde.plasma.desktop-appletsrc.orig" "$CONF/plasma-org.kde.plasma.desktop-appletsrc"
@@ -1289,7 +1372,7 @@ uninstall() {
     run kbuildsycoca6 >/dev/null 2>&1 || true
     run fc-cache -f >/dev/null 2>&1 || true
     run rm -rf "$CACHE"/icon-cache.kcache "$CACHE"/plasma_theme_*.kcache "$CACHE"/plasma-svgelements*
-    run systemctl --user start plasma-plasmashell.service
+    shell_start
     local wp=""
     [[ -f "$STATE/layout-applied" ]] || wp="$(cat "$STATE/wallpaper.orig" 2>/dev/null || true)"
     if [[ -n "$wp" ]]; then
@@ -1375,6 +1458,11 @@ uninstall() {
         step "back to $want virtual desktop(s)"
     fi
     kwin_reconfigure
+    if (( restore_failed )); then
+        # the backups of what could not be restored are in it: kept, for a second try
+        warn "the state folder stays (${STATE/#$HOME/\~}): fix what is named above and run --uninstall again"
+        return 0
+    fi
     (( DRY_RUN )) || rm -rf "$STATE"
     ok "removed; previous settings restored"
 }
@@ -1411,6 +1499,24 @@ snapshot_once() {
 
 SYS_SHARE=/usr/local/share
 SYS_STATE=/var/lib/my-kde
+
+# A path, relative to /usr/local/share, that root may replace: under one of the folders the login
+# screen needs, never a theme the system ships (hicolor, Breeze), never climbing out. Sent to root
+# with sys_root; tools/check.py runs it on good and bad names.
+sys_rel_ok() {
+    case "$1" in
+        ""|/*|*..*|*//*|*/) return 1 ;;
+        icons/hicolor|icons/hicolor/*|icons/breeze*|icons/default|icons/default/*) return 1 ;;
+        plasma/desktoptheme/?*|fonts/?*|color-schemes/?*.colors|icons/?*|union/styles/?*) return 0 ;;
+    esac
+    return 1
+}
+
+# An icon theme of ours (the variant's Ion, the symbolic layer, a Yaru it stands on), the only ones
+# --system copies: Breeze and hicolor follow them in Inherits and the greeter has those itself.
+own_icon_theme() {
+    [[ "$1" =~ ^(my-kde|Yaru)(-[A-Za-z0-9]+)*$ ]]
+}
 
 # Runs as root (sent through sudo with declare -f). $1 install|uninstall, $2 the staging dir.
 sys_root() {
@@ -1468,6 +1574,11 @@ sys_root() {
         else echo "$f" >> "$kept"; fi
     done < "$state/manifest"
     mv "$kept" "$state/manifest"
+    # every path root deletes and copies is one of ours, under a folder of ours: a name read from a
+    # file the user can write (an index.theme's Inherits) never reaches rm -rf as root
+    while IFS= read -r rel; do
+        sys_rel_ok "$rel" || { echo "refused: $rel" >&2; return 1; }
+    done < "$stage/files"
     while IFS= read -r rel; do
         rm -rf "${share:?}/$rel"
         mkdirs "$(dirname "$share/$rel")"
@@ -1515,9 +1626,13 @@ system_install() {
     mkdir -p "$stage/share"
     # what goes to /usr/local/share, relative paths
     local rels=("plasma/desktoptheme/$PKG" "fonts/$NAME" "color-schemes/$PKG.colors" "icons/$PKG")
-    # the icon theme is an index over Yaru and the symbolic layer: they go too
+    # the icon theme is an index over Ion, Yaru and the symbolic layer: they go too, and only they.
+    # Breeze and hicolor come after them in Inherits, and the greeter has those in /usr/share; the
+    # user's own ~/.local/share/icons/hicolor (Chrome's web apps, Teams) was copied system-wide
+    # as root here once, and its removal emptied /usr/local/share/icons/hicolor of whatever else
+    # had been installed there
     for f in $(sed -n 's/^Inherits=//p' "$DATA/icons/$PKG/index.theme" | tr ',' ' '); do
-        [[ -d "$DATA/icons/$f" ]] && rels+=("icons/$f")
+        own_icon_theme "$f" && [[ -d "$DATA/icons/$f" ]] && rels+=("icons/$f")
     done
     [[ -d "$DATA/union/styles/$PKG" ]] && rels+=("union/styles/$PKG")
     for f in "${rels[@]}"; do
@@ -1569,7 +1684,7 @@ EOF
     if (( DRY_RUN )); then
         run sudo bash -c "sys_root install $stage"
     else
-        sudo bash -c "$(declare -f sys_root); sys_root install '$stage'" || die "could not theme the login screen"
+        sudo bash -c "$(declare -f sys_root sys_rel_ok); sys_root install '$stage'" || die "could not theme the login screen"
         ok "login screen themed; you see it at the next login"
     fi
     rm -rf "$stage"
@@ -1580,7 +1695,7 @@ system_uninstall() {
     system_greeter_ok || return 0
     step "login screen: put back as it was (asks for sudo)"
     if (( DRY_RUN )); then run sudo bash -c "sys_root uninstall"; return 0; fi
-    sudo bash -c "$(declare -f sys_root); sys_root uninstall /nonexistent" || die "could not restore the login screen"
+    sudo bash -c "$(declare -f sys_root sys_rel_ok); sys_root uninstall /nonexistent" || die "could not restore the login screen"
 }
 
 # ------------------------------------------------------------------ retired parts
@@ -1599,8 +1714,8 @@ retire_old() {
         else
             out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/src/retired/dock-remove.js")" 2>&1)" \
                 || warn "Plasma refused to remove the old dock: $out"
-            # the system menu back in its place on the bar, written with the shell stopped
-            bash "$REPO/src/bar/panel-order.sh" || warn "could not put the system menu back in its place"
+            # the system menu goes back in its place on the bar in the one shell restart at the end
+            ORDER_ASKED=1
             ok "the old dock is gone (the dock was removed from my-kde)"
         fi
     fi
@@ -1963,6 +2078,16 @@ if (( DOCTOR )); then
     if doctor; then exit 0; else exit 1; fi
 fi
 
+# One my-kde run at a time: the follower takes the same lock, so a theme switch made just before
+# this does not run alongside it (both wrote kdeglobals and restarted the shell)
+if (( ! DRY_RUN )); then
+    exec 9> "$STATE/lock"
+    if ! flock -n 9; then
+        step "waiting for the follower or another install to finish (up to 2 minutes)"
+        flock -w 120 9 || die "another my-kde run is still busy; try again in a minute"
+    fi
+fi
+
 if (( UNINSTALL )); then
     uninstall
     if (( SYSTEM )); then system_uninstall
@@ -1974,7 +2099,8 @@ fi
 snapshot_once
 
 # the follower would react to the writes below while they are half done: hold it until the end
-(( DRY_RUN )) || systemctl --user stop my-kde-follow.path >/dev/null 2>&1 || true
+# (the EXIT trap lets it go on every way out)
+follow_hold
 
 CURRENT="build"
 step "python3 tools/build.py"
@@ -1990,23 +2116,26 @@ for c in "${WANTED[@]}"; do
     CHANGED=0
     "c_$c"
 done
-(( APPLY && ! DRY_RUN )) && { echo "$VARIANT" > "$STATE/variant"; echo "$ACCENT" > "$STATE/accent"; }
+(( APPLY && ! DRY_RUN )) && { echo "$VARIANT" > "$STATE/variant"; echo "$ACCENT" > "$STATE/accent"; rm -f "$STATE/foreign"; }
 remember_versions
-if [[ -e "$CONF/systemd/user/my-kde-follow.path" ]] && (( ! DRY_RUN )); then
-    systemctl --user start my-kde-follow.path >/dev/null 2>&1 || warn "the follower did not start (systemctl --user start my-kde-follow.path)"
-fi
+follow_release
 
-# The shell loads widget code and its application style only at start: one restart for both.
-if (( RESTART_SHELL && APPLY )); then
-    CURRENT="shell"; step "restart the shell (new widget code, application style or icons)"
+# One stop and start of the shell for everything this run needs it for: it loads widget code and
+# its application style only at start, and the order the bar scripts asked for (myKdeOrder) is
+# written while it is stopped, because it saves its own on quit: what a script wrote may reach the
+# file only then. An order a failed run left behind is taken too.
+appletsrc="$CONF/plasma-org.kde.plasma.desktop-appletsrc"
+(( APPLY )) && python3 "$REPO/src/bar/panel_order.py" check "$appletsrc" && ORDER_ASKED=1
+if (( APPLY && (RESTART_SHELL || ORDER_ASKED) )); then
+    CURRENT="shell"; step "restart the shell (new widget code, application style, icons or the bar's order)"
+    shell_stop
+    if (( ! DRY_RUN )) && python3 "$REPO/src/bar/panel_order.py" check "$appletsrc"; then
+        python3 "$REPO/src/bar/panel_order.py" apply "$appletsrc" || warn "could not write the bar's new order"
+    fi
     # again here: applications still running on the old style refill Union's cache in between
     run rm -rf "$CACHE/union"
-    run systemctl --user restart plasma-plasmashell.service
+    shell_start
     if (( ! DRY_RUN )); then
-        for _ in $(seq 30); do   # up to 15 s, until it answers (the layout below talks to it)
-            "$QDBUS" org.kde.plasmashell /PlasmaShell >/dev/null 2>&1 && break
-            sleep 0.5
-        done
         # and once more when everything has settled: applications that were running (the file
         # dialog portal, kded, akonadi agents...) get the style and the palette change one after the
         # other and can still write an entry compiled from the new style with the old palette; a

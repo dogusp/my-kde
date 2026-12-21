@@ -27,6 +27,11 @@ import sys
 import xml.etree.ElementTree as ET
 import zipfile
 
+# atomic writes (src/common/safe_write.py: copied next to this file by build.py)
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "common")]
+from safe_write import write_text, copy_file  # noqa: E402
+
 HOME = os.path.expanduser("~")
 CONF = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
@@ -90,10 +95,8 @@ def component(path, name):
 
 
 def save(root, path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
     ET.indent(root, "  ")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ET.tostring(root, encoding="unicode") + "\n")
+    write_text(path, ET.tostring(root, encoding="unicode") + "\n")
 
 
 def set_child(comp, tag, **attrs):
@@ -120,7 +123,8 @@ def apply(state, jar, dark_id, light_id, variant, scheme):
         except OSError:
             same = False
         if not same:
-            shutil.copyfile(jar, dst)
+            # a new file, not the old one cut and rewritten: the IDE may be running with it mapped
+            copy_file(jar, dst)
         print("%s\t%s" % ("same" if same else "write", dst))
         laf = os.path.join(conf, "options", "laf.xml")
         root, comp = component(laf, "LafManager")
@@ -157,7 +161,7 @@ def restore(state):
         for name in FILES:
             dst = os.path.join(conf, "options", name)
             if os.path.exists(os.path.join(bdir, name)):
-                shutil.copy2(os.path.join(bdir, name), dst)
+                copy_file(os.path.join(bdir, name), dst)
             elif os.path.exists(os.path.join(bdir, name + ".absent")) and os.path.exists(dst):
                 os.remove(dst)
         shutil.rmtree(bdir)

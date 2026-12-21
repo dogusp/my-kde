@@ -43,6 +43,11 @@ import shutil
 import subprocess
 import sys
 
+# atomic writes (src/common/safe_write.py: copied next to this file by build.py)
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "common")]
+from safe_write import write_text  # noqa: E402
+
 HOME = os.path.expanduser("~")
 CONF = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
 THEME_ID = "my-kde"
@@ -89,9 +94,7 @@ def load_backup(state):
 
 def save_backup(state, data):
     path = backup_path(state)
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(data, f, indent=1, sort_keys=True)
+    write_text(path, json.dumps(data, indent=1, sort_keys=True), newline="\n")
 
 
 def remember(state, where, key, had, value):
@@ -253,8 +256,7 @@ def ini_unset(path, group, key):
         elif inside and line.split("=", 1)[0].strip() == key:
             continue
         keep.append(line)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(keep) + "\n")
+    write_text(path, "\n".join(keep) + "\n", newline="\n")
 
 
 # ------------------------------------------------------------------ apps
@@ -371,9 +373,7 @@ def keepassxc_entry():
     out("own", dst)
     if have == text:
         return
-    os.makedirs(os.path.dirname(dst), exist_ok=True)
-    with open(dst, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
+    write_text(dst, text, newline="\n")
     out("write", dst)
     subprocess.run(["kbuildsycoca6"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if running("keepassxc"):

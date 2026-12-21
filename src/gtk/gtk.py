@@ -20,6 +20,11 @@ listed in STATE/flatpak-gtk so that uninstall removes only those.
 import os
 import sys
 
+# atomic writes (src/common/safe_write.py: copied next to this file by build.py)
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)),
+                os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "common")]
+from safe_write import write_text  # noqa: E402
+
 BEGIN = "/* my-kde: begin (written by install.sh, removed by ./install.sh --uninstall) */"
 END = "/* my-kde: end */"
 IMPORT = "@import 'colors.css';"
@@ -57,9 +62,7 @@ def read(path):
 
 
 def save(path, text):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
+    write_text(path, text)
 
 
 def apply(css):
