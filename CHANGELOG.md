@@ -6,6 +6,75 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-21
+
+### Added
+
+- A system menu, as macOS's Apple menu: the theme's mark at the left of the bar opens About This
+  Computer (Info Center), System Settings, Discover, Recent Items (recent apps and documents, opened
+  in place), Force Quit, Sleep, Restart, Shut Down, Lock Screen and Log Out. Alt+F1 opens it too.
+- Force Quit Applications: a window of the running apps, one row each, that kills the chosen one
+  after asking. Apps that share a process (a browser and the web apps it opened as windows of their
+  own) keep a row each, and the question names the others that go with it.
+- The theme's own mark, drawn in Ion: an orbit with an ion on it. It stands on the bar, on the
+  splash screen and as the system menu's icon.
+- Dolphin has a sidebar like GNOME's Files: Home, Desktop, Documents, Downloads, Music, Pictures,
+  Videos and the trash, then Network, Recent Files and the disks, each place in a one-colour glyph
+  of Ion (new: folder, music, pictures, videos and a full trash), 6 px in from its edges as GNOME's.
+  Dolphin starts with a style sheet of ours for that inset, from its menu entry and its D-Bus
+  service; `--doctor` checks both.
+- A Control Center, as macOS's: the two switches before the clock open Wi-Fi (its networks in
+  place, a password in the row), Bluetooth, Airplane Mode, Do Not Disturb, Night Light, Dark, the
+  display's brightness, the volume and output, what is playing, the clipboard's history, the phones
+  KDE Connect pairs with and removable disks. `--doctor` checks that every tile still finds the
+  KDE modules it reads after a Plasma update.
+
+### Changed
+
+- macOS's colours, dark and light: neutral greys instead of the cool graphite, Apple's system colours
+  for links and status, the light variant's views in white.
+- macOS's eight accents (blue, purple, pink, red, orange, yellow, green, graphite; blue by default)
+  replace Ubuntu's ten. An accent chosen before that no longer exists falls back to blue with a
+  warning; the retired accents' global themes, colour schemes and unused Yaru icon themes are
+  removed on update.
+- A selected row is the accent in full with white text on it, and grey while its window is not
+  focused, as on macOS; selected text is a light tint of the accent. Checked buttons, tabs and
+  other quiet states take the tint.
+- The bar and Plasma's popups are always glass, as macOS's menu bar: they no longer turn opaque
+  under a maximised window, when Plasma also drew its popups solid and the glass never showed. The
+  saturation through the glass is higher.
+- The Meta key alone opens Overview, like GNOME's Activities: the current desktop's windows to click
+  and a search for any program as you type. `--uninstall` gives Meta back.
+- A separator stands between the bar's system menu and the desktop dots.
+- The bar is laid out as macOS's menu bar: the clock at the right end after the tray, the middle
+  empty, and the active app's menus (File, Edit, View…) after its name, through Plasma's Global
+  Menu. An existing bar is moved once; a bar rearranged afterwards is left alone.
+- Dolphin's places panel is open again (an install closed it from 2026-12-12) and shows Network
+  and Recent Files; Recent Locations is hidden. `--uninstall` puts the places back as they were.
+- The tray's arrow is gone. Network, Bluetooth, sound, brightness, media, displays, disks, the
+  clipboard and KDE Connect moved into the Control Center; the tray's idle extras (vault, weather,
+  printers, input method, one-layout keyboard, dwell click) and Xwayland Video Bridge's idle icon are
+  off. The bell, the battery, the camera and Caps Lock indicators and the apps' own icons stay.
+  `--uninstall` puts the tray back as it was.
+
+### Removed
+
+- The dock and its editions of the global themes, with its Downloads stack and trash widgets;
+  `--dock` and `--no-dock` now stop with a message. `./install.sh` takes an existing dock away
+  once and puts the menu back on the bar.
+- The launcher panel (search, pinned apps, recent files): apps are found with Meta, in Overview.
+
+### Fixed
+
+- Clicking a desktop dot on the bar, or scrolling over the dots, switches desktops again. Plasma 6.8
+  stopped letting widgets call the task manager's `requestActivate`, so the dots did nothing; they
+  now set KWin's current desktop over D-Bus.
+- `--doctor` notices when the top bar is gone, or an old dock is still there: a reset or a layout
+  chosen in System Settings replaces Plasma's panels wholesale, and the doctor called such a theme
+  whole.
+- A full build starts from an empty `build/`, so nothing a removed component left there is
+  installed again; `check.py` tests it.
+
 ## [2.4.6] - 2026-12-18
 
 ### Changed

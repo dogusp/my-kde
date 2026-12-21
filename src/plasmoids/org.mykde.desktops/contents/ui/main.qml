@@ -10,6 +10,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami as Kirigami
 import "Palette.js" as Pal
 import org.kde.taskmanager as TaskManager
+import org.kde.plasma.workspace.dbus as DBus
 
 PlasmoidItem {
     id: root
@@ -56,12 +57,29 @@ PlasmoidItem {
         }
     }
 
+    // Plasma 6.8 no longer lets QML call VirtualDesktopInfo.requestActivate ("is not a function":
+    // a click and the wheel did nothing, 2026-12-21), so the desktop is switched by KWin's own
+    // D-Bus property, the one its pager and the desktop switching shortcuts use
+    function activate(id) {
+        DBus.SessionBus.asyncCall({
+            service: "org.kde.KWin",
+            path: "/VirtualDesktopManager",
+            iface: "org.freedesktop.DBus.Properties",
+            member: "Set",
+            // the module's value types are lower case; the variant takes the plain string (a
+            // wrapped string inside it fails to marshal)
+            arguments: [new DBus.string("org.kde.KWin.VirtualDesktopManager"), new DBus.string("current"),
+                        new DBus.variant(String(id))],
+            signature: "(ssv)"
+        });
+    }
+
     function switchBy(step) {
         const ids = vdi.desktopIds;
         let i = ids.indexOf(vdi.currentDesktop);
         if (i < 0) return;
         i = (i + step + ids.length) % ids.length;
-        vdi.requestActivate(ids[i]);
+        root.activate(ids[i]);
     }
 
     fullRepresentation: MouseArea {
@@ -90,7 +108,7 @@ PlasmoidItem {
                     height: 16
                     anchors.verticalCenter: parent.verticalCenter
                     hoverEnabled: true
-                    onClicked: vdi.requestActivate(modelData)
+                    onClicked: root.activate(modelData)
 
                     Rectangle {
                         id: dot

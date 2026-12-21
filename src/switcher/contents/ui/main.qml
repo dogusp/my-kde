@@ -78,8 +78,10 @@ KWin.TabBoxSwitcher {
                             anchors.margins: main.pad / 2
                             radius: {{radius_window}}
                             visible: cell.current
+                            // the accent's selected row is full strength since 2026-12-21 (macOS's
+                            // selection); behind a preview it stays the quiet tint it was
                             color: Kirigami.Theme.highlightColor
-                            opacity: 0.55
+                            opacity: 0.2
                         }
                         Rectangle {
                             anchors.fill: parent

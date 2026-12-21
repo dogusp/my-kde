@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "org.mykde.controlcenter",
+    "Name": "Control Center",
+    "Description": "Wi-Fi, Bluetooth, Do Not Disturb, Night Light, Dark/Light, display, sound and what is playing in one popup, as macOS's Control Center.",
+    "Icon": "preferences-system",
+    "Category": "System Information",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/my-kde"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -12,7 +12,7 @@ from sym_actions_kit import b_arrow, b_plus, b_x, badge_room, strike
 from sym_status_kit import arc, body, box, circle, cross, ev, f, ghost, hull, line, outline, polar, pt, rr
 
 
-@symbolic("go-home", ["go-home", "go-home-large"], group="nav")
+@symbolic("go-home", ["go-home", "go-home-large", "user-home-symbolic"], group="nav")
 def home(s):
     box(s, 0, 0, 16, 16)
     body(s, hull([(8, 1), (15, 7), (1, 7)], 1))
@@ -40,7 +40,7 @@ for _key, _rot in (("arrow-up-double", 0), ("arrow-right-double", 90), ("arrow-d
 TRAY = "M1 10v3.6A1.4 1.4 0 0 0 2.4 15h11.2a1.4 1.4 0 0 0 1.4-1.4V10"
 
 
-@symbolic("download", ["download", "edit-download", "mail-receive", "mail-download-now"], group="nav")
+@symbolic("download", ["download", "edit-download", "mail-receive", "mail-download-now", "folder-download-symbolic", "folder-downloads-symbolic"], group="nav")
 def download(s):
     box(s, 0, 0, 16, 16)
     line(s, "M8 1v9M4.4 6.6 8 10.2l3.6-3.6" + TRAY)
@@ -88,7 +88,7 @@ def cloud_down(s):
     _cloud(s, False)
 
 
-@symbolic("globe", ["globe", "internet-services"], group="nav")
+@symbolic("globe", ["globe", "internet-services", "folder-network-symbolic", "folder-remote-symbolic"], group="nav")
 def globe(s):
     box(s, 0, 0, 16, 16)
     line(s, circle(8, 8, 7) + "M8 1C6 3 5 5.4 5 8s1 5 3 7c2-2 3-4.4 3-7S10 3 8 1zM1 8h14")

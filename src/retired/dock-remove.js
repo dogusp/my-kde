@@ -1,4 +1,7 @@
-// my-kde dock: remove the panel add.js made (and only it)
+// The dock was removed from my-kde (2026-12-21, the user). install.sh runs this once on a session
+// that still has the dock an earlier release added: it removes that panel (and only it), puts the
+// launcher back on the top bar where the dock had taken it from, and src/bar/panel-order.sh
+// puts it in its place.
 var n = 0;
 panels().forEach(function (p) {
     p.currentConfigGroup = ["General"];
@@ -11,17 +14,11 @@ panels().forEach(function (p) {
     if (at === "" || p.widgets("org.mykde.launcher").length) return;
     var o = String(p.readConfig("AppletOrder", "")).split(";").filter(function (x) { return x !== ""; });
     var l = p.addWidget("org.mykde.launcher");
-    o = o.filter(function (x) { return x !== String(l.id); });
-    o.splice(Math.min(parseInt(at, 10) || 0, o.length), 0, String(l.id));
+    var s = p.addWidget("org.mykde.separator");   // between the grid and the desktop dots, as the layout has it
+    o = o.filter(function (x) { return x !== String(l.id) && x !== String(s.id); });
+    o.splice(Math.min(parseInt(at, 10) || 0, o.length), 0, String(l.id), String(s.id));
     p.currentConfigGroup = ["General"];
-    p.writeConfig("myKdeOrder", o.join(";"));   // src/dock/order.sh makes it the AppletOrder
+    p.writeConfig("myKdeOrder", o.join(";"));   // panel-order.sh makes it the AppletOrder
     p.writeConfig("myKdeLauncherAt", "");
-});
-// the launcher on the top bar goes back to its own square
-panels().forEach(function (p) {
-    p.widgets("org.mykde.launcher").forEach(function (w) {
-        w.currentConfigGroup = ["General"];
-        w.writeConfig("dockWidth", 0);
-    });
 });
 print("removed " + n);

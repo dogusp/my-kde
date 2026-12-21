@@ -78,9 +78,8 @@ Components and where they install (details in the skill):
 | VS Code color theme (an extension; only if VS Code, Insiders or VSCodium is installed) | the editor's extensions folder via `--install-extension`, `workbench.colorTheme` and `window.titleBarStyle` in its `settings.json` |
 | Wallpaper | `~/.local/share/wallpapers/` |
 | Window switcher (Alt+Tab, QML) | `~/.local/share/kwin/tabbox/` |
-| Dolphin commander (settings and shortcuts; no files of its own) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc` |
+| Dolphin commander (settings and shortcuts; the sidebar's style sheet and how Dolphin starts with it) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc`, `~/.local/share/my-kde/dolphin/`, `~/.local/share/applications/org.kde.dolphin.desktop`, `~/.config/systemd/user/plasma-dolphin.service.d/` |
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
-| Dock (optional, `--dock`): one panel of Plasma's, scripts in `src/dock/` | `plasma-org.kde.plasma.desktop-appletsrc`, via `evaluateScript` |
 | JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml`, `colors.scheme.xml` and our line in `pluginUpdateSources.xml` in the IDE's `options/` |
 | Other apps (Freelens theme, Teams for Linux theme, KeePassXC in our colours on Breeze's style; each only if installed) | `~/.local/share/my-kde/apps/`, `~/.config/Freelens/themes/my-kde.yaml` + `lens-user-store.json`, Teams' `themes/my-kde/` + `config.json` (Flatpak too), `[GUI] ApplicationTheme` in `keepassxc.ini`, its menu entry with `-style breeze` in `~/.local/share/applications/` |
 | Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
@@ -103,7 +102,6 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 ./install.sh --light            switch to the light variant (--dark back); remembered
 ./install.sh --system           login screen (asks for sudo)
 ./install.sh --layout           also apply the panel layout (with a warning and a backup)
-./install.sh --dock             add the dock, one panel of its own (--no-dock removes it); no other panel touched
 ./install.sh --uninstall        remove manifest entries, restore backed-up settings
 ./install.sh --doctor           after an update: check what still holds, change nothing, exit 1 on findings
 ```
@@ -166,15 +164,58 @@ visible change of direction.
   `org.mykde.desktop`.
 - **Target: Fedora 45 KDE Plasma Edition** (2026-12-10). Wayland only; X11 is not a target. Fedora specifics
   are in the skill's "Fedora" section.
+- **macOS's look, dark and light** (2026-12-21, the user: "the colours macOS uses in its dark and
+  light themes, everywhere in my KDE theme, the bar included", and macOS's glass; picked on four
+  questions: macOS's colours with our readability checks, macOS's eight accents, macOS's selection,
+  glass on the bar, Plasma's surfaces, app menus and Konsole). Supersedes the Ion palette, Ion Mist,
+  Ubuntu's accents, the dark-tint selection, the lighter header and the status colours below.
+  - **Colours** from Apple's system colours (NSColor, HIG 2025): neutral greys, no blue cast. Dark
+    `bg0 #282828` (bar), `bg1 #323232` (window, and the header: macOS's title bar is the window),
+    `bg2 #1e1e1e` (view), `raised #383838` (menus, popups), `fg #e0e0e0`, `muted #a6a6a6`; light
+    `bg0 #e3e3e3`, `bg1 #ececec`, `bg2 #ffffff` (views are white, as macOS's; Ion Mist's "never
+    pure white" is gone), `raised #fafafa`, `fg #242424`. Status: dark `#30d158 #ffd600 #ff4245`,
+    light `#299b45 #8a6e00 #ad2629` (Apple's hues, darkened in light until they read). The
+    terminal's greys are neutral too; its other ANSI colours are unchanged.
+  - **Accents: macOS's eight** (blue by default, purple, pink, red, orange, yellow, green,
+    graphite), each with Apple's dark and light value (`palette.accents.colors`). Ubuntu's ten are
+    retired (`accents.retired`): install removes their files, and a remembered one falls back to
+    blue. Yaru's icons still stand under Ion: each accent names the Yaru theme nearest it
+    (`accents.yaru`: pink on magenta, green on olive, graphite on sage).
+  - **Selection as macOS's**: a selected row is the accent darkened in OKLCH (chroma kept, as
+    Apple does) until white reads on it (6.27:1 dark, 5.37:1 light: Apple's own selected-content
+    blues), grey while its window is unfocused; selected text is a light tint of the accent (Apple's
+    `selectedTextBackgroundColor` formula); quiet states (checked buttons, tabs, Plasma's
+    highlights) take `tint`. The dark blue row comes out `#0161ae`, a shade duller than Apple's
+    `#0059d1`: Apple's hue leaves sRGB when darkened that far.
+  - **Glass, always**: the bar and Plasma's popups are translucent and blurred all the time, as
+    macOS's menu bar (the Plasma style turns `AdaptiveTransparency` off: with it the bar went opaque
+    under a maximised window, and Plasma then drew its popups solid, so the glass never showed).
+    Konsole is translucent with blur. **App menus cannot be glass**: Union has no blur or
+    translucency (checked in its libraries), so they stay solid in the `raised` tone.
+- **The system menu, as macOS's Apple menu** (2026-12-21, the user, with a picture of it: "in our
+  theme's look"). The mark at the bar's left opens About This Computer (Info Center), System
+  Settings…, Discover…, Recent Items (opened in place, so the whole menu stays glass), Force Quit…,
+  Sleep, Restart…, Shut Down…, Lock Screen and Log Out; Alt+F1 too. The launcher panel (search,
+  pins, recent files) is gone entirely (the user's choice): apps are found with Meta, in Overview.
+  **Force Quit** is a window of our own, as macOS's (the user's choice): the running apps, a row
+  each, killed with SIGKILL after a question that names the apps sharing the process (a browser and
+  its web apps are one process). **The mark** is our own, drawn in Ion (option A of six the user
+  was shown): an orbit with an ion on it, the palette's and the icon set's name; the splash shows
+  it too. The widget's id stays `org.mykde.launcher`, so existing bars keep it.
+- **No dock** (2026-12-21, the user: "no dock option in the theme any more, we remove it
+  entirely"). The dock, its forty editions, its Downloads stack and trash widgets and the framed
+  launcher icon are gone; `--dock` stops with a message. Install takes an existing dock away once
+  (`src/retired/dock-remove.js`) and removes its files from the manifest. Everything about the
+  dock below is history.
 - **Dark and light** (2026-12-10 dark only; 2026-12-12 the user asked for a light one too and picked
-  option B, "Ion Mist": a soft light grey, `bg0 #d8dce3` … `bg2 #e9ecf0`, `fg #232831`, accent `#2a62bc`;
+  option B, "Ion Mist" (its colours superseded by macOS's, 2026-12-21): a soft light grey, `bg0 #d8dce3` … `bg2 #e9ecf0`, `fg #232831`, accent `#2a62bc`;
   never pure white). The light colours live in `palette/my-kde.json` under `variants.light`; every
   per-variant component builds twice (`my-kde`, `my-kde-light`, look-and-feel `org.mykde.desktop.light`),
   both are installed, `./install.sh --light` / `--dark` applies one and is remembered. The bar's widgets
   and Alt+Tab are one package each and pick colours at run time from the theme's lightness
   (generated `Palette.js`). The light terminal is opaque: the dark wallpaper smudged through it.
 
-- **Palette: option A "Ion"** (2026-12-10): cool graphite with an electric blue accent. Tokens:
+- **Palette: option A "Ion"** (2026-12-10; superseded by macOS's colours, 2026-12-21): cool graphite with an electric blue accent. Tokens:
   `bg0 #0d0f12` (panel), `bg1 #14171c` (window), `bg2 #1a1e24` (view), `bg3 #232830` (hover),
   `border #2c323b`, `fg #e6e9ef`, `muted #9aa3b2`, `accent #4c9aff`, `positive #3fcf8e`,
   `neutral #f2b84b`, `negative #ff6b6b`. Terminal normal: `#1a1e24 #ff6b6b #3fcf8e #f2b84b #4c9aff
@@ -189,7 +230,7 @@ visible change of direction.
   palette's `icons` block. Every app sits in **one frame** (a 112 px rounded tile in one flat tone,
   `icons.<material>.frame`, since 2026-12-16, option B of three the user was shown: the lit top over a
   near-black foot lost the frame's lower edge on the dark dock and the icons read low; over it glass,
-  option D "belirgin cam" the same day: a reflection on the upper part and a light edge; zero margin to
+  option D, "pronounced glass", the same day: a reflection on the upper part and a light edge; zero margin to
   the icon's edge: "no space around icons, zero to zero") and only its inside changes; symbols are
   drawn on a 16 grid, fitted to 16 px live, in the text colour with the accent baked per variant;
   folders, drives and file types share one folder and one page. The tray draws its glyphs at
@@ -225,7 +266,7 @@ visible change of direction.
   hicolor for names Yaru has nothing for. Window buttons, Konsole's tab close and the JetBrains title
   bar draw Yaru's glyphs (`src/yaru/glyphs.json`). This supersedes the duotone app icons, the dock's
   coloured tiles and "file type and folder icons stay Breeze's" below.
-- **Accent: Ubuntu's colours, chosen like a theme** (2026-12-14, the user asked for the theme to be
+- **Accent: Ubuntu's colours, chosen like a theme** (superseded by macOS's eight, 2026-12-21; 2026-12-14, the user asked for the theme to be
   picked by colour; every one installed, the choice made in System Settings or with
   `--accent=<name>`). The ten accents Yaru 26.04 ships (orange, Ubuntu's default, blue, magenta,
   olive, prussiangreen, purple, red, sage, wartybrown, yellow) in dark and light: twenty global
@@ -243,8 +284,8 @@ visible change of direction.
   windows with Aurorae; Aurorae got rounded bottom corners from a 4 px frame in the window colour
   (square windows since 2026-12-15, see "Squarer corners").
 - **The bar sits on the top edge** (2026-12-15, the user: "no floating", for the bar and the dock
-  alike; the floating dock beside the floating bar looked bad). It turns opaque under a maximised
-  window as before. **The bar and the dock are a step darker than the windows** (2026-12-16, option 3
+  alike; the floating dock beside the floating bar looked bad). It turned opaque under a maximised
+  window until 2026-12-21 (now always glass, see macOS's look). **The bar and the dock are a step darker than the windows** (2026-12-16, option 3
   of three the user was shown): they take `bg0`, the panel colour, and draw no edge line. In the
   window colour they matched a maximised window, and the L's hairline was the only thing between
   them, read as a stray line; now the step in tone parts them, as the wallpaper does when no window
@@ -258,7 +299,7 @@ visible change of direction.
   hides a plugged-in, full battery behind the tray's arrow; install puts it in the tray's shown items
   once per tray (`tray_battery`), remembered so the user's later choice stays.
 - **Union everywhere** (2026-12-11): every control Union can style is restyled; nothing may look like Breeze.
-  One exception, KeePassXC (2026-12-16, the user: "breeze'de kalalım"): Union left its page lists'
+  One exception, KeePassXC (2026-12-16, the user: "let's stay on Breeze"): Union left its page lists'
   names at the left under centred icons and a seam at each column of a selected row, so it starts
   on Breeze's style in our colours (its menu entry, `-style breeze`); its Flatpak was removed, as
   its KDE libraries ignore the scheme's `contrast` and filled the unlock box near white.
@@ -267,8 +308,12 @@ visible change of direction.
   `control_fill`; messages are low tints of their meaning.
 - **Mouse pointer: Breeze's own** (2026-12-11). Our palette-drawn cursors were tried and dropped: the
   user prefers the familiar dark Breeze pointer. The theme does not ship cursors.
-- **Launcher: own corner panel** (2026-12-11, option A of the canvas): opens under the bar's grid button
-  and on Meta; search first, pinned apps, recent files, user and power in the footer.
+- **Launcher: own corner panel** (2026-12-11 to 2026-12-21, replaced by the system menu; option A of the canvas): opens under the bar's grid button
+  (and on Meta until 2026-12-21, see Overview); search first, pinned apps, recent files, user and power
+  in the footer. On a bar with no dock its button is the plain grid in the text colour at the
+  tray's glyph size, `icons.panel_glyph` (2026-12-21, the user: Ion's framed tile among the bar's
+  glyphs, then the 28 px grid, were far too big); with a dock it is Ion's framed launcher icon, one
+  of the dock's.
   **Sized "Ferah"** (2026-12-15, option B of the launcher size canvas; the user: names on one line):
   about 560 x 640, five tiles of about 105 px a row, three rows of pins, names at 9 pt on one line,
   with short names for long ones on the tiles only (`tileNames`: VS Code, Writer, Teams…).
@@ -290,10 +335,51 @@ visible change of direction.
 - **Document tabs: no outline** (2026-12-14, option A of the Konsole tabs canvas): the open tab in
   the selection tint, no line under the bar, a faint close x. Konsole and Union (Dolphin, Kate, file
   dialogs) so far; GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).
+- **The bar as macOS's menu bar** (2026-12-21, the user: "macOS has the clock at the right", and asked
+  what macOS has where the clock was). The clock moved to the right end, after the tray; the middle
+  is empty, as macOS's; the active app's menus stand after its name, Plasma's own Global Menu
+  (`org.kde.plasma.appmenu`, option A of three; declined: only moving the clock, or something of
+  our own in the middle). Existing bars are moved once (`src/bar/menu-bar.js`, remembered per bar).
+- **Control Center, as macOS's** (2026-12-21, the user; option A of three on the Control Center
+  canvas: macOS's tiles). One glyph before the clock opens one glass popup: a network tile (Wi-Fi,
+  Bluetooth, Airplane), Do Not Disturb, Night Light and Dark/Light, Display and Sound sliders,
+  Now Playing; Wi-Fi opens its network list in place. Declined: GNOME's quick settings pills (B), a
+  compact row (C). **It takes the tray's arrow away** (the same day, the user: "I hate that icon",
+  "all in one place"; option 1 of three): Plasma draws the arrow only while the tray hides
+  something (`hiddenLayout.itemCount > 0`, compiled), so the system items move into the Control
+  Center (network, Bluetooth, sound, brightness, media, displays, disks, the clipboard: the user's
+  pick for it) and the tray's passive extras with no job here are turned off (`--uninstall` turns
+  them back on). The bar keeps the bell, the battery and the apps' own icons, as macOS's menu bar
+  keeps its menu extras; the camera and Caps Lock stay Plasma's own indicators, which show on the
+  bar only while in use (so they never sit behind an arrow; a dot of our own was not needed).
+  Declined: keeping the arrow, or rewriting the tray to hold the apps' icons too. Built the same
+  day: `org.mykde.controlcenter`, one file per tile, each read through a Loader so a Plasma update
+  that moves one module empties one tile, not the popup (`--doctor` compiles every file against the
+  installed modules, `src/bar/control-center-probe.qml`). The glyph is the canvas's own (the user:
+  "that icon, it is great"). Night Light switches KWin's Night Light itself (Plasma's own button
+  only pauses it, which does nothing while it is off, and it was off); Dark switches to the other
+  theme of the pair, as Plasma's switch, and the follower takes every component along; Do Not
+  Disturb is Plasma's own, on until turned off. KDE Connect (the user pairs a phone) and removable
+  disks became rows of the popup, as their tray widgets went. Xwayland Video Bridge's tray icon is
+  off (`disabledStatusNotifiers`): it is passive whenever no X11 app shares the screen, and the KDE
+  portal shows its own indicator while one does. An app whose icon goes passive later brings the
+  arrow back; Plasma has no setting for "passive means nowhere".
 - **The clock is only a clock** (2026-12-15, the user: open apps need not show in the bar any more,
   the dock has them): date and time in the pill, a month calendar on click or `Meta+Space`. The marks
   under the time and the hover shelf of windows went (2026-12-14 the shelf had one tile per window).
   The widget's id stays `org.mykde.clockdrawer`, so existing bars keep it.
+- **Meta opens Overview, like GNOME's Activities** (2026-12-21, option A of three; the user: the open
+  windows to click and a search for a new program on one key, "like GNOME"). KWin's own Overview on
+  Meta alone: the current desktop's windows, the desktops
+  above them and a search as you type (KRunner's results). KDE maintains it, nothing of ours to keep
+  up with Plasma. Declined: our own Overview as a KWin QML effect with a dash of favourites (weeks of
+  work, breaks as KWin's effect API moves) and open windows in our launcher (a popup, not the GNOME
+  feel). The top-left corner still opens nothing (the launcher sits there). Plasma 6 binds a lone
+  Meta in the global shortcut service inside KWin (Plasma's launcher holds it by default), not in
+  `kwinrc [ModifierOnlyShortcuts]`, which was tried first and did nothing: `meta_overview` moves it
+  with `gdbus` (glib2, which Qt itself requires; `qdbus` cannot pass the key list type), the
+  launcher keeps Alt+F1, and the old keys are saved for `--uninstall`. **No dock by default**
+  (the same day, the user did not like the left dock; later that day the dock went entirely).
 - **Command palette: KRunner, centred** (2026-12-11): Alt+Space, `krunnerrc FreeFloating=true`; its look
   comes from the Plasma style, nothing of our own to maintain.
 - **Alt+Tab: thumbnails** (2026-12-11, option A): window previews in a row, the chosen one ringed in the
@@ -305,9 +391,9 @@ visible change of direction.
   **Windows move like macOS** (2026-12-15, the user asked): they grow in and shrink out (KWin's
   Scale) and minimise into their dock icon as a genie (KWin's Magic Lamp instead of Squash); Glide
   off. All KWin's own effects, set in `c_settings`.
-- **Splash: the launcher's icon** (2026-12-15, the user agreed): Yaru's app grid in the text colour
+- **Splash: the launcher's icon** (2026-12-15, the user agreed; since 2026-12-21 the theme's mark): Yaru's app grid in the text colour
   on the panel colour, the progress line under it; it had kept the duotone 2x2 mark of the old icons.
-- **Selection: a dark tint of the accent** (2026-12-11 the dark blue tint; since 2026-12-14 the
+- **Selection: a dark tint of the accent** (superseded by macOS's selection, 2026-12-21; 2026-12-11 the dark blue tint; since 2026-12-14 the
   chosen accent's), not the full accent, not grey.
 - **Sounds: Plasma's own** (2026-12-11). The theme ships no sound theme.
 - **Logout screen and volume/brightness OSD: Plasma's own** (2026-12-11). In Plasma 6 they live in the
@@ -335,11 +421,23 @@ visible change of direction.
   icon buttons. Since 2026-12-14 the glyphs are Yaru's own.
 - **Window title centred** (2026-12-11): the title sits in the middle of the title bar (Aurorae
   `TitleAlignment=Center`).
+- **Dolphin's sidebar, as GNOME's Files** (2026-12-21, the user, with a picture of GNOME's: "a
+  Home, Documents, disks section"; supersedes "no side panel" below). The places panel is open:
+  Home, Desktop, Documents, Downloads, Music, Pictures, Videos, Trash, then Network, Recent Files
+  (Recent Locations hidden) and the disks. Every place is a one-colour glyph of Ion (option A of
+  two; `src/ion/sym_places.py`), in a 22 px slot so the glyph has GNOME's air around it; the disks
+  keep Ion's drive icons (Solid names them). The user found the first cut cramped, "not roomy like
+  GNOME", with the headings at the very edge, and picked option B of two: the whole list 6 px in
+  (`space.sidebar`, libadwaita's menu margin), which only a Qt style sheet reaches, so Dolphin
+  starts with one from its menu entry and its D-Bus service. A workaround: KIO draws the rows at
+  compiled offsets (icon 4 px, text 4 px after it, headings 6 px); the permanent fix is a KIO
+  change, a separate job. GNOME's numbers for the record: rows 6 px in, 36 px tall, icon 14 px
+  from the edge, 8 px to the text, headings 12 px in.
 - **Dolphin is a developer's commander** (2026-12-11, the user picked every option): two panes (since
   2026-12-14 one until asked for: the toolbar's split button or F3, the user's pick), details
   in the monospace font (Geist Mono, kept after seeing it against Inter; Ubuntu Sans Mono since 2026-12-14) with size, modified and permissions, dot files shown, git state (`dolphin-plugins`,
   already on Fedora's KDE edition, so nothing to install), the path as typed text, no side panel
-  (2026-12-12: the places panel starts closed, once, and F9 brings it back with Remote and Recent hidden;
+  (2026-12-12 to 2026-12-21, superseded by the GNOME sidebar above: the places panel starts closed, once, and F9 brings it back with Remote and Recent hidden;
   its rows are drawn by KIO's own delegate, which Union cannot inset or pad, and the user found it
   amateurish; a folder tree, alone or under places like Windows' navigation pane, was tried twice and
   dropped), a terminal on F4 that starts closed (the IDE standard: the user
@@ -348,7 +446,7 @@ visible change of direction.
   move: reload to Ctrl+R, the folder panel to Shift+F7. View choices (mode, sort, zoom, hidden files) open from the ☰ menu: Dolphin's
   view button is a split button with an arrow and the user wants one click, no arrow; off the toolbar,
   the ☰ menu takes them in. **The path sits on top of each pane and the toolbar is a commander's
-  button bar** (2026-12-14, option B of the Dolphin toolbar canvas; the user: "efsane advanced olur").
+  button bar** (2026-12-14, option B of the Dolphin toolbar canvas; the user: "that would be legendary, advanced").
   In the toolbar the left path started after the buttons and did not line up with its pane; without
   `url_navigators` in the toolbar Dolphin gives each pane its own path, as wide as the pane. The
   freed row holds, icons only: ← → ↑ | new tab, new folder | copy and move to the other pane, rename,
@@ -414,7 +512,8 @@ visible change of direction.
 - **Separators on the bar** (2026-12-12, the user asked): `org.mykde.separator`, the same 18 px
   border-colour line as the one before the active app's name, between usage and the tray, to gather
   the groups. The one between the launcher and the desktop dots went on 2026-12-16 (see the dock:
-  the bar and the dock read as one L).
+  the bar and the dock read as one L) and came back on 2026-12-21 for a bar with no dock (the user
+  asked); a dock takes it away with the launcher and gives it back when it goes.
 - **One hover, everywhere** (2026-12-12, after a live audit the user asked for): pointed-at controls
   fill with the text colour at `state.hover` (0.07), pressed or open at `state.press` (0.11), both
   palette tokens used by Union, Plasma's buttons, our widgets, Konsole and Alt+Tab. Every control is a
@@ -466,7 +565,8 @@ visible change of direction.
   they meet the screen's edge; with several screens it did not at the dock's foot. Since
   2026-12-16 the panels draw no edge line at all (see "The bar sits on the top edge").
 - **The light bar is nearly opaque** (2026-12-12): at 0.78 the dark wallpaper turned it mid-grey and the
-  launcher's blue and the empty desktop dots faded (the user's report); light `panel` opacity is 0.92,
+  launcher's blue and the empty desktop dots faded (the user's report); light `panel` opacity is 0.92
+  (kept when the bar became always glass, 2026-12-21),
   and on the light bar the desktop dots are one step darker (`faint` empty, `muted` holding windows).
 - **Tabs: one language with the buttons** (2026-12-13, option A of the tabs canvas; the user found the
   accent line under the open tab in Plasma's popups out of place, and the theme had three tab looks).
@@ -474,7 +574,7 @@ visible change of direction.
   view colour with a hairline frame (Union, Konsole, GTK, VS Code, JetBrains alike).
 - **File type and folder icons stay Breeze's** (2026-12-13 to 2026-12-14): our own file type set and
   folders were rejected; never redraw them. Since 2026-12-14 they are Yaru's, like every icon.
-- **Dock: optional, option A of the dock canvas** (2026-12-14). Every global theme has a Dock
+- **Dock: optional, option A of the dock canvas** (2026-12-14 to 2026-12-21, removed; see No dock). Every global theme has a Dock
   edition (`org.mykde.desktop….dock`, "My KDE Dark Blue Dock"; forty in all, the user's pick,
   2026-12-14): choosing one in System Settings adds the dock (the follower runs `src/dock/add.js`),
   a plain one removes it, and the edition's layout script adds it when the page applies layouts.
@@ -513,7 +613,7 @@ visible change of direction.
   grid stands at the L's elbow, and the L is told from the windows by its darker tone alone. No launch spinner over an icon (2026-12-14:
   Breeze's circle looked odd on Yaru's rectangles; `klaunchrc TaskbarButton=false`, the pointer
   still waits; the spinner elsewhere stays Plasma's, the user's pick).
-- **The header is a step lighter** (2026-12-16, the user: a maximised window's top could not be
+- **The header is a step lighter** (2026-12-16 to 2026-12-21: with macOS's colours the header is the window's tone again, the bar still a step darker; the user: a maximised window's top could not be
   told from the bar and the dock; asked how Ubuntu does it, took the recommendation). KDE's Header
   colours (title bar, toolbars, GTK header bars) take the palette's `header` tone (dark `#1f232a`,
   light `#eceef2`), as Breeze Dark's header is lighter than its window; the bar and dock (`bg0`),
@@ -536,7 +636,7 @@ visible change of direction.
   keyboard focus ring, a focused text field's accent edge, the rubber-band selection, the slider's
   focus ring, and the editors' indent guides and rulers. Check boxes and radios in GTK keep Breeze
   GTK's drawing.
-- **Status colours differ in lightness** (2026-12-12, option B of the status canvas): the three sat at
+- **Status colours differ in lightness** (2026-12-12; the values since 2026-12-21 are Apple's, still checked for the spread; option B of the status canvas): the three sat at
   nearly one lightness and merged for red-green colour blindness (light variant: 0.1 L* apart). Same
   hues, spread: dark `positive #36c888`, `neutral #feca6e`, `negative #f15e5f`; light `#20905c`,
   `#8f5c0c`, `#a11620`. `check.py` fails below 6 L* between any two, in normal vision and simulated

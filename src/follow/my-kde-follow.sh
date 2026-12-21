@@ -22,9 +22,6 @@ case "$lnf" in
     *) exit 0 ;;                 # another theme: not ours to follow
 esac
 rest="${lnf#"$LNF"}"; rest="${rest#.}"
-# the Dock edition (ends in .dock): the same variant, with the dock panel
-edition=""
-[[ "$rest" == dock || "$rest" == *.dock ]] && { edition=dock; rest="${rest%dock}"; rest="${rest%.}"; }
 variant=dark
 [[ "$rest" == light || "$rest" == light.* ]] && { variant=light; rest="${rest#light}"; rest="${rest#.}"; }
 accent="${rest:-$DEFAULT_ACCENT}"
@@ -32,15 +29,6 @@ pkg="$NAME"; [[ "$variant" == light ]] && pkg+="-light"; [[ -n "$rest" ]] && pkg
 grep -q "^$pkg"$'\t' "$HERE/names.tsv" || exit 0
 mkdir -p "$STATE"
 qdbus="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus)"
-# the dock: added with a Dock edition, removed with a plain one; no other panel is touched
-if [[ "$(cat "$STATE/edition" 2>/dev/null)" != "$edition" ]]; then
-    echo "$edition" > "$STATE/edition"
-    js="$HERE/dock-remove.js"; [[ "$edition" == dock ]] && js="$HERE/dock-add.js"
-    [[ -n "$qdbus" && -f "$js" ]] && "$qdbus" org.kde.plasmashell /PlasmaShell \
-        org.kde.PlasmaShell.evaluateScript "$(cat "$js")" >/dev/null 2>&1
-    # the launcher between the bar and the dock's top: its place is written with the shell stopped
-    [[ -f "$HERE/dock-order.sh" ]] && bash "$HERE/dock-order.sh" >/dev/null 2>&1
-fi
 [[ "$(cat "$STATE/variant" 2>/dev/null)" == "$variant" && "$(cat "$STATE/accent" 2>/dev/null)" == "$accent" ]] && exit 0
 echo "$variant" > "$STATE/variant"   # first, so the writes below do not start a second run
 echo "$accent" > "$STATE/accent"

@@ -36,9 +36,9 @@ combobox button:hover {
 }
 button:not(.flat):not(.titlebutton):checked,
 button:not(.flat):not(.titlebutton):active {
-    background-color: {{selection}};
+    background-color: {{tint}};
     background-image: none;
-    border-color: {{selection}};
+    border-color: {{tint}};
 }
 
 /* flat buttons (header bars, toolbars, icon buttons): nothing at rest, a text-colour fill on hover.
@@ -64,11 +64,11 @@ button.image-button:active, button.image-button:checked {
 }
 
 /* a view switcher (segmented buttons) in a header bar is a choice, not a tool: the open one keeps
-   the selection tint of a checked button */
+   the tint of a checked button */
 headerbar stackswitcher > button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):checked,
 headerbar .stack-switcher > button:not(.titlebutton):not(.minimize):not(.maximize):not(.close):checked {
-    background-color: {{selection}};
-    border-color: {{selection}};
+    background-color: {{tint}};
+    border-color: {{tint}};
 }
 
 /* keyboard focus: the accent ring at 35% */
@@ -119,7 +119,7 @@ notebook > header tab:hover {
     color: {{fg}};
 }
 notebook > header tab:checked {
-    background-color: {{selection}};
+    background-color: {{tint}};
     box-shadow: none;
     color: {{fg}};
 }

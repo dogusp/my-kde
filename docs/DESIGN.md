@@ -31,15 +31,15 @@ every choice below.
 
 | Group | Tokens | Use |
 | --- | --- | --- |
-| Grounds | `bg0` bar, `bg1` window, `bg2` view, `bg3` raised/hover fields, `editor` | each surface sits one step from its neighbour |
+| Grounds | `bg0` bar, `bg1` window and title bar (`header`), `bg2` view, `bg3` raised/hover fields, `raised` menus and popups, `editor` | macOS's neutral greys (2026-12-21); each surface sits one step from its neighbour |
 | Lines | `border` hairlines and separators, `border_strong` hovered field edges, slider/check outlines | |
 | Text | `fg` body, `fg_soft` secondary values, `muted` captions and labels, `faint` disabled and hints | body text 7:1 to 16:1, secondary 4.5:1 (checked by `check.py`) |
-| Accent | one of Ubuntu's ten accents (`palette.accents`, Yaru 26.04's colours), a theme each in dark and light | `accent`, `accent_soft`, `selection` and `control_fill` are worked out per variant (`accent_tokens` in `build.py`): toward white or black until 4.8:1 on the window and view, as Yaru does |
-| Meaning | `accent` focus, current, links; `selection` selected items (a tint, not the accent); `positive` `neutral` `negative` status | status at least 3:1, and at least 6 L* apart from each other, also under simulated red-green colour blindness (`check.py`) |
+| Accent | one of macOS's eight accents (`palette.accents.colors`, Apple's dark and light values; blue by default), a theme each in dark and light | `accent_tokens` in `build.py` works them out per variant: `accent` toward white or black until 4.8:1 on the window and view; `selection` and `control_fill` darkened in OKLCH (chroma kept) until white reads on them; `tint` and `text_selection` mixed from the accent |
+| Meaning | `accent` focus, current, links; `selection` a selected row (the accent in full, `on_accent` white on it); `tint` quiet states (checked buttons, open tabs, Plasma's highlights); `text_selection` selected text; `positive` `neutral` `negative` status (Apple's hues) | status at least 3:1, and at least 6 L* apart from each other, also under simulated red-green colour blindness (`check.py`) |
 | State | `state.hover` 0.07, `state.press` 0.11 | text colour at this opacity over what is under it |
-| Radius | `popup` 10, `panel` 0 (the bar and the dock: square since 2026-12-15), `frame` 0 (a window's own frame: square since 2026-12-15), `window` 8 (cards, Alt+Tab), `tooltip` 6, `control` 6, `small` 4, `tiny` 3 | every corner in the theme is one of these (2026-12-12: the scale was 14/12/10/10/8 and some 30 corners were hand-written; the user found it too round) |
+| Radius | `popup` 10, `panel` 0 (the bar: square since 2026-12-15), `frame` 0 (a window's own frame: square since 2026-12-15), `window` 8 (cards, Alt+Tab), `tooltip` 6, `control` 6, `small` 4, `tiny` 3 | every corner in the theme is one of these (2026-12-12: the scale was 14/12/10/10/8 and some 30 corners were hand-written; the user found it too round) |
 | Space | `gutter` 10, `tolerance` 4 (logical px) | the content line every strip of a surface starts and ends on (section 6, Alignment) |
-| Opacity | `panel` 0.78 (light 0.92), `popup` 0.86, `terminal` 0.96 (light 1.0) | translucent surfaces over KWin blur; the light bar is nearly opaque, the dark wallpaper turned it mid-grey |
+| Opacity | `panel` 0.6 (light 0.92), `popup` 0.74 (light 0.84), `terminal` 0.85 (light 0.92) | macOS's glass over KWin's blur, always (2026-12-21: `AdaptiveTransparency` off); the light bar stays nearly opaque, the dark wallpaper turned it mid-grey |
 | Fonts | Ubuntu Sans (UI) 10/9 pt, Ubuntu Sans Mono 11 pt (code, numbers, file lists) | numbers that change sit in the monospace face, so they do not jitter |
 
 ## 3. Interaction states
@@ -49,13 +49,13 @@ every choice below.
 | Rest | Flat controls (tool buttons, rows, bar items) draw nothing. Raised controls (push buttons, combos, fields) are `bg3` with a `border` hairline. | |
 | **Hover** | A fill of the text colour at `state.hover`, with the control's corner radius. **Never an outline**, never the accent. A raised control keeps its fill and its edge turns `border_strong`. | Union `--mk-hover`; Plasma `widgets/button.svg` `toolbutton-hover`; QML `Pal.state.hover`; Konsole tab CSS |
 | **Pressed / open** | The same fill at `state.press`. An open popup's button stays at this strength while the popup is open. | `--mk-press`, `toolbutton-pressed`, `Pal.state.press` |
-| **Selected** | The `selection` tint (a dark tint of the accent in dark, a pale one in light), text stays `fg`. In our widgets the tint is drawn at 0.55 opacity. Inactive windows use `selection_inactive`. Never outlined. | Plasma lists (KRunner, clipboard, notifications): `widgets/viewitem.svg`, the tint with the control radius |
+| **Selected** | As macOS (2026-12-21): a row in `selection`, the accent in full, its text `on_accent` white; grey `selection_inactive` with `fg` while its window is unfocused. Selected text: `text_selection`, text stays `fg`. Never outlined. | Union `--highlight-color`, `--mk-on-accent`; our QML rows `Pal.selected(highlightColor)`; Plasma lists (KRunner, clipboard, notifications) keep the quiet `tint` in `widgets/viewitem.svg`, as Plasma's own highlight is the tint |
 | **Keyboard focus** | The accent: a 2 px ring (`--focus-outline`, the accent at `state.focus`, 80%) on controls, at least 3:1 against the ground in both variants (`check.py`); tool buttons draw it as a border, since Qt Widgets' tool buttons draw no outline and their focus fill alone matched the checked buttons beside them; in lists the selection tint follows the keyboard. In item views (Dolphin, file dialogs) the current item gets a faint accent frame only while it is not selected (Ctrl+arrows); a selected one has none, so every row of a selection looks the same (2026-12-14). The pointer wins over the keyboard: an item under the pointer shows hover, not the selection tint. | |
 | Disabled | Text `faint`, fields `bg2`, no hover. | |
 
 Rules that follow from the table:
-- An item that becomes "current" on hover (launcher lists) shows the **hover** look while pointed at;
-  the selection tint is for keyboard choice.
+- A menu row is current under the pointer or the keys alike and shows the selected row (macOS's
+  menus); a list item that becomes current on hover elsewhere shows the **hover** look.
 - A hover fill covers the whole control, inset 3 px from its edge on the bar. It must not look smaller
   than its neighbours' (check it live next to them).
 - **Tabs speak the same language** (2026-12-13, option A of the tabs canvas): no accent line anywhere.
@@ -87,7 +87,7 @@ Rules that follow from the table:
   (`state.hover`, pressed `state.press`) with the glyph in the text colour; close is no different (a
   pink fill, then a red tint, both read as heavy). Title bar buttons are 36 x 26 px, wider than
   tall. The same rule reaches the small buttons that stand for them: tab close buttons (Union,
-  Konsole), dock and sub-window title bars, JetBrains' title bar, the launcher's lock, sleep and power.
+  Konsole), sub-window title bars and JetBrains' title bar.
 - Pills (fully round ends) only for the current desktop dot and things that read as one token.
 - Surfaces: windows square (since 2026-12-15; rounded before), popups 14 px, tooltips 10 px, the bar 12 px when it floated (on the edge since 2026-12-15).
 
@@ -97,8 +97,8 @@ Rules that follow from the table:
   edge, the clock's open-app marks. Not on hover, not on large fills.
 - Status colours mean a threshold: the usage widget's values turn `neutral` above 80 % and
   `negative` above 95 %, the same steps the alarms use.
-- The selection is a tint, not the accent (2026-12-11), so long lists of selected files stay calm.
-- Light variant: "Ion Mist", soft grey grounds, no pure white anywhere; the terminal is opaque.
+- A selected row is the accent in full with white text, as macOS (2026-12-21; from 2026-12-11 a dark tint).
+- Light variant: macOS's light greys, views in white (2026-12-21; "Ion Mist" before, with no pure white).
 
 ## 6. Layout and the bar
 
@@ -106,38 +106,30 @@ Rules that follow from the table:
   own 8 px gap with `radius.panel` corners), in `bg0`, a step darker than the windows, with no edge
   line (2026-12-16: in the window colour a maximised window met it with only the hairline between
   them, which read as a stray line) and no shadow (Plasma kept a bar's
-  shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: launcher, desktop dots | active app ... clock (centred; only the date and time since 2026-12-15) ... usage | tray.
+  shadow when it docked, and it lay on a maximised window's title bar as a band, 2026-12-14). Groups: system menu | desktop dots | active app | its menus (Global Menu) ...... usage | tray | Control Center | clock (macOS's menu bar, 2026-12-21; the clock was centred before, only the date and time since 2026-12-15).
 - **Separators** (`org.mykde.separator`, drawn by `_shared/Hairline.qml`) land on whole screen pixels,
   `round(scale)` thick (2 at 1.8, as thick as the panel's edge; before 2026-12-15 the same line drew
-  1 or 2 px by where it fell). None follows the launcher since 2026-12-16: with the dock the bar
-  and the dock are one L, the grid at its elbow, told from the windows by tone, not by a line.
+  1 or 2 px by where it fell). One follows the system menu (none from 2026-12-16 to 2026-12-21, while
+  the bar and the dock were one L).
   They are an 18 px line in `border`, the same as the line before
   the active app's name. Use them to close a group, not between every item.
 - Bar text is small; numbers in the monospace font with a fixed width (`TextMetrics` on the widest value) so
   the bar does not shift as values change.
-- **The dock** (optional: the Dock edition of a global theme, or `--dock`): a bar down the left
-  edge, as long as the screen, on the edge like the top bar, never hiding (windows open beside it),
-  like Ubuntu's (2026-12-15; before, a centred panel at the bottom that hid under windows). The top
-  bar's sibling: the same ground and opacity, no edge line; only wider, 52 px
-  (`panel.dock_height`), because Plasma's task manager sizes its icons from the width: 36 px, the top
-  bar's height, gives 16 px icons (tried, too small), 44 gives 22, 52 the 32 that is its most on a
-  vertical panel. Apps at the top | spacer | separator, Downloads, trash at the foot. Each item is
-  the app's Yaru icon (`iconSpacing` -1, below the setting's range). Nothing behind it at rest or
-  under the pointer: the icon lights up. No speaker beside an app playing sound
-  (`indicateAudioStreams` false: on the narrow bar it overhung the icon). An open app has a short
-  line under its icon (muted text colour; the active one in the accent, a minimised one fainter, one
-  asking for attention in `neutral`). Our Downloads and trash draw the same frame and stop their icon
-  at the same size (`DockTile.qml`, which also stands on its side on a vertical panel; so does the
-  separator).
-  **The launcher lines up with the dock** (2026-12-15, the user: "very important"): with a dock, the
-  launcher's button widens so its icon stands over the dock's middle and the button reaches one
-  spacing past the dock's edge, so the desktop dots start where they did beside the separator that
-  stood there until 2026-12-16. The dock's width is read live from the screen's free area (where the left
-  panel ends), so a dock made wider in its panel settings takes the launcher with it; `dockWidth` in
-  the launcher's config, written by the dock's script (0 without one), says the dock is ours and
-  stands in while the panels float. It works from the bar window's own geometry, so it holds if the bar is set floating again:
-  Plasma keeps a bar's contents still when it floats but moves a left dock in by the gap, and the
-  launcher follows the bar's floating state (`ContainmentPrefersFloatingApplets`).
+- **The system menu** (2026-12-21, macOS's Apple menu): the theme's mark at the bar's left, at the
+  tray's glyph size, opens a Plasma popup (so it is glass) of plain rows in groups parted by room:
+  About This Computer, System Settings…, Discover…, Recent Items (opens in place, a chevron), Force
+  Quit…, Sleep, Restart…, Shut Down…, Lock Screen, Log Out. The current row is the selected row.
+  Force Quit is a window of our own, rows as any list, its question in place of its buttons.
+- **The Control Center** (2026-12-21, macOS's): the two-switch glyph before the clock opens a Plasma
+  popup (glass) of tiles, `space.gutter` apart. A tile is the text colour at `state.tile` (0.06)
+  over the glass, `radius.window` corners; a tile that does something on a click adds the one hover
+  (and press) on top. A switch is a circle: on, the accent's selected tone with `on_accent` glyph
+  (as a selected row); off, the text colour at `state.press`. Names DemiBold, states in the small
+  font at 0.7. A list opened from a tile (Wi-Fi, outputs) replaces the tiles in place, under a back
+  chevron; its rows take the hover, the one in use its glyph in the selected circle. Headings carry
+  their way into more as a quiet "name ›" at the right, as macOS's "Built-in speakers ›".
+- No dock since 2026-12-21 (from 2026-12-14 an optional one at the left; its notes are in the git
+  history).
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
   clutter, 2026-12-12); detail goes in the click popup.
 
@@ -154,7 +146,7 @@ The line is measured, not chosen: it is where KDE's compiled pieces sit, which d
 (Dolphin's places button and status text, 10 px). Everything the theme can move goes to them:
 Union paddings, Dolphin's settings, our own QML, which reads the token (`{{space_gutter}}`).
 
-In our own popups (the launcher, the usage popup, Downloads, the trash) the line is `smallSpacing` in from the
+In our own popups (the system menu, the usage popup) the line is `smallSpacing` in from the
 popup's content edge. Lists reach out by their rows' inner padding, so a row's icon and its last
 text sit on the line while its hover box runs past it, and by their scroll bar's width on the right,
 so the scroll bar sits outside the line. An icon-only or text button at the end of a strip takes a
@@ -175,9 +167,9 @@ section 8.
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Yaru's window glyphs (`src/yaru/glyphs.json`) in the one hover (close alike), centred title, the title bar in the `header` tone; no shadow, no outline and no side or bottom frame (2026-12-16: KWin's border size `None`, its invisible resize borders stand outside the window) |
 | Terminal | Konsole scheme + tab CSS + its XMLGUI files, toolbars trimmed (`src/konsole/konsole_ui.py`) | hover from `state.hover`, the open tab in the `selection` tint; the tab bar in the `header` tone, tabs only with two or more, a faint close x on each; one toolbar, New Tab and Split View as icons, never none (Konsole crashes on right-click without a toolbar) (2026-12-16) |
-| Alt+Tab | `src/switcher` QML | same hover and selection as the launcher |
-| Splash | `src/look-and-feel/contents/splash/Splash.qml` | the launcher's icon (Yaru's `view-app-grid-symbolic`, a mask in `fg`) on `bg0`, a 2 px progress line in the accent; no spinner |
-| Window motion | KWin's own effects (`c_settings`) | macOS-like: Scale opens and closes, Magic Lamp minimises into the dock icon (2026-12-15) |
+| Alt+Tab | `src/switcher` QML | the one hover; the chosen preview in a light wash of the highlight |
+| Splash | `src/look-and-feel/contents/splash/Splash.qml` | the theme's mark (Ion's `my-kde-mark-symbolic`, a mask in `fg`) on `bg0`, a 2 px progress line in the accent; no spinner |
+| Window motion | KWin's own effects (`c_settings`) | macOS-like: Scale opens and closes, Magic Lamp minimises as a genie (2026-12-15) |
 | Editors | Kate theme, VS Code extension | token colours shared |
 | Icons | Ion, our own set (`src/ion/*.py`, built by `tools/ion.py`), with Ubuntu's Yaru 26.04 (`src/yaru/`) under it | every app in one 112 px frame on a 128 canvas, zero margin, only the inside changes; symbols on a 16 grid in the text colour, accent baked per variant; folders, drives and file types share one folder and one page. Colours only from the palette's `icons` block; brand apps show their real logo in their maker's colours (`icons.brands`). Each variant's icon theme is an `index.theme`: Ion, then `my-kde-symbolic` (Yaru's monochrome icons in the text colour, made by `yaru.py`), the accent's Yaru themes, then Breeze and hicolor for names neither draws. Every round is checked by eye in both variants and at 16 px; `docs/ion/*.png` show them all |
 
@@ -191,7 +183,15 @@ Accept these unless the user asks otherwise. Each was probed.
 - **Tray icons have no hover fill.** The system tray's QML is compiled into its plugin and only
   brightens the icon (`active`). Our widgets beside it do have the fill.
 - Dolphin's free-space bar (`KCapacityBar`): Union does not draw it; KF6 paints its own gradient.
-- Dolphin's places panel rows: KIO's own delegate, cannot be padded from CSS.
+- Dolphin's places panel rows: KIO's own delegate (`kfileplacesview.cpp`), at compiled offsets: the
+  icon 4 px from the row's edge, the text 4 px after it, a section heading 6 px in; the row height
+  comes from the style. What moves: the icon slot (22 px puts Ion's 16 px glyph 3 px inside it), and
+  the whole view, by a Qt style sheet Dolphin starts with (`space.sidebar`, 6 px, a workaround the
+  user approved on 2026-12-21; the fix belongs in KIO). The section headings (Places, Remote,
+  Recent, Devices) cannot go. The disks' icons come from Solid with emblems, not from the places
+  file, so they stay Ion's drive icons. Dolphin names the trash `user-trash`/`user-trash-full`
+  whatever the places file says (`dolphinplacesmodelsingleton.cpp`): Ion draws those names as the
+  glyph in the 22 px slot and as the framed tile at every other size.
 - **Alignment, Dolphin** (measured 2026-12-14, logical px, line 10): path bar 8.7 / 14.0 (left /
   right), list 12.0 / 7.3, status bar 9.3 / 11.3, tabs 13.3, toolbar 18.7. The toolbar's first
   button sits on the line; Yaru's back chevron is drawn in the middle of its 24 px box, so the
@@ -214,7 +214,7 @@ Accept these unless the user asks otherwise. Each was probed.
   screen as 2133 px wide (3840 / 1.8 = 2133.33), so a full-width panel ends at 3839.4 and the last
   column of the bar stays black. Plasma sizes panels in whole logical pixels; a scale that divides
   the screen evenly (1.5, 1.6, 2) has no such column. Not ours to change from data.
-- **Bar spacing** (measured 2026-12-15, screen px at 1.8): launcher grid to the first separator 29,
+- **Bar spacing** (measured 2026-12-15, screen px at 1.8): system menu (then the launcher grid) to the first separator 29,
   separator to the desktop dots 32, the dots unmoved since that separator went (2026-12-16); dots / line / app icon 33 / 31; usage / line / tray 29 / 26 (the tray's
   first slot pads its icon itself).
 - **Alignment, GTK and editors** (measured 2026-12-14, logical px): a libadwaita dialog (zenity) keeps
@@ -252,7 +252,7 @@ Accept these unless the user asks otherwise. Each was probed.
   (Akregator, Ark, Kate in colour; fonts as a black "Aa" that nearly vanishes in the dark variant,
   Breeze Dark too). The icon theme is not asked, so Yaru cannot reach it (2026-12-13).
 - KRunner selects the row under the pointer, so hover shows the selection tint, not the neutral
-  lift of the launcher: compiled into KRunner.
+  lift: compiled into KRunner.
 - Still Breeze's (2026-12-13 sweep): a tail of app-specific actions in Okular, Gwenview and Kdenlive (pens, paper colour, timers).
 - "Configure for System" in Notifications settings shows the Plasma logo (`plasma-symbolic`): a
   brand mark, left alone like Firefox's and Fedora's.

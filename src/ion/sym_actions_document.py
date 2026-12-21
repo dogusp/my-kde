@@ -7,7 +7,7 @@ it moves left so the badge's 7 x 7 square (9..16) closes the 16 box, and the pag
 
 from core import symbolic
 from sym_actions_kit import (b_arrow, b_check, b_clock, b_lens, b_lock, b_minus, b_pencil, b_plus, b_x,
-                             notch_edge, notched, page, pencil)
+                             folder, notch_edge, notched, page, pencil)
 from sym_status_kit import body, box, circle, ev, ghost, line, rr
 
 
@@ -30,7 +30,7 @@ def doc_new(s):
     _page(s, badge=b_plus)
 
 
-@symbolic("document-single", ["document-single", "documentinfo"], group="document")
+@symbolic("document-single", ["document-single", "documentinfo", "folder-documents-symbolic"], group="document")
 def doc_plain(s):
     _page(s, LINES)
 
@@ -140,17 +140,6 @@ def save_all(s):
     line(s, "M1 11V3a2 2 0 0 1 2-2h8")
     body(s, "M5.8 4H13L16 7V14.2a1.8 1.8 0 0 1-1.8 1.8H5.8A1.8 1.8 0 0 1 4 14.2V5.8A1.8 1.8 0 0 1 5.8 4z"
             "M7 6h4v2.4a.6.6 0 0 1-.6.6H7.6a.6.6 0 0 1-.6-.6z" + rr(6.4, 11, 7.2, 3, .6))
-
-
-# --- the folder: tab at the top left; open, the front flap tilts down
-FOLDER = "M0 2.6A1.6 1.6 0 0 1 1.6 1H5.4c.4 0 .8.2 1.1.5L8 3h6.4A1.6 1.6 0 0 1 16 4.6v8.8a1.6 1.6 0 0 1-1.6 1.6H1.6A1.6 1.6 0 0 1 0 13.4z"
-
-
-def folder(badge=False):
-    """with a badge the folder sits one lower (2..16), so its 14 x 16 frame is whole pixels when fitted"""
-    if not badge:
-        return FOLDER
-    return ("M0 3.6A1.6 1.6 0 0 1 1.6 2H5.4c.4 0 .8.2 1.1.5L8 4h6.4A1.6 1.6 0 0 1 16 5.6" + notch_edge(16, 16) + "H1.6A1.6 1.6 0 0 1 0 14.4z")
 
 
 def _folder(s, badge=None):

@@ -1,98 +1,103 @@
 {
   "name": "my-kde",
   "display_name": "My KDE",
-  "description": "Cool graphite with Ubuntu's icons, font and accent colours. Built for long days.",
-  "version": "2.4.6",
+  "description": "macOS's colours, dark and light, with our own icons and Ubuntu's font. Built for long days.",
+  "version": "2.5.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
   "accents": {
-    "comment": "Ubuntu's accent colours, as Yaru 26.04 defines them (common/accent-colors.scss.in) and ships icons for (Yaru-<name>, the default plain Yaru). Each is a theme of its own, dark and light. The accent tokens are worked out per variant the way Yaru does it: accent is the colour lightened (dark) or darkened (light) until it reads on the window and view at 'target'; accent_soft (links) moves 'soft' further; selection is 'selection' of it over the view; control_fill (check boxes, switches) is the accent pulled 'control' toward the view.",
+    "comment": "macOS's accent colours (2026-12-21, the user: macOS's colours everywhere), as Apple's Human Interface Guidelines give its system colours (June 2025), light and dark; graphite is systemGray. Each is a theme of its own, dark and light. Worked out per variant: accent (text, icons) is the colour lightened (dark) or darkened (light) until it reads on the window and the view at 'target', as macOS's link colour is; accent_soft (links) moves 'soft' further; selection, a selected list row or menu item, is the colour darkened until white text on it reaches 'selection_contrast', which is what Apple's own blue does (selectedContentBackgroundColor, macOS 14.4: #0059d1 dark, #0064e1 light); control_fill (check boxes, switches) darkens only until its white mark reaches 'control_contrast'; tint, the quiet fill of an open tab or a pressed tool button, is 'tint' of the accent over the view; text_selection is 'text_selection' of the colour over a grey, which gives macOS's own selected text (selectedTextBackgroundColor #3f638b dark, #b3d7ff light) from its blue. yaru names the Yaru icon theme under Ion for each (Yaru has no pink, green or graphite), retired the accents earlier releases installed, removed on update.",
     "default": "blue",
     "colors": {
-      "orange": "#e95420",
-      "blue": "#0073e5",
-      "magenta": "#b34cb3",
-      "olive": "#4b8501",
-      "prussiangreen": "#308280",
-      "purple": "#7764d8",
-      "red": "#da3450",
-      "sage": "#657b69",
-      "wartybrown": "#b39169",
-      "yellow": "#c88800"
+      "blue": {"dark": "#0091ff", "light": "#0088ff"},
+      "purple": {"dark": "#db34f2", "light": "#cb30e0"},
+      "pink": {"dark": "#ff375f", "light": "#ff2d55"},
+      "red": {"dark": "#ff4245", "light": "#ff383c"},
+      "orange": {"dark": "#ff9230", "light": "#ff8d28"},
+      "yellow": {"dark": "#ffd600", "light": "#ffcc00"},
+      "green": {"dark": "#30d158", "light": "#34c759"},
+      "graphite": {"dark": "#8e8e93", "light": "#8e8e93"}
     },
     "names": {
-      "orange": "Orange", "blue": "Blue", "magenta": "Magenta", "olive": "Olive",
-      "prussiangreen": "Prussian Green", "purple": "Purple", "red": "Red", "sage": "Sage",
-      "wartybrown": "Warty Brown", "yellow": "Yellow"
+      "blue": "Blue", "purple": "Purple", "pink": "Pink", "red": "Red", "orange": "Orange", "yellow": "Yellow", "green": "Green", "graphite": "Graphite"
     },
+    "yaru": {
+      "blue": "blue", "purple": "purple", "pink": "magenta", "red": "red", "orange": "orange", "yellow": "yellow", "green": "olive", "graphite": "sage"
+    },
+    "retired": ["magenta", "olive", "prussiangreen", "sage", "wartybrown"],
     "derive": {
-      "dark": {"target": 4.8, "soft": 0.25, "selection": 0.30, "control": 0.22},
-      "light": {"target": 4.8, "soft": 0.12, "selection": 0.18, "control": 0.07}
+      "dark": {"target": 4.8, "soft": 0.25, "selection_contrast": 6.27, "control_contrast": 3.0, "tint": 0.3, "text_selection": ["#5a5a5a", 0.3]},
+      "light": {"target": 4.8, "soft": 0.12, "selection_contrast": 5.37, "control_contrast": 3.0, "tint": 0.18, "text_selection": ["#ffffff", 0.3]}
     }
   },
 
+
   "colors": {
-    "bg0": "#0d0f12",
-    "bg1": "#14171c",
-    "bg2": "#1a1e24",
-    "bg3": "#232830",
-    "raised": "#272c35",
-    "header": "#1f232a",
-    "border": "#2c323b",
-    "border_strong": "#4a5361",
-    "fg": "#e6e9ef",
-    "fg_soft": "#c9cfd8",
-    "muted": "#9aa3b2",
-    "faint": "#6b7381",
+    "bg0": "#282828",
+    "bg1": "#323232",
+    "bg2": "#1e1e1e",
+    "bg3": "#3c3c3c",
+    "raised": "#383838",
+    "header": "#323232",
+    "border": "#464646",
+    "border_strong": "#656565",
+    "fg": "#e0e0e0",
+    "fg_soft": "#d0d0d0",
+    "muted": "#a6a6a6",
+    "faint": "#656565",
+    "on_accent": "#ffffff",
     "link_visited": "#c58cff",
-    "selection_inactive": "#262e3a",
-    "positive": "#36c888",
-    "neutral": "#feca6e",
-    "negative": "#f15e5f"
+    "selection_inactive": "#464646",
+    "positive": "#30d158",
+    "neutral": "#ffd600",
+    "negative": "#ff4245"
   },
+  "colors_comment": "macOS's own colours (2026-12-21), from the NSColor catalogue as macOS 14.4 resolves it: the view is controlBackgroundColor, the window windowBackgroundColor (and the header, as macOS's toolbars take the window's), the bar's opaque tone underPageBackgroundColor; fg, muted and faint are labelColor, secondaryLabelColor and tertiaryLabelColor, the border separatorColor, laid over the window; selection_inactive is unemphasizedSelectedContentBackgroundColor. Derived where macOS has no colour of its own: bg3 (a lift of the window), raised (menus and popups, under their glass), fg_soft. The status colours are Apple's system green, yellow and red; in the light variant they are darkened in their own hue until they read (3:1) and stay apart in lightness for colour-blind readers, and the light muted until it reads at 4.5:1 (the user's choice: macOS, kept readable).",
 
   "ansi": {
-    "normal": ["#1a1e24", "#ff6b6b", "#3fcf8e", "#f2b84b", "#4c9aff", "#c58cff", "#45d0e0", "#c9cfd8"],
-    "bright": ["#57616f", "#ff8f8f", "#6ee0a9", "#ffd27a", "#7db6ff", "#d8adff", "#7ee3ee", "#f2f4f8"]
+    "normal": ["#1e1e1e", "#ff6b6b", "#3fcf8e", "#f2b84b", "#4c9aff", "#c58cff", "#45d0e0", "#cccccc"],
+    "bright": ["#767676", "#ff8f8f", "#6ee0a9", "#ffd27a", "#7db6ff", "#d8adff", "#7ee3ee", "#f2f2f2"]
   },
 
   "roles": {
-    "editor": "bg0"
+    "editor": "bg2"
   },
 
   "variants": {
     "light": {
-      "description": "A soft light grey with Ubuntu's icons, font and accent colours. Never pure white, built for long days.",
+      "description": "macOS's light colours with our own icons and Ubuntu's font, kept readable for long days.",
       "colors": {
-        "bg0": "#d8dce3",
-        "bg1": "#e1e4ea",
-        "bg2": "#e9ecf0",
-        "bg3": "#d3d8df",
-        "raised": "#f3f5f8",
-        "header": "#eceef2",
-        "border": "#c5ccd6",
-        "border_strong": "#a3adba",
-        "fg": "#232831",
-        "fg_soft": "#3a414c",
-        "muted": "#565d6a",
-        "faint": "#7d8592",
+        "bg0": "#e3e3e3",
+        "bg1": "#ececec",
+        "bg2": "#ffffff",
+        "bg3": "#e0e0e0",
+        "raised": "#fafafa",
+        "header": "#ececec",
+        "border": "#d5d5d5",
+        "border_strong": "#b2b2b2",
+        "fg": "#242424",
+        "fg_soft": "#3b3b3b",
+        "muted": "#636363",
+        "faint": "#afafaf",
+        "on_accent": "#ffffff",
         "link_visited": "#774bbf",
-        "selection_inactive": "#d6dce4",
-        "positive": "#20905c",
-        "neutral": "#8f5c0c",
-        "negative": "#a11620"
+        "selection_inactive": "#dcdcdc",
+        "positive": "#299b45",
+        "neutral": "#8a6e00",
+        "negative": "#ad2629"
       },
       "ansi": {
-        "normal": ["#232831", "#bf3a3a", "#17784b", "#915f13", "#2a62bc", "#894dbf", "#17737f", "#6e7682"],
-        "bright": ["#565d6a", "#d24f4f", "#209862", "#b7791a", "#3a75d4", "#9a5fd0", "#2092a1", "#7d8592"]
+        "normal": ["#242424", "#bf3a3a", "#17784b", "#915f13", "#2a62bc", "#894dbf", "#17737f", "#737373"],
+        "bright": ["#5e5e5e", "#d24f4f", "#209862", "#b7791a", "#3a75d4", "#9a5fd0", "#2092a1", "#808080"]
       },
       "roles": {
         "editor": "bg2"
       },
       "opacity": {
-        "terminal": 1.0,
+        "terminal": 0.92,
         "panel": 0.92,
+        "popup": 0.84,
         "shadow": 0.16
       }
     }
@@ -107,9 +112,10 @@
   },
 
   "opacity": {
-    "panel": 0.78,
-    "popup": 0.86,
-    "terminal": 0.96,
+    "glass_comment": "macOS's glass (2026-12-21, the user: its transparent, frosted surfaces): the bar, Plasma's popups and tooltips, and Konsole show what is behind them, blurred by KWin and saturated by its contrast effect (the Plasma style's plasmarc). How much of the surface's own tone stays: a glass that keeps text readable over any wallpaper. The bar and popups stay glass under a maximised window too (AdaptiveTransparency off in the Plasma style). The light bar keeps 0.92: at 0.78 the near-black wallpaper turned it mid-grey (2026-12-12). Application menus cannot: Union never asks KWin for a blur behind them.",
+    "panel": 0.6,
+    "popup": 0.74,
+    "terminal": 0.85,
     "shadow_comment": "The darkest point of a frame's drop shadow, where one is drawn (black). Since 2026-12-16 nothing casts one: windows, popups, menus and tooltips have only their hairline (the user); kept for the frames' shadow code. Light is softer: on a light ground 0.42 read as a dark band (2026-12-14).",
     "shadow": 0.42
   },
@@ -118,6 +124,8 @@
     "comment": "How strongly a control lifts when pointed at (hover) and while pressed or open (press): the text colour at this opacity over whatever is under it. One pair for Union, Plasma's buttons, our widgets, Konsole and Alt+Tab.",
     "hover": 0.07,
     "press": 0.11,
+    "tile_comment": "The Control Center's tiles: the text colour at this opacity over the popup's glass, as macOS's tiles lift off their panel; pointed at, hover is added on top.",
+    "tile": 0.06,
     "focus_comment": "The keyboard focus ring: the accent at this opacity over the window or view. tools/check.py holds it to WCAG 2.2's 3:1 for focus indicators in both variants (0.35 was 1.6-1.8:1, nearly invisible on check boxes).",
     "focus": 0.8
   },
@@ -137,11 +145,12 @@
   "space": {
     "comment": "The content line, logical px: every strip of a surface (toolbar, tabs, path bar, list, status bar; a popup's header, body and footer) starts its first drawing this far in from the left edge and ends its last this far from the right, within the tolerance. Measured, not chosen: it is where KDE's compiled pieces sit (Dolphin's places button and status text, 2026-12-14). tools/measure.py checks it.",
     "gutter": 10,
+    "sidebar_comment": "Dolphin's places sidebar stands this far in from its left and right edges, as GNOME's Files (libadwaita's menu margin, 6 px; 2026-12-21, the user). KIO draws the rows themselves at compiled offsets, so this moves the whole list (a Qt style sheet Dolphin starts with).",
+    "sidebar": 6,
     "tolerance": 4
   },
   "panel": {
-    "height": 36,
-    "dock_height": 52
+    "height": 36
   },
 
   "icons": {
@@ -198,7 +207,7 @@
     "panel_glyph_comment": "The size a symbolic glyph is drawn at in the 22 px slot the bar's tray and applets ask for (2026-12-16, the user found them large at the full 22); elsewhere a glyph fills its whole box.",
     "symbolic": {
       "comment": "Default colours in a symbolic icon's style sheet; KDE replaces them with the colour scheme's when it draws (ColorScheme-Text, -Highlight, -PositiveText, -NeutralText, -NegativeText, -Background), so one file serves both variants and a selected row.",
-      "text": "#e6e9ef", "highlight": "#4c9aff", "positive": "#36c888", "neutral": "#feca6e", "negative": "#f15e5f", "background": "#0d0f12"
+      "text": "#e0e0e0", "highlight": "#2ea5ff", "positive": "#30d158", "neutral": "#ffd600", "negative": "#ff4245", "background": "#282828"
     }
   },
   "wallpaper": {

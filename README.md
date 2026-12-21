@@ -3,7 +3,8 @@
 [![CI](https://github.com/dogusp/my-kde/actions/workflows/ci.yml/badge.svg)](https://github.com/dogusp/my-kde/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 
-A developer-friendly KDE Plasma 6 theme, written end to end in this repo for long days at the screen:
+A developer-friendly KDE Plasma 6 theme, written end to end in this repo for long days at the screen,
+in macOS's colours, dark and light, with its glass on the bar and Plasma's popups:
 colours, Plasma style, window decoration, application style, icons, terminal, editors and IDEs (Kate,
 VS Code, JetBrains IDEs), wallpaper, fonts and the top bar widgets all come from one palette
 (`palette/my-kde.json`). The icons are the theme's own set, Ion, drawn in code from the same
@@ -16,16 +17,14 @@ Made for development work: syntax colours shared by Kate, VS Code and JetBrains 
 as a two-pane commander with Midnight Commander keys, Konsole in the same colours, Ubuntu Sans Mono for code.
 Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.150 on Fedora 45; the apps checked are listed under [Tested apps](#tested-apps).
 
-Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Every one of Ubuntu's ten accent colours
-(orange, Ubuntu's default, blue, magenta, olive, prussiangreen, purple, red, sage, wartybrown,
-yellow) comes as a theme of its own, dark and light: twenty in System Settings › Global Theme, all
-installed, each with a Dock edition beside it (forty in all) that also puts the dock down the left edge. The first install applies dark blue (the closest to the theme's first accent); pick another there, or with `--accent=` and
-`--light`.
+Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Every one of macOS's eight accent
+colours (blue, purple, pink, red, orange, yellow, green, graphite) comes as a theme of its own, dark
+and light: sixteen in System Settings › Global Theme, all installed. The first install applies dark
+blue; pick another there, or with `--accent=` and `--light`.
 
 | Dark | Light |
 | --- | --- |
 | ![my-kde, dark](docs/screenshots/dark.jpg) | ![my-kde, light](docs/screenshots/light.jpg) |
-| ![my-kde, dark, with the dock](docs/screenshots/dark-dock.jpg) | ![my-kde, light, with the dock](docs/screenshots/light-dock.jpg) |
 
 ## Icons: Ion
 
@@ -74,12 +73,12 @@ logo inside Ion's one frame; the apps that take a colour theme get ours too.
 | VS Code | its own icon, path for path; a colour theme extension in both variants, the title bar drawn by our decoration |
 | PyCharm, RustRover | their own icons, path for path; a theme plugin over JetBrains' Islands, editor scheme in Kate's token colours, our window buttons |
 | GitHub Desktop | Ion icon (GitHub's mark) |
-| Slack | Ion icon in the dock and launcher; its tray icon is a picture no theme reaches, so the tray keeps it in the hidden section |
+| Slack | Ion icon in Overview and the task switcher; its tray icon is a picture no theme reaches, so it shows on the bar as Slack draws it |
 | Teams for Linux | Ion icon; a theme in our colours and a one-colour tray icon (Flatpak too) |
 | WhatsApp Web, YouTube, Gather | Ion icons for the Chrome web apps, which name their icon by file path (`install.sh icons` points them at Ion) |
 | KeePassXC | Ion icon; our colours on Breeze's style (Fedora's package; the Flatpak ignores part of the colour scheme) |
 | Remote Desktop Manager | Ion icon |
-| Freelens | its own lens mark; a theme in our colours; its tray icon is a picture no theme reaches, so the tray keeps it in the hidden section |
+| Freelens | its own lens mark; a theme in our colours; its tray icon is a picture no theme reaches, so it shows on the bar as Freelens draws it |
 | Virtual Machine Manager | Ion icon |
 | Chrome, Firefox | Ion icons |
 | Cloudflare One Client | Ion icon |
@@ -92,7 +91,6 @@ git clone https://github.com/dogusp/my-kde.git
 cd my-kde
 ./install.sh              # first install and every update are the same command
 ./install.sh --layout     # once: replace your panels with the my-kde top bar (old layout is backed up)
-./install.sh --dock       # optional: a dock down the left edge (apps, Downloads, trash); --no-dock removes it
 ```
 
 | Command | What it does |
@@ -101,10 +99,9 @@ cd my-kde
 | `./install.sh colors konsole` | only the named components (`--list` shows them) |
 | `./install.sh --dry-run` | print what would be written and run, change nothing |
 | `./install.sh --no-apply` | install files only, keep the active theme |
-| `./install.sh --accent=blue` | switch accent (one of the ten above); remembered like the variant |
+| `./install.sh --accent=blue` | switch accent (one of the eight above); remembered like the variant |
 | `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Every variant is installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
 | `./install.sh --layout` | also apply the top bar layout |
-| `./install.sh --dock` / `--no-dock` | switch to the Dock edition of the theme or back (each colour has one in System Settings › Global Theme, "My KDE Dark Blue Dock"; picking it there does the same). The dock is a bar down the left edge, like Ubuntu's, as long as the screen and always there (windows open beside it): pinned and open apps at the top (Dolphin, Konsole, VS Code if installed, System Settings at first), then a separator, Downloads and the trash at the foot, next to your panels (none of them is touched; a dock from an earlier version, at the bottom, moves to the left with its pinned apps). Right-click it, *Show Panel Configuration*, for its size, hiding and position. Downloads opens newest first as a grid with previews or as a list (the two buttons in its header); the trash opens in Dolphin and empties from its right-click menu |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
 | `./install.sh --doctor` | after a Fedora or Plasma update: what of the theme still holds, and what to run; changes nothing |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |
@@ -127,19 +124,39 @@ Requirements: what Fedora KDE ships (`python3`, `kwriteconfig6`, `kpackagetool6`
 
 ## The top bar
 
-One bar on the top edge, a step darker than the windows and with no edge line. With the dock, the
-bar and the dock are one L: the launcher's icon stands over the dock's middle, at the corner.
+One bar on the top edge, a step darker than the windows, with no edge line, and always glass: what
+is behind it shows through, blurred, as through macOS's menu bar (so do Plasma's popups).
 
-- **left**: launcher (with the dock it stands at the corner where the bar and the dock meet, as one piece), desktop dots (current desktop is the long blue pill; scroll to switch), the app you are in
-  - to pin an app to the launcher, right-click it in *All apps* or in the search results (or press the
-    Menu key on it) and choose *Pin to launcher*; the same menu on a pinned app unpins it or moves it
-    left or right. A pinned app carries a small pin in the lists
-- **middle**: the clock. Date and time, always centred in their pill, nothing else (open apps live
-  in the dock); click it or press `Meta+Space` for a month calendar, click again to close
-- **right**: usage, a separator, the system tray. Usage shows CPU and memory in percent and the
+- **left**: the theme's mark, which opens the system menu as macOS's Apple menu does (also Alt+F1):
+  About This Computer, System Settings, Discover, Recent Items (recent apps and documents), Force
+  Quit (a window of the running apps; it asks first, and says which other apps share the process),
+  Sleep, Restart, Shut Down, Lock Screen and Log Out; then the desktop dots (current desktop is the
+  long blue pill; scroll to switch), the app you are in and its menus (File, Edit, View…), as on
+  macOS: Plasma's Global Menu. KDE and Qt apps send their menus there, and Dolphin's ☰ button then
+  steps aside; Chrome, Electron and some GTK apps keep their menus in the window. An app open
+  before the install keeps its own until it is started again. Apps are found with Meta: it opens
+  Overview, the current desktop's windows and a search as you type
+- **middle**: empty, as macOS's
+- **right**: usage, a separator, the system tray, the Control Center and the clock at the end, as
+  macOS's. Click the clock or press `Meta+Space` for a month calendar. Usage shows CPU and memory in percent and the
   network rate down and up, as a menu bar stats app does; a value turns amber above 80 % and red above
   95 %. Click it for graphs of the last three minutes, memory in bytes and a button into System
   Monitor. The numbers come from Plasma's own sensors.
+
+**Control Center.** The two switches before the clock open one glass popup, as macOS's Control
+Center: Wi-Fi, Bluetooth and Airplane Mode in one tile (click Wi-Fi's name for its networks, in
+place, a password asked for in the row), Do Not Disturb, Night Light (on and off on the schedule
+System Settings sets), Dark (switches to the light theme and back, every component along), the
+display's brightness (Settings › opens Display Configuration), the volume and the output (click its
+name for the list), what is playing, the clipboard's history, the phones KDE Connect pairs with
+and removable disks while one is plugged in. The tray's arrow is gone with it: Plasma shows the
+arrow only while the tray hides something, so the system items moved into the Control Center and
+the tray's passive extras (vault, weather, printers, input method, one-layout keyboard, dwell
+click) are off. The tray keeps the bell, the battery, the camera and Caps Lock (Plasma shows those
+two only while in use) and the apps' own icons. Xwayland Video Bridge's icon is off: it is idle
+whenever no X11 app shares the screen, and the KDE portal shows its own indicator while one does.
+An app whose tray icon goes idle (passive) brings the arrow back for as long as it stays so;
+its icon can be turned off in the tray's settings (Entries).
 
 ## Components
 
@@ -156,9 +173,9 @@ bar and the dock are one L: the launcher's icon stands over the dock's middle, a
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | vscode (VS Code, Insiders or VSCodium, if present) | generated | an extension, `mykde.my-kde-theme`, through the editor's own `--install-extension` |
 | wallpaper (Obsidian: desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
-| plasmoids (top bar widgets, launcher) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
+| plasmoids (top bar widgets, the system menu and Force Quit) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
 | switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
-| dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files |
+| dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files; the sidebar's style sheet (`~/.local/share/my-kde/dolphin/`), Dolphin's menu entry with it and a drop-in for `plasma-dolphin.service` |
 | jetbrains (JetBrains IDEs, if any has run) | generated | a theme plugin, `my-kde-theme.jar`, in each IDE's plugins folder |
 | apps (Freelens, Teams for Linux, KeePassXC, if present) | generated | `~/.local/share/my-kde/apps/`, Freelens' `themes/my-kde.yaml`, Teams' `themes/my-kde/`, one setting each in their own config |
 | follow (a theme switch in System Settings reaches every component) | `src/follow/` | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
@@ -237,10 +254,14 @@ is taken off the toolbar so the ☰ menu picks them up. Each pane has its own pa
 with the pane; the button at its start opens the places (home first). The toolbar is a commander's
 button bar, icons only (names on hover): back, forward, up; new tab, new folder; copy and move to the
 other pane, rename, trash; cut, copy, paste; hidden files, previews, filter; a terminal (Konsole, in its
-own window), split, search and the menu. There is no side panel: the
-panes take the whole window, and the places list (Remote and Recent hidden) opens on `F9` when you
-want it. Dolphin saves its window layout when it quits, so close it before the first install for the
-panel to start closed; the installer says so when Dolphin is running. `F4` opens a terminal at the bottom that
+own window), split, search and the menu. On the left is a sidebar like GNOME's Files: Home, Desktop,
+Documents, Downloads, Music, Pictures, Videos and the trash, then Network, Recent Files and the
+disks, each place in a one-colour glyph of the icon set (the disks keep their drive icons, which come
+from the device). It stands 6 px in from its edges as GNOME's does; KIO draws the rows themselves, so
+Dolphin starts with a small style sheet of ours for that, from its menu entry and when another app
+opens a folder (Dolphin started by typing `dolphin` in a terminal does not get it). `F9` hides and
+shows it. An install from before 2.5.0 closed it; Dolphin saves its window layout when it quits, so
+the panel comes back on the first install after Dolphin was closed. `F4` opens a terminal at the bottom that
 follows the folder; it starts closed, as in an IDE, and Dolphin remembers the last state. Keys, Midnight
 Commander style:
 

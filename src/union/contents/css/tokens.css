@@ -27,8 +27,12 @@
     --mk-muted: {{muted}};
     --mk-faint: {{faint}};
     --mk-accent: {{accent}};
+    /* macOS's selection (2026-12-21): a selected row or menu item in the accent with white on it;
+       the tint is the quiet fill of an open tab or a pressed button, which macOS keeps grey-blue */
     --mk-selection: {{selection}};
     --mk-selection-inactive: {{selection_inactive}};
+    --mk-on-accent: {{on_accent}};
+    --mk-tint: {{tint}};
 
     --mk-hover: modify-color({{fg}} set-alpha {{state_hover}});
     --mk-press: modify-color({{fg}} set-alpha {{state_press}});
@@ -51,13 +55,13 @@
        of those knobs is pointed at our own quiet fills, so a rule written only upstream still
        draws in the my-kde language. */
     --button-active-highlight-color: mix({{bg3}}, {{fg}}, 0.06);
-    --button-active-checked-color: var(--mk-selection);
+    --button-active-checked-color: var(--mk-tint);
     --button-active-header-highlight-color: var(--mk-hover);
     --button-active-header-checked-color: var(--mk-checked);
     --button-active-focus-color: var(--mk-ring);
     --button-inactive-highlight-color: mix({{bg3}}, {{fg}}, 0.04);
     --button-inactive-checked-color: var(--mk-selection-inactive);
-    --focus-highlight-color: var(--mk-selection);
+    --focus-highlight-color: var(--mk-tint);
     --window-highlight-color: var(--mk-selection);
     --view-highlight-color: var(--mk-selection);
 

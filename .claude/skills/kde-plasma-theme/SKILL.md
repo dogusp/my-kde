@@ -110,6 +110,18 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - `plasmarc` groups: `[ContrastEffect]` (`enabled`, `contrast`, `intensity`, `saturation`),
   `[AdaptiveTransparency] enabled`, `[BlurBehindEffect] enabled` **(verify group names against
   `/usr/share/plasma/desktoptheme/default/plasmarc`)**.
+- **Translucency has two switches** (read in libplasma and plasma-workspace 6.8.4, 2026-12-21):
+  - the `translucent/` frames are picked only while the compositor offers blur
+    (`ext_background_effect_manager_v1`, libplasma's `BlurEffectWatcher`); without it the plain
+    frames draw;
+  - an applet popup asks for `solid/dialogs/background` whenever its panel prefers an opaque
+    background (`CompactApplet.qml`). With `[AdaptiveTransparency] enabled=true` a panel prefers
+    opaque under a maximised window, so the popups go solid exactly when most windows are
+    maximised. `enabled=false` makes `PanelView::opacityMode()` return Translucent for every panel
+    (and hides the panel's own opacity choice).
+  - To verify, measure a popup over a striped window of your own (keepAbove, no focus): the
+    stripes must show through, blurred. One flat colour over any background means it is solid.
+  - KWin 6.8 has no separate contrast effect any more (`listOfEffects` lacks it); only `blur` loads.
 - **Every `widgets/*.svg` we do not ship falls back to Breeze** (`FallbackTheme=default`). A Plasma
   control that looks foreign usually means a missing file: `widgets/button.svg` was missing, so every
   PC3 ToolButton in popups hovered with Breeze's highlight outline.
@@ -301,6 +313,46 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `contents/ui/main.qml` (`PlasmoidItem` root). Install/update: `kpackagetool6 -t Plasma/Applet -i <dir>`
   then `-u <dir>` on later runs (detect with `kpackagetool6 -t Plasma/Applet -s <id>`). Restart
   plasmashell to reload. Debug: `plasmoidviewer -a <dir>`.
+- Testing a popup without clicking (Fedora has no `plasmoidviewer`): `plasmawindowed <id>` shows
+  the compact form; for the popup, copy the package under another id into a scratch
+  `XDG_DATA_HOME/plasma/plasmoids/` with `preferredRepresentation: fullRepresentation` and run
+  `XDG_DATA_HOME=<scratch> XDG_DATA_DIRS=$HOME/.local/share:/usr/local/share:/usr/share plasmawindowed <id>`.
+  On the bar: give the applet a `globalShortcut` from a script, then
+  `qdbus-qt6 org.kde.kglobalaccel /component/plasmashell org.kde.kglobalaccel.Component.invokeShortcut "activate widget <id>"`
+  opens it; clear the shortcut and `org.kde.KGlobalAccel.unregister plasmashell "activate widget <id>"` after.
+  `qml-qt6` (qt6-qtdeclarative-devel) with `QT_QPA_PLATFORM=offscreen QT_FORCE_STDERR_LOGGING=1`
+  runs a harness QML that loads a tile and calls its functions (without the stderr variable, Qt logs
+  to the journal and the run looks silent); `Qt.createComponent` on each file proves every import and
+  type still resolves (`src/bar/control-center-probe.qml`). Restarting `plasma-plasmashell.service`
+  by hand right after an install that restarted it hits systemd's start limit and leaves no shell:
+  `systemctl --user reset-failed plasma-plasmashell.service` and start it again.
+- The system tray's arrow (`ExpanderArrow`, compiled into the tray's plugin) shows exactly while the
+  hidden list holds an item: `visible: hiddenLayout.itemCount > 0`, and the hidden list is every item
+  whose effective status is Passive (`systemtraymodel.cpp calculateEffectiveStatus`). `hiddenItems`
+  forces Passive (still behind the arrow); `shownItems`/`showAllItems` force Active, which also shows
+  items that report Hidden (the camera and Caps Lock indicators, Hidden while unused); only taking a
+  plasmoid out of the tray's `extraItems` or putting an app's icon (its SNI `Id`) in
+  `disabledStatusNotifiers` (both in the tray applet's `General` group, writable from a script) keeps
+  it out of the list. There is no setting for "passive means nowhere". Discover's notifier removes
+  its icon when there is nothing to say; Xwayland Video Bridge is Passive whenever it is idle.
+- Quick settings from QML, as Plasma's own widgets do it: Wi-Fi and airplane mode through
+  `org.kde.plasma.networkmanagement` (`Handler.enableWireless`, `Handler.enableAirplaneMode` plus
+  `Configuration.airplaneModeEnabled`; `NetworkModel` + `AppletProxyModel` for the list, roles
+  `Ssid`, `ConnectionIcon`, `ConnectionState`, `Uuid`, `SecurityType`, `DevicePath`, `SpecificPath`);
+  Bluetooth through `org.kde.bluezqt` (`Manager.bluetoothBlocked = !on` and each adapter's
+  `powered`); Do Not Disturb through `org.kde.notificationmanager` `Settings` (`live: true`,
+  `notificationsInhibitedUntil` a year ahead, `save()`; `revokeApplicationInhibitions()` to end);
+  brightness through PowerDevil's public D-Bus service `org.kde.ScreenBrightness`
+  (`/org/kde/ScreenBrightness/<display>`, `SetBrightness(i, u flags)`, flag 1 = no OSD) with
+  `org.kde.plasma.workspace.dbus` (`DBus.Properties`, `DBus.SignalWatcher` with `dbus<Signal>`
+  functions, `DBus.SessionBus.asyncCall({service, path, iface, member, arguments: [new DBus.int32(…)], signature})`);
+  Night Light by `kwriteconfig6 --notify --file kwinrc --group NightColor --key Active true|false`
+  (KWin follows the change notification; `/KWin reconfigure` alone does not); the dark/light pair is
+  `kdeglobals [KDE] DefaultDarkLookAndFeel/DefaultLightLookAndFeel`, applied with
+  `plasma-apply-lookandfeel -a`. Volume (`PreferredDevice.sink`, `SinkModel`, `PulseAudio.NormalVolume`,
+  `PulseObjectFilterModel`) and media (`Mpris2Model.currentPlayer`) exist only as Plasma's private
+  modules (`org.kde.plasma.private.volume`, `.mpris`): check them after every Plasma update. The
+  Plasma 5 support `executable` engine runs its source through the shell (`$(…)` expands).
 - KWin script: `"KPackageStructure": "KWin/Script"`, `contents/code/main.js` (or QML). Enable:
   `kwriteconfig6 --file kwinrc --group Plugins --key <id>Enabled true`, then
   `qdbus6 org.kde.KWin /KWin reconfigure`.
@@ -370,6 +422,19 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   uchar flags (1 = shown), int pos, int size, int min, int max.
 - Places sections: `~/.local/share/user-places.xbel`, `<GroupState-<Group>-IsHidden>`; groups Places,
   Remote, RecentlySaved, SearchFor, Devices, RemovableDevices, Tags. Shared with the file dialogs.
+  A single place hides with `<IsHidden>true</IsHidden>` in its `http://www.kde.org` metadata.
+- Places icons: a bookmark's `<bookmark:icon name=>` is used as is (KIO adds `-full` to the trash's
+  name when it holds something: `user-trash-symbolic-full`), except in **Dolphin, which names the
+  trash `user-trash` / `user-trash-full` whatever the file says** (`dolphinplacesmodelsingleton.cpp`).
+  Disks come from Solid with emblems, not from the file. Icon size: `dolphinrc [PlacesPanel]
+  IconSize`; the row height is the style's `CT_ItemViewItem`.
+- The places rows are KIO's delegate (`kfileplacesview.cpp`): icon 4 px from the row's edge, text
+  4 px after it, headings 6 px in, all compiled (`s_lateralMargin`). Union's CSS does not reach the
+  view's margins; a Qt style sheet does (`KFilePlacesView { padding-left: … }`), given with
+  `dolphin -stylesheet FILE`. Dolphin starts from its menu entry and, for another app's "open
+  folder", from D-Bus `org.freedesktop.FileManager1`, activated through `plasma-dolphin.service`
+  (a systemd drop-in can add the argument). Checked 2026-12-21: the sheet changed no pixel of Dolphin
+  outside the places view, its settings dialog included.
 - Dolphin is single-instance: restart it (`kill` + start) to re-read all this; open tabs come back.
 
 ## Fedora (target: Fedora 45 KDE Plasma Edition, Wayland)

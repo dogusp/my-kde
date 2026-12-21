@@ -6,7 +6,7 @@ the window buttons, add and remove) keeps one frame so its members stand the sam
 """
 
 from core import symbolic
-from sym_status_kit import body, box, circle, cross, ev, line, polar, pt, rr
+from sym_status_kit import TRASH, body, box, circle, cross, ev, line, polar, pt, rr
 
 # --- arrows: up, down, next, previous; frame 14.4 x 16 (or 16 x 14.4)
 ARROW_UP = "M8 15V1M2 7l6-6 6 6"
@@ -99,11 +99,9 @@ def cut(s):
     line(s, "M5.5 10 11.4 1M10.5 10 4.6 1")
 
 
-TRASH = ("M6 0h4a1 1 0 0 1 1 1v1H5V1a1 1 0 0 1 1-1z" + rr(0, 2, 16, 2, 1) +
-         "M1.6 5h12.8l-.9 9.2A2 2 0 0 1 11.5 16h-7a2 2 0 0 1-2-1.8z" + rr(5, 7, 2, 6, 1) + rr(9, 7, 2, 6, 1))
-
-
-@symbolic("edit-delete", ["edit-delete", "delete", "entry-delete"], group="actions")
+# user-trash too: in a 22 px slot (Dolphin's places, which name the trash user-trash whatever the
+# bookmark says, dolphinplacesmodelsingleton.cpp) the glyph stands first; at other sizes the app tile
+@symbolic("edit-delete", ["edit-delete", "delete", "entry-delete", "user-trash"], group="actions")
 def delete(s):
     box(s, 0, 0, 16, 16)
     body(s, TRASH)

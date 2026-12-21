@@ -1,9 +1,9 @@
 {
   "KPlugin": {
     "Id": "org.mykde.launcher",
-    "Name": "Launcher",
-    "Description": "Search first: type to find apps, files and settings; pinned apps and recent files below, user and power at the foot. Opens on Meta.",
-    "Icon": "view-app-grid-symbolic",
+    "Name": "System Menu",
+    "Description": "The theme's mark at the left of the bar: About This Computer, System Settings, Discover, Recent Items, Force Quit, sleep, restart, shut down, lock and log out.",
+    "Icon": "my-kde-mark-symbolic",
     "Category": "Application Launchers",
     "Authors": [{ "Name": "Dogus Peynirci" }],
     "License": "GPL-3.0-or-later",

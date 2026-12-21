@@ -7,11 +7,9 @@
 #   ./install.sh --no-apply         install files, do not change the active theme
 #   ./install.sh --light            switch to the light variant (--dark back); remembered, so a plain
 #                                   ./install.sh keeps the variant last chosen
-#   ./install.sh --accent=blue      switch to one of Ubuntu's accent colours (orange, blue, magenta,
-#                                   olive, prussiangreen, purple, red, sage, wartybrown, yellow); remembered
+#   ./install.sh --accent=blue      switch to one of macOS's accent colours (blue, purple, pink, red,
+#                                   orange, yellow, green, graphite); remembered
 #   ./install.sh --layout           also replace the panel layout (backs up the old one)
-#   ./install.sh --dock             the Dock edition (as in System Settings): a bar of apps, Downloads and the trash down
-#                                   the left edge, next to your panels (--no-dock takes it away)
 #   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
 #                                   (with --system: the login screen too)
@@ -41,8 +39,6 @@ ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons gtk konsole kate v
 DRY_RUN=0
 APPLY=1
 LAYOUT=0
-DOCK=""         # add | remove | empty: leave the dock as it is
-EDITION=""      # dock | empty: which global theme of the variant (the Dock edition or the plain one)
 SYSTEM=0
 UNINSTALL=0
 DOCTOR=0
@@ -87,8 +83,7 @@ for arg in "$@"; do
         --dry-run)   DRY_RUN=1 ;;
         --no-apply)  APPLY=0 ;;
         --layout)    LAYOUT=1 ;;
-        --dock)      DOCK=add ;;
-        --no-dock)   DOCK=remove ;;
+        --dock|--no-dock) die "the dock is gone from my-kde (2026-12-21); ./install.sh removes an old one by itself" ;;
         --system)    SYSTEM=1 ;;
         --uninstall) UNINSTALL=1 ;;
         --doctor)    DOCTOR=1 ;;
@@ -136,19 +131,21 @@ preflight() {
     touch "$MANIFEST" "$BACKUP"
     [[ -n "$VARIANT" ]] || VARIANT="$(cat "$STATE/variant" 2>/dev/null || echo dark)"
     [[ "$VARIANT" == dark || "$VARIANT" == light ]] || die "unknown variant in $STATE/variant: $VARIANT"
-    [[ -n "$ACCENT" ]] || ACCENT="$(cat "$STATE/accent" 2>/dev/null || echo "$DEFAULT_ACCENT")"
+    if [[ -z "$ACCENT" ]]; then
+        ACCENT="$(cat "$STATE/accent" 2>/dev/null || echo "$DEFAULT_ACCENT")"
+        # the one remembered may be one of Ubuntu's accents, which macOS's replaced (2026-12-21)
+        if [[ " ${ACCENTS[*]} " != *" $ACCENT "* ]]; then
+            warn "the accent $ACCENT is gone (the theme has macOS's accents now): $DEFAULT_ACCENT instead"
+            ACCENT="$DEFAULT_ACCENT"
+        fi
+    fi
     [[ " ${ACCENTS[*]} " == *" $ACCENT "* ]] || die "unknown accent: $ACCENT (one of: ${ACCENTS[*]})"
     PKG="$(pkg_name "$VARIANT" "$ACCENT")"
-    # the dock goes with the edition: --dock / --no-dock choose it, else the one last chosen
-    case "$DOCK" in
-        add) EDITION=dock ;; remove) EDITION="" ;;
-        *) EDITION="$(cat "$STATE/edition" 2>/dev/null || true)" ;;
-    esac
-    LNF_PKG="$(lnf_name "$VARIANT" "$ACCENT" "$EDITION")"
-    step "variant: $VARIANT, accent: $ACCENT${EDITION:+, with the dock}"
+    LNF_PKG="$(lnf_name "$VARIANT" "$ACCENT")"
+    step "variant: $VARIANT, accent: $ACCENT"
 }
 
-# Every variant's packages are installed, each of Ubuntu's accents in dark and light (System
+# Every variant's packages are installed, each of macOS's accents in dark and light (System
 # Settings > Global Theme switches between them); the chosen one ($PKG, $LNF_PKG) is applied.
 # Konsole, Kate and the application style follow the variant chosen here. The default accent keeps
 # the bare names (my-kde, my-kde-light), the others add theirs (my-kde-blue, my-kde-light-blue).
@@ -157,13 +154,12 @@ a = json.load(open(sys.argv[1], encoding="utf-8"))["accents"]
 print(a["default"]); [print(x) for x in a["colors"] if x != a["default"]]' "$REPO/palette/my-kde.json")
 DEFAULT_ACCENT="${ACCENTS[0]}"
 pkg_name() { local n="$NAME"; [[ "$1" == light ]] && n+="-light"; [[ "$2" == "$DEFAULT_ACCENT" ]] || n+="-$2"; echo "$n"; }
-# a third argument "dock" names the Dock edition (org.mykde.desktop.light.orange.dock)
-lnf_name() { local n="$LNF_ID"; [[ "$1" == light ]] && n+=".light"; [[ "$2" == "$DEFAULT_ACCENT" ]] || n+=".$2"; [[ "${3-}" == dock ]] && n+=".dock"; echo "$n"; }
+lnf_name() { local n="$LNF_ID"; [[ "$1" == light ]] && n+=".light"; [[ "$2" == "$DEFAULT_ACCENT" ]] || n+=".$2"; echo "$n"; }
 PKG="$NAME"
 LNF_PKG="$LNF_ID"
 PKGS=()
 for _a in "${ACCENTS[@]}"; do PKGS+=("$(pkg_name dark "$_a")" "$(pkg_name light "$_a")"); done
-all_lnf() { local a d; for a in "${ACCENTS[@]}"; do for d in "" dock; do lnf_name dark "$a" "$d"; lnf_name light "$a" "$d"; done; done; }
+all_lnf() { local a; for a in "${ACCENTS[@]}"; do lnf_name dark "$a"; lnf_name light "$a"; done; }
 
 # ------------------------------------------------------------------ files
 
@@ -303,8 +299,12 @@ c_plasma() {
     fi
     panel_edge
     tray_battery
-    bar_elbow
+    menu_bar
+    control_center
+    # the order the two above asked for, in one shell restart (none when neither changed a bar)
+    (( APPLY && ! DRY_RUN )) && { bash "$REPO/src/bar/panel-order.sh" || warn "could not write the bar's new order"; }
     desktop_markers
+    meta_overview
 }
 
 # No "+" selection marker on the desktop's icons under the pointer (Dolphin's twin is in dolphinrc).
@@ -320,8 +320,37 @@ desktop_markers() {
     ok "no selection marker on desktop icons"
 }
 
-# The my-kde bar sits on the top edge, not floating (2026-12-15, the user: no floating, for the bar
-# and the dock alike; it floated from 2026-12-11). Applies to any panel holding our clock
+# Meta alone opens Overview, like GNOME's Activities (2026-12-21, the user: the open windows to click
+# and a search for a new program on one key); Overview shows the current desktop's windows and
+# searches as you type, and the system menu (the bar's launcher widget) keeps its button and Alt+F1. Plasma 6 binds a lone
+# Meta in the global shortcut service inside KWin (Plasma's own launcher holds it by default), not in
+# kwinrc's ModifierOnlyShortcuts, which it no longer reads for this. Its keys are a list of key
+# sequences of four Qt key codes; qdbus cannot pass that type, gdbus (glib2, which Qt itself
+# requires) can. The old keys are saved once for --uninstall.
+KEY_META=16777250            # Qt::Key_Meta, alone
+KEY_META_W=268435543         # Meta+W, Overview's own
+KEY_ALT_F1=150994992         # Alt+F1, Plasma's launcher key, now the system menu's
+SC_LAUNCHER="['plasmashell','activate application launcher','','']"
+SC_OVERVIEW="['kwin','Overview','','']"
+sc_call() { gdbus call --session --dest org.kde.kglobalaccel --object-path /kglobalaccel --method "org.kde.KGlobalAccel.$1" "${@:2}"; }
+meta_overview() {
+    (( APPLY )) || return 0
+    command -v gdbus >/dev/null 2>&1 || { warn "gdbus missing (dnf install glib2): Meta still opens the system menu"; return 0; }
+    local lcur ocur want_l want_o
+    want_l="([([$KEY_ALT_F1, 0, 0, 0],)],)"
+    lcur="$(sc_call shortcutKeys "$SC_LAUNCHER" 2>/dev/null)" || { warn "the global shortcut service did not answer: Meta unchanged"; return 0; }
+    ocur="$(sc_call shortcutKeys "$SC_OVERVIEW" 2>/dev/null)" || { warn "the global shortcut service did not answer: Meta unchanged"; return 0; }
+    if [[ "$lcur" == "$want_l" && "$ocur" == *"[$KEY_META, 0, 0, 0]"* ]]; then return 0; fi
+    if (( DRY_RUN )); then run gdbus call "<Meta: Overview, not the system menu>"; return 0; fi
+    [[ -e "$STATE/shortcuts.orig" ]] || printf 'launcher\t%s\noverview\t%s\n' "$lcur" "$ocur" > "$STATE/shortcuts.orig"
+    # the menu lets go of Meta first, or Overview's claim on it is refused as taken
+    sc_call setForeignShortcutKeys "$SC_LAUNCHER" "[([$KEY_ALT_F1,0,0,0],)]" >/dev/null
+    sc_call setForeignShortcutKeys "$SC_OVERVIEW" "[([$KEY_META_W,0,0,0],),([$KEY_META,0,0,0],)]" >/dev/null
+    ok "Meta opens Overview (the system menu: its button and Alt+F1)"
+}
+
+# The my-kde bar sits on the top edge, not floating (2026-12-15, the user: no floating; it floated
+# from 2026-12-11). Applies to any panel holding our clock
 # (the panels --layout made, or one the user built with it). The previous value is saved once, so
 # --uninstall can put it back.
 panel_edge() {
@@ -356,23 +385,37 @@ s.push("org.kde.plasma.battery");t.writeConfig("shownItems",s);o.push("added:"+t
     return 0
 }
 
-# The bar and the dock read as one L with the launcher's grid at its elbow (2026-12-16, the user):
-# the separator that stood right after the launcher, on the dock's edge, cut the grid off as a box.
-# Taken out once per bar, remembered, so a separator the user puts back later stays.
-bar_elbow() {
+# The bar as macOS's menu bar (2026-12-21, the user): the clock at the right end and Plasma's Global
+# Menu after the active app's name (src/bar/menu-bar.js), once per bar; a bar done before is
+# remembered in $STATE/menu-bar, so the user's later changes to it stay. The order is written after
+# control_center, with the shell stopped (src/bar/panel-order.sh), which restarts it once.
+menu_bar() {
     (( APPLY )) || return 0
     local done js out t
-    done="$(sed 's/^[a-z]*://' "$STATE/bar-elbow" 2>/dev/null | tr '\n' ',' || true)"
-    js='var done=",'"$done"'",o=[];panels().forEach(function(p){var l=p.widgets("org.mykde.launcher");
-if(!l.length||done.indexOf(","+p.id+",")>=0)return;p.currentConfigGroup=["General"];
-var order=String(p.readConfig("AppletOrder","")).split(";"),i=order.indexOf(String(l[0].id)),n=null;
-if(i>=0&&i+1<order.length)p.widgets().forEach(function(w){if(String(w.id)===order[i+1])n=w;});
-if(n&&n.type==="org.mykde.separator"){n.remove();o.push("removed:"+p.id);}else o.push("none:"+p.id);});print(o.join(" "));'
-    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<no separator after the launcher>"; return 0; fi
-    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>/dev/null || true)"
-    for t in $out; do printf '%s\n' "$t" >> "$STATE/bar-elbow"; done
-    [[ "$out" == *removed:* ]] && ok "the bar and the dock as one: no separator after the launcher"
-    return 0
+    done="$(cut -d: -f2 "$STATE/menu-bar" 2>/dev/null | tr '\n' ',' || true)"
+    js="$(sed "s/,DONE,/,$done,/" "$REPO/src/bar/menu-bar.js")"
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<the clock to the bar's right end, the app's menus after its name>"; return 0; fi
+    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>&1)" \
+        || { warn "Plasma refused to rearrange the bar: $out"; return 0; }
+    [[ "$out" == *done:* ]] || return 0
+    for t in $out; do printf '%s\n' "$t" >> "$STATE/menu-bar"; done
+    ok "the clock is at the bar's right end, the app's menus after its name"
+}
+
+# The Control Center (2026-12-21, the user): our widget before the clock, and the tray's arrow gone
+# with the items that sat behind it (src/bar/control-center.js says which and why), once per bar; a
+# bar done before is remembered in $STATE/control-center with what was taken out, for --uninstall.
+control_center() {
+    (( APPLY )) || return 0
+    local done js out t
+    done="$(cut -d: -f2 "$STATE/control-center" 2>/dev/null | tr '\n' ',' || true)"
+    js="$(sed "s/,DONE,/,$done,/" "$REPO/src/bar/control-center.js")"
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<the Control Center before the clock, the tray's arrow gone>"; return 0; fi
+    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>&1)" \
+        || { warn "Plasma refused to add the Control Center: $out"; return 0; }
+    [[ "$out" == *done:* ]] || return 0
+    for t in $out; do printf '%s\n' "$t" >> "$STATE/control-center"; done
+    ok "the Control Center sits before the clock; the tray's arrow is gone"
 }
 
 # The Aurorae plugin to name in kwinrc. KWin 6.8 runs SVG Aurorae themes in its new plugin,
@@ -522,7 +565,14 @@ c_icons() {
         # Ion, our own icons: every variant's theme looks there first
         for t in my-kde-ion my-kde-ion-light; do install_tree "$BUILD/icons/$t" "$DATA/icons/$t"; done
         yaru="$(python3 "$BUILD/icons/yaru.py" unpack "$deb" "$CACHE/$NAME")" || die "could not unpack ${deb##*/}"
-        for t in "$yaru"/Yaru*; do install_tree "$t" "$DATA/icons/${t##*/}"; done
+        # only the Yaru themes a variant stands on (its index.theme's Inherits): Yaru ships one per
+        # Ubuntu accent, and the ones no accent of ours maps onto would only sit there
+        local need
+        need=" $(for v in "${PKGS[@]}"; do sed -n 's/^Inherits=//p' "$BUILD/icons/$v/index.theme"; done \
+            | tr ',' '\n' | grep '^Yaru' | sort -u | tr '\n' ' ')"
+        for t in "$yaru"/Yaru*; do
+            [[ "$need" == *" ${t##*/} "* ]] && install_tree "$t" "$DATA/icons/${t##*/}"
+        done
         local layer; layer="$(mktemp -d)"
         python3 "$BUILD/icons/yaru.py" layer "$yaru" "$layer/my-kde-symbolic" >/dev/null || die "yaru.py layer failed"
         install_tree "$layer/my-kde-symbolic" "$DATA/icons/my-kde-symbolic"
@@ -543,7 +593,7 @@ c_icons() {
         setcfg kdeglobals Icons Theme "$PKG" >/dev/null
         if (( CHANGED )) || [[ "$before" != "$PKG" ]]; then run "$changer" "$PKG" >/dev/null 2>&1 || true; ok "applied"; fi
         # another variant is another Yaru (Yaru-blue's folders, not Yaru's): the shell keeps every
-        # icon it has drawn (the dock, the desktop) until it restarts, so it restarts once
+        # icon it has drawn (the bar, the desktop) until it restarts, so it restarts once
         if [[ -n "$before" && "$before" != "$PKG" ]]; then RESTART_SHELL=1; fi
     else
         setcfg kdeglobals Icons Theme "$PKG"
@@ -860,6 +910,27 @@ c_dolphin() {
         mkdir -p "$STATE"
         done="$(python3 "$BUILD/dolphin/dolphin.py" apply "$STATE")" || die "dolphin.py failed"
     fi
+    # the places sidebar's inset: a style sheet Dolphin starts with, from its menu entry and its
+    # D-Bus service (dolphin.py launch)
+    install_tree "$BUILD/dolphin/style" "$DATA/$NAME/dolphin"
+    if (( DRY_RUN )); then
+        step "would start Dolphin with $NAME's style sheet (its menu entry, plasma-dolphin.service)"
+    else
+        local kind what wrote=0 out
+        out="$(python3 "$BUILD/dolphin/dolphin.py" launch "$DATA/$NAME/dolphin/places.qss")" || die "dolphin.py launch failed"
+        while IFS=$'\t' read -r kind what; do
+            case "$kind" in
+                own)   record "$what" ;;
+                write) step "write      ${what/#$HOME/\~}"; wrote=1 ;;
+                warn)  warn "$what" ;;
+            esac
+        done <<< "$out"
+        if (( wrote )); then
+            run kbuildsycoca6 >/dev/null 2>&1 || true
+            run systemctl --user daemon-reload
+            done="${done:+$done, }sidebar inset"
+        fi
+    fi
     if (( CHANGED )) || [[ -n "$done" ]]; then
         ok "applied${done:+ ($done)}; restart Dolphin to see it"
     fi
@@ -891,18 +962,14 @@ c_follow() {
     cp -r "$BUILD/follow" "$stage/follow"
     rm -f "$stage/follow/my-kde-follow.path" "$stage/follow/my-kde-follow.service"
     cp "$BUILD/names.tsv" "$stage/follow/names.tsv"
-    # a Dock edition chosen in System Settings adds the dock, a plain one removes it
-    cp "$BUILD/dock/add.js" "$stage/follow/dock-add.js"
-    cp "$BUILD/dock/remove.js" "$stage/follow/dock-remove.js"
-    cp "$BUILD/dock/order.sh" "$stage/follow/dock-order.sh"
     install_tree "$stage/follow" "$DATA/$NAME/follow"
     rm -rf "$stage"
     install_tree "$BUILD/follow/my-kde-follow.path" "$UNITS/my-kde-follow.path"
     install_tree "$BUILD/follow/my-kde-follow.service" "$UNITS/my-kde-follow.service"
     (( APPLY )) || return 0
     # Plasma's own light/dark switch goes between the dark and light packages of the chosen accent
-    setcfg kdeglobals KDE DefaultDarkLookAndFeel "$(lnf_name dark "$ACCENT" "$EDITION")"
-    setcfg kdeglobals KDE DefaultLightLookAndFeel "$(lnf_name light "$ACCENT" "$EDITION")"
+    setcfg kdeglobals KDE DefaultDarkLookAndFeel "$(lnf_name dark "$ACCENT")"
+    setcfg kdeglobals KDE DefaultLightLookAndFeel "$(lnf_name light "$ACCENT")"
     run systemctl --user daemon-reload
     run systemctl --user enable my-kde-follow.path >/dev/null 2>&1
 }
@@ -911,22 +978,22 @@ c_settings() {
     # small behaviour settings that belong to the look
     (( APPLY )) || return 0
     setcfg kdeglobals KDE AnimationDurationFactor "0.8"
-    # no spinning circle over a dock icon while its app starts (the user found it odd on Yaru's
-    # rectangular icons, 2026-12-14): the task manager shows no launch entry, the pointer still waits
+    # no spinning circle over a task manager's icon while its app starts (the user found it odd on
+    # the dock's icons, 2026-12-14; kept for whoever adds a task manager): the pointer still waits
     setcfg klaunchrc FeedbackStyle TaskbarButton "false" "true"
     setcfg kwinrc Plugins blurEnabled "true"
     setcfg kwinrc Plugins contrastEnabled "true"
     # windows move like macOS (2026-12-15, the user asked): they grow in and shrink out (Scale,
-    # Plasma's default, set in case it was changed) and minimise into their dock icon as a genie
-    # (Magic Lamp, KWin's own) instead of Squash
+    # Plasma's default, set in case it was changed) and minimise as a genie (Magic Lamp, KWin's
+    # own) instead of Squash
     setcfg kwinrc Plugins scaleEnabled "true" "true"
     setcfg kwinrc Plugins glideEnabled "false" "false"
     setcfg kwinrc Plugins magiclampEnabled "true" "false"
     setcfg kwinrc Plugins squashEnabled "false" "true"
     setcfg kwinrc Effect-blur BlurStrength "10"
     setcfg kwinrc Effect-blur NoiseStrength "2"
-    # The launcher sits in the top-left corner, so that corner must not also open Overview:
-    # reaching for the launcher would trigger it. Overview stays on Meta+W.
+    # The system menu sits in the top-left corner, so that corner must not also open Overview:
+    # reaching for the menu would trigger it. Overview stays on Meta+W.
     setcfg kwinrc Effect-overview BorderActivate "9"
     # nothing bounces or blinks for attention: launch feedback is the plain busy pointer
     setcfg klaunchrc BusyCursorSettings Bouncing "false"
@@ -964,27 +1031,6 @@ c_settings() {
         kwin_reconfigure_effect blur
         ok "applied"
     fi
-}
-
-# The dock is one panel of its own (src/dock/add.js), added or removed by itself: no other panel is
-# touched. Plasma keeps it from then on; plain ./install.sh runs leave it as the user left it.
-apply_dock() {
-    CURRENT="dock"
-    local js="$BUILD/dock/$1.js" out
-    [[ -f "$js" ]] || die "dock script missing: $js"
-    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<$1 the my-kde dock>"; return 0; fi
-    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$js")" 2>&1)" \
-        || die "Plasma refused the dock script: $out"
-    # the launcher moves between the bar and the dock's top: the order is written with the shell
-    # stopped (src/dock/order.sh; nothing happens when no panel asks)
-    bash "$BUILD/dock/order.sh" || warn "could not put the launcher in its place; ./install.sh --dock again"
-    case "$out" in
-        added*)   ok "the dock is at the left; right-click it, Show Panel Configuration, for its size and hiding" ;;
-        present*) step "the dock is already there" ;;
-        "removed 0") step "there was no dock to remove" ;;
-        removed*) ok "the dock is gone" ;;
-        *)        warn "unexpected answer from Plasma: $out" ;;
-    esac
 }
 
 apply_layout() {
@@ -1155,9 +1201,9 @@ uninstall() {
             run "$cli" --uninstall-extension "$VSCODE_ID" >/dev/null 2>&1 || warn "$cli could not remove $VSCODE_ID"
         done < "$STATE/vscode-editors"
     fi
-    # the dock goes while the shell still runs (it is a panel, not a file)
+    # a dock an earlier release added goes while the shell still runs (it is a panel, not a file)
     if (( ! DRY_RUN )); then
-        "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/src/dock/remove.js")" >/dev/null 2>&1 || true
+        "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/src/retired/dock-remove.js")" >/dev/null 2>&1 || true
     fi
     # the follower stops before its files go
     run systemctl --user disable --now my-kde-follow.path >/dev/null 2>&1 || true
@@ -1173,9 +1219,11 @@ uninstall() {
         step "remove     ${path/#$HOME/\~}"
         run rm -rf "$path"
     done < "$MANIFEST"
-    # the folder the follower lived in, once empty
-    (( DRY_RUN )) || rmdir "$DATA/$NAME" 2>/dev/null || true
+    # the folder the follower lived in, and Dolphin's drop-in folder, once empty
+    (( DRY_RUN )) || rmdir "$DATA/$NAME" "$CONF/systemd/user/plasma-dolphin.service.d" 2>/dev/null || true
     run systemctl --user daemon-reload >/dev/null 2>&1 || true
+    # the menu entries we shadowed (Dolphin, KeePassXC) are gone: KDE's menu cache forgets them
+    run kbuildsycoca6 >/dev/null 2>&1 || true
     run fc-cache -f >/dev/null 2>&1 || true
     run rm -rf "$CACHE"/icon-cache.kcache "$CACHE"/plasma_theme_*.kcache "$CACHE"/plasma-svgelements*
     run systemctl --user start plasma-plasmashell.service
@@ -1202,6 +1250,29 @@ uninstall() {
         done
         [[ -n "$js" ]] && run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
     fi
+    # the Global Menu we put on the bar (Plasma's own widget: our clock goes with our widgets)
+    if [[ -s "$STATE/menu-bar" ]]; then
+        local m js=""
+        for m in $(cut -d: -f3 "$STATE/menu-bar"); do
+            [[ "$m" == - ]] && continue
+            js+="panels().forEach(function(p){p.widgets(\"org.kde.plasma.appmenu\").forEach(function(w){if(w.id==$m)w.remove();});});"
+        done
+        [[ -n "$js" ]] && run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
+    fi
+    # the Control Center we put on the bar, and the tray's items and Video Bridge icon as they were
+    if [[ -s "$STATE/control-center" ]]; then
+        local panel cc tray taken sni js=""
+        while IFS=: read -r _ panel cc tray taken sni; do
+            [[ "$cc" != - ]] && js+="panels().forEach(function(p){p.widgets(\"org.mykde.controlcenter\").forEach(function(w){if(w.id==$cc)w.remove();});});"
+            [[ "$tray" == - ]] && continue
+            js+="panels().forEach(function(p){p.widgets(\"org.kde.plasma.systemtray\").forEach(function(w){if(w.id!=$tray)return;w.currentConfigGroup=[\"General\"];"
+            js+="function l(k){var v=w.readConfig(k,[]);return typeof v===\"string\"?(v?v.split(\",\"):[]):v;}"
+            [[ "$taken" != - ]] && js+="var e=l(\"extraItems\");\"${taken//+/,}\".split(\",\").forEach(function(x){if(e.indexOf(x)<0)e.push(x);});w.writeConfig(\"extraItems\",e);"
+            [[ "$sni" == 1 ]] && js+="w.writeConfig(\"disabledStatusNotifiers\",l(\"disabledStatusNotifiers\").filter(function(x){return x!==\"Xwayland Video Bridge\";}));"
+            js+="});});"
+        done < "$STATE/control-center"
+        [[ -n "$js" ]] && run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
+    fi
     # the desktop's selection markers, where we turned them off
     if [[ -s "$STATE/desktop-markers.orig" ]]; then
         local d js=""
@@ -1209,6 +1280,17 @@ uninstall() {
             js+="desktops().forEach(function(x){if(x.id==$d){x.currentConfigGroup=[\"General\"];x.writeConfig(\"selectionMarkers\",true);}});"
         done
         run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
+    fi
+    # the Meta key: the system menu's and Overview's keys as they were
+    if [[ -s "$STATE/shortcuts.orig" ]] && command -v gdbus >/dev/null 2>&1; then
+        local which keys
+        while IFS=$'\t' read -r which keys; do
+            keys="${keys#(}"; keys="${keys%,)}"
+            case "$which" in
+                launcher) run sc_call setForeignShortcutKeys "$SC_LAUNCHER" "$keys" >/dev/null 2>&1 || true ;;
+                overview) run sc_call setForeignShortcutKeys "$SC_OVERVIEW" "$keys" >/dev/null 2>&1 || true ;;
+            esac
+        done < <(tac "$STATE/shortcuts.orig")
     fi
     # desktops the layout added: remove the last ones (their windows move to the others)
     if [[ -f "$STATE/desktops.orig" ]]; then
@@ -1426,6 +1508,52 @@ system_uninstall() {
 
 # ------------------------------------------------------------------ retired parts
 
+# What an earlier release installed and this one no longer has, taken away on update:
+# - the accents (palette accents.retired: Ubuntu's, replaced by macOS's on 2026-12-21): every file of
+#   theirs the manifest lists, so System Settings no longer offers their global themes. A Yaru icon
+#   theme stays while a current accent stands on it (pink on Yaru-magenta, green on Yaru-olive,
+#   graphite on Yaru-sage);
+# - the dock (removed 2026-12-21, the user): its panel, its Dock editions of the global themes and
+#   its two widgets (the Downloads stack and the trash).
+retire_old() {
+    local f n=0 rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc" out
+    if (( APPLY )) && grep -q '^myKdeDock=true' "$rc" 2>/dev/null; then
+        if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<remove the old dock>"
+        else
+            out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$REPO/src/retired/dock-remove.js")" 2>&1)" \
+                || warn "Plasma refused to remove the old dock: $out"
+            # the system menu back in its place on the bar, written with the shell stopped
+            bash "$REPO/src/bar/panel-order.sh" || warn "could not put the system menu back in its place"
+            ok "the old dock is gone (the dock was removed from my-kde)"
+        fi
+    fi
+    while IFS= read -r f; do
+        [[ -n "$f" ]] || continue
+        if [[ -e "$f" ]]; then run rm -rf "$f"; n=$((n + 1)); fi
+        (( DRY_RUN )) || { grep -vxF "$f" "$MANIFEST" > "$MANIFEST.tmp" || true; mv "$MANIFEST.tmp" "$MANIFEST"; }
+    done < <(python3 - "$REPO/palette/my-kde.json" "$MANIFEST" <<'PY'
+import json, os, re, sys
+a = json.load(open(sys.argv[1], encoding="utf-8"))["accents"]
+kept_yaru = set(a["yaru"].values())
+pats = [r"org\.mykde\.desktop(\.[a-z]+)*\.dock", r"org\.mykde\.(stack|trash)"]
+for x in a.get("retired", []):
+    x = re.escape(x)
+    pats.append(r"my-kde(-light)?-%s(\.colors|\.colorscheme|\.profile|\.theme|-tabs\.css|-tab-close(-hover)?\.svg)?" % x)
+    pats.append(r"org\.mykde\.desktop(\.light)?\.%s" % x)
+    if x not in kept_yaru:
+        pats.append(r"Yaru-%s(-dark)?" % x)
+rx = re.compile("^(%s)$" % "|".join(pats))
+for line in open(sys.argv[2], encoding="utf-8"):
+    line = line.rstrip("\n")
+    if line and rx.match(os.path.basename(line)):
+        print(line)
+PY
+)
+    (( DRY_RUN )) || rm -f "$STATE/edition" "$STATE/bar-elbow"
+    (( n )) && ok "removed $n files of what this release no longer has (Ubuntu's accents, the dock)"
+    return 0
+}
+
 # Earlier installs from main shipped their own cursors; the theme now keeps Breeze's (the user's
 # choice, 2026-12-11). An earlier install is put back: the cursor setting returns to what it was before
 # that install (or Breeze), and the cursor files go.
@@ -1507,6 +1635,49 @@ doctor() {
         ok "Union $ver, the format our style is written for"
     fi
 
+    CURRENT="dolphin"
+    # the places sidebar's inset rides on how Dolphin is started (dolphin.py launch): the D-Bus
+    # service must still go through plasma-dolphin.service, and both ways must still carry the sheet
+    if command -v dolphin >/dev/null 2>&1; then
+        local svc entry="$DATA/applications/org.kde.dolphin.desktop" dropin="$CONF/systemd/user/plasma-dolphin.service.d/my-kde.conf"
+        svc="$(grep -h '^SystemdService=' /usr/share/dbus-1/services/org.kde.dolphin.FileManager1.service 2>/dev/null || true)"
+        if [[ "$svc" != "SystemdService=plasma-dolphin.service" ]]; then
+            doc_bad "Dolphin's D-Bus service no longer starts plasma-dolphin.service: a folder opened from another app has no sidebar inset (src/dolphin/dolphin.py launch)"
+        elif ! grep -q -- '-stylesheet' "$dropin" 2>/dev/null; then
+            doc_bad "plasma-dolphin.service starts Dolphin without our style sheet: ./install.sh dolphin"
+        elif ! grep -q -- '^Exec=.*-stylesheet' "$entry" 2>/dev/null; then
+            doc_bad "Dolphin's menu entry starts it without our style sheet: ./install.sh dolphin"
+        else
+            ok "Dolphin starts with the sidebar's style sheet (menu entry, D-Bus service)"
+        fi
+    fi
+
+    CURRENT="plasmoids"
+    # the Control Center reads KDE's network, Bluetooth, audio, media and KDE Connect modules, some of
+    # them Plasma's private ones: after an update each tile must still find its module and types
+    local ccdir="$DATA/plasma/plasmoids/org.mykde.controlcenter/contents/ui" runner probe
+    if [[ -d "$ccdir" ]]; then
+        runner="$(command -v qml-qt6 || command -v qml6 || true)"
+        local qmlroot mod missing="" bad=""
+        qmlroot="$(qtpaths6 --query QT_INSTALL_QML 2>/dev/null || echo /usr/lib64/qt6/qml)"
+        if [[ -n "$runner" ]]; then
+            probe="$(QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 30 "$runner" "$REPO/src/bar/control-center-probe.qml" -- "$ccdir" 2>&1 || true)"
+            bad="$(grep -o 'bad .*' <<< "$probe" | sed "s|file://$ccdir/||g" || true)"
+            # the phones' row needs KDE Connect, which a machine may well not have: not a finding
+            [[ -f "$qmlroot/org/kde/kdeconnect/qmldir" ]] || bad="$(grep -v '^bad Phones\.qml' <<< "$bad" || true)"
+            if [[ -z "$bad" ]]; then ok "the Control Center's tiles find every module they read"
+            else doc_bad "Control Center: $(tr '\n' ';' <<< "$bad") (a Plasma update moved it: that tile stays empty)"; fi
+        else
+            # without Qt's qml runner (qt6-qtdeclarative-devel), at least every module must be there
+            for mod in $(sed -n 's/^import \(org\.kde\.[A-Za-z0-9_.]*\).*/\1/p' "$ccdir"/*.qml | sort -u); do
+                [[ "$mod" == org.kde.kdeconnect ]] && continue   # optional, as above
+                [[ -f "$qmlroot/${mod//.//}/qmldir" ]] || missing+=" $mod"
+            done
+            if [[ -n "$missing" ]]; then doc_bad "Control Center: modules gone:$missing (that tile stays empty)"
+            else ok "the Control Center's modules are all installed (types not checked: no qml-qt6)"; fi
+        fi
+    fi
+
     CURRENT="settings"
     # what an install chose, as each component sets it; System Settings can change any of them
     local want_cfg=(
@@ -1534,6 +1705,41 @@ doctor() {
         off=1
     fi
     (( off )) || ok "colours, icons, Plasma style, decoration, application style and Alt+Tab are ours ($VARIANT, $ACCENT)"
+
+    CURRENT="shortcuts"
+    local ov
+    ov="$(sc_call shortcutKeys "$SC_OVERVIEW" 2>/dev/null || true)"
+    if [[ "$ov" == *"[$KEY_META, 0, 0, 0]"* ]]; then ok "Meta opens Overview"
+    else doc_bad "Meta does not open Overview (now: ${ov:-no answer}): ./install.sh sets it again"; fi
+
+    CURRENT="panels"
+    # the bar lives in Plasma's own panel file, which a layout chosen in System Settings
+    # or a reset replaces wholesale (2026-12-21: the panels were gone and every other check passed)
+    local rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc" have
+    have="$(python3 - "$rc" <<'PY' 2>/dev/null || true
+import configparser, sys
+cp = configparser.RawConfigParser(strict=False, interpolation=None)
+cp.optionxform = str
+cp.read(sys.argv[1], encoding="utf-8")
+panels, bar, dock = set(), False, False
+for s in cp.sections():
+    if cp.get(s, "plugin", fallback="") == "org.kde.panel" and s.count("][") == 1:
+        panels.add(s)
+for s in cp.sections():
+    parent = next((p for p in panels if s.startswith(p + "][")), None)
+    if parent and cp.get(s, "plugin", fallback="") == "org.mykde.clockdrawer":
+        bar = True
+    if s.endswith("][General") and s[:-len("][General")] in panels and cp.get(s, "myKdeDock", fallback="") == "true":
+        dock = True
+print(" ".join(x for x, on in (("bar", bar), ("dock", dock)) if on))
+PY
+)"
+    if [[ -f "$STATE/layout-applied" && "$have" != *bar* ]]; then
+        doc_bad "the my-kde top bar is gone from your panels: ./install.sh --layout puts it back (and saves the panels you have)"
+    fi
+    # the dock an earlier release added: ./install.sh takes it away (retire_old)
+    [[ "$have" == *dock* ]] && doc_bad "the old my-kde dock is still there: ./install.sh removes it"
+    [[ ( "$have" == *bar* || ! -f "$STATE/layout-applied" ) && "$have" != *dock* ]] && ok "the panels are ours${have:+ ($have)}"
 
     CURRENT="files"
     # installed copies against a fresh build: an install that did not finish, or a git pull without one
@@ -1654,13 +1860,15 @@ python3 "$REPO/tools/build.py" >/dev/null
 
 CURRENT="cursors"
 retire_cursors
+CURRENT="retired"
+retire_old
 
 for c in "${WANTED[@]}"; do
     CURRENT="$c"
     CHANGED=0
     "c_$c"
 done
-(( APPLY && ! DRY_RUN )) && { echo "$VARIANT" > "$STATE/variant"; echo "$ACCENT" > "$STATE/accent"; echo "$EDITION" > "$STATE/edition"; }
+(( APPLY && ! DRY_RUN )) && { echo "$VARIANT" > "$STATE/variant"; echo "$ACCENT" > "$STATE/accent"; }
 remember_versions
 if [[ -e "$CONF/systemd/user/my-kde-follow.path" ]] && (( ! DRY_RUN )); then
     systemctl --user start my-kde-follow.path >/dev/null 2>&1 || warn "the follower did not start (systemctl --user start my-kde-follow.path)"
@@ -1689,7 +1897,6 @@ if (( LAYOUT )); then apply_layout
 elif [[ ! -f "$STATE/layout-applied" ]] && (( ! DRY_RUN )); then
     CURRENT="layout"; step "your panels were left as they are: ./install.sh --layout puts in the top bar (backs them up first)"
 fi
-[[ -n "$DOCK" ]] && apply_dock "$DOCK"
 if (( SYSTEM )); then system_install
 elif [[ -d "$SYS_STATE" ]] && (( ! DRY_RUN )); then
     CURRENT="system"; step "the login screen keeps its own copy: ./install.sh --system brings it up to date"

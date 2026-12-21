@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# my-kde dock: put widgets in the order src/dock/add.js and remove.js asked for.
+# my-kde: put widgets in the order a bar script asked for (src/bar/menu-bar.js, src/retired/dock-remove.js).
 # A script can add a widget only at a panel's end, and Plasma writes the panel's AppletOrder itself
 # whenever its widgets change, so the scripts leave the order they want in myKdeOrder; here, with the
 # shell stopped (it saves on quit), that becomes the AppletOrder, and the shell starts again.

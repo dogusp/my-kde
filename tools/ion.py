@@ -247,7 +247,7 @@ def sheet(out, sel):
                     for role, tok in (("text", "fg"), ("highlight", None), ("positive", "positive"), ("neutral", "neutral"),
                                       ("negative", "negative"), ("background", "bg0")):
                         cls = core.SYM_CLASSES[role]
-                        col = c[tok] if tok else (pal["accents"]["colors"]["blue"] if False else core.TOK["symbolic"]["highlight"])
+                        col = c[tok] if tok else core.TOK["symbolic"]["highlight"]
                         if m == "porcelain" and role == "highlight":
                             col = pal["variants"]["light"]["colors"].get("accent", col)
                         if role == "background":

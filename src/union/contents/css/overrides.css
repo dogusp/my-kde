@@ -24,12 +24,12 @@ toolbutton.raised {
     }
 
     &:pressed {
-        background-color: var(--mk-selection);
+        background-color: var(--mk-tint);
         border-color: transparent;
     }
 
     &:checked {
-        background-color: var(--mk-selection);
+        background-color: var(--mk-tint);
         border-color: transparent;
     }
 
@@ -176,11 +176,13 @@ itemviewitem {
     &:highlighted {
         border: none;
         background-color: var(--mk-selection);
-        color: var(--mk-fg);
+        color: var(--mk-on-accent);
     }
 
+    /* macOS's unemphasised selection: grey, with the text in its own colour */
     .inactive &:highlighted {
         background-color: var(--mk-selection-inactive);
+        color: var(--mk-fg);
     }
 
     &:disabled {
@@ -194,6 +196,7 @@ graphicsview itemviewitem {
 
     &:highlighted {
         background-color: var(--mk-selection);
+        color: var(--mk-on-accent);
         border: none;
     }
 }
@@ -296,7 +299,7 @@ tabbutton {
 
     &:checked,
     &:highlighted {
-        background-color: var(--mk-selection);
+        background-color: var(--mk-tint);
         color: var(--mk-fg);
     }
 
@@ -468,21 +471,28 @@ menuitem {
     padding-right: 10px;
     border-radius: var(--mk-radius-small);
 
+    /* macOS's menus: the item under the pointer in the accent, its text and shortcut white */
     &:hovered,
     &.with-submenu:highlighted {
         background-color: var(--mk-selection);
         border: none;
+        color: var(--mk-on-accent);
     }
 
     &:pressed,
     &.with-submenu:pressed {
         background-color: var(--mk-selection);
         border: none;
-        color: var(--mk-fg);
+        color: var(--mk-on-accent);
     }
 
     shortcuttext {
         color: var(--mk-faint);
+    }
+
+    &:hovered shortcuttext,
+    &.with-submenu:highlighted shortcuttext {
+        color: var(--mk-on-accent);
     }
 }
 
@@ -756,6 +766,7 @@ popup.combobox {
     itemdelegate:highlighted,
     menuitem:hovered {
         background-color: var(--mk-selection);
+        color: var(--mk-on-accent);
         border: none;
     }
 }
@@ -797,11 +808,11 @@ tableviewdelegate {
     &.selected {
         border: none;
         background-color: var(--mk-selection);
-        color: var(--mk-fg);
+        color: var(--mk-on-accent);
     }
 
     &.selected > label {
-        color: var(--mk-fg);
+        color: var(--mk-on-accent);
     }
 
     &.editing {
@@ -843,7 +854,7 @@ headerviewdelegate {
 }
 
 selectionrectangle {
-    color: var(--mk-selection);
+    color: var(--mk-tint);
     border: 1px solid var(--mk-accent);
     background-color: modify-color({{accent}} set-alpha 0.18);
     border-radius: var(--mk-radius-small);
@@ -1006,7 +1017,7 @@ chip {
 
     &:pressed {
         border-color: transparent;
-        background-color: var(--mk-selection);
+        background-color: var(--mk-tint);
     }
 }
 
@@ -1059,11 +1070,11 @@ overlay.modal {
     background-color: rgba(0, 0, 0, 0.45);
 }
 
-/* the date picker: the selected day is a tint, today a ring */
+/* the date picker: the selected day in the accent with white on it, as macOS's; today a ring */
 monthgrid label {
     &:highlighted {
         background-color: var(--mk-selection);
-        color: var(--mk-fg);
+        color: var(--mk-on-accent);
     }
 }
 

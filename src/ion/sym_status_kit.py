@@ -202,3 +202,8 @@ def hull(centres, r):
         mx, my = norms[(i + 1) % n]
         d += "A%s %s 0 0 1 %s" % (f(r), f(r), pt((b[0] + r * mx, b[1] + r * my)))
     return d + "z"
+
+
+# the trash: handle, lid and a bin with two ribs (edit-delete, the places' trash)
+TRASH = ("M6 0h4a1 1 0 0 1 1 1v1H5V1a1 1 0 0 1 1-1z" + rr(0, 2, 16, 2, 1) +
+         "M1.6 5h12.8l-.9 9.2A2 2 0 0 1 11.5 16h-7a2 2 0 0 1-2-1.8z" + rr(5, 7, 2, 6, 1) + rr(9, 7, 2, 6, 1))

@@ -248,3 +248,14 @@ def chain(s, role="text"):
     s.add('<g transform="rotate(-45 8 8)">')
     line(s, LINK, role)
     s.add('</g>')
+
+
+# --- the folder: tab at the top left; open, the front flap tilts down
+FOLDER = "M0 2.6A1.6 1.6 0 0 1 1.6 1H5.4c.4 0 .8.2 1.1.5L8 3h6.4A1.6 1.6 0 0 1 16 4.6v8.8a1.6 1.6 0 0 1-1.6 1.6H1.6A1.6 1.6 0 0 1 0 13.4z"
+
+
+def folder(badge=False):
+    """with a badge the folder sits one lower (2..16), so its 14 x 16 frame is whole pixels when fitted"""
+    if not badge:
+        return FOLDER
+    return ("M0 3.6A1.6 1.6 0 0 1 1.6 2H5.4c.4 0 .8.2 1.1.5L8 4h6.4A1.6 1.6 0 0 1 16 5.6" + notch_edge(16, 16) + "H1.6A1.6 1.6 0 0 1 0 14.4z")

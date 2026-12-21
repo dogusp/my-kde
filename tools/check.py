@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import xml.dom.minidom
@@ -81,10 +82,17 @@ def check_palette():
     if a.get("default") not in a.get("colors", {}):
         fail("%s: accents.default names no accent colour" % rel(path))
     for k, val in a.get("colors", {}).items():
-        if not re.fullmatch(r"#[0-9a-fA-F]{6}", val):
-            fail("%s: accents.colors.%s is not #rrggbb: %r" % (rel(path), k, val))
+        # each accent is macOS's system colour for the dark and for the light appearance
+        if not (isinstance(val, dict) and set(val) == {"dark", "light"}
+                and all(isinstance(x, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", x) for x in val.values())):
+            fail("%s: accents.colors.%s needs dark and light as #rrggbb: %r" % (rel(path), k, val))
         if k not in a.get("names", {}):
             fail("%s: accents.names has no name for %s" % (rel(path), k))
+        if k not in a.get("yaru", {}):
+            fail("%s: accents.yaru names no Yaru icon theme for %s" % (rel(path), k))
+    for k in a.get("retired", []):
+        if k in a.get("colors", {}):
+            fail("%s: accents.retired lists %s, which is still an accent" % (rel(path), k))
     w = p.get("wallpaper", {})
     for col in [w.get("ground", "")] + [b.get("color", "") for b in w.get("glows", [])]:
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", col):
@@ -108,7 +116,11 @@ def check_wallpaper():
 # AAA, 3 for large text and status glyphs. The maximum keeps the 10-hour-day rule: text a little
 # softer than pure white on black (that would be about 18.5 on bg0) or pure black on pure white.
 CONTRAST = [
-    ("fg", ("bg0", "bg1", "bg2", "bg3", "raised", "header", "selection"), 7.0, 16.0),
+    ("fg", ("bg0", "bg1", "bg2", "bg3", "raised", "header", "tint", "selection_inactive"), 7.0, 16.0),
+    ("fg", ("text_selection",), 4.5, None),
+    # macOS's selection: white on the accent's selected row, and on a check box's or switch's fill
+    ("on_accent", ("selection",), 4.5, None),
+    ("on_accent", ("control_fill",), 3.0, None),
     ("fg_soft", ("bg0", "bg1", "bg2", "bg3", "raised", "header"), 7.0, None),
     ("muted", ("bg0", "bg1", "bg2", "bg3", "raised", "header"), 4.5, None),
     ("accent", ("bg1", "bg2"), 4.5, None),
@@ -308,12 +320,55 @@ def check_ion():
             fail(line)
 
 
+def check_place_glyphs():
+    # every place dolphin.py turns into a -symbolic name must be one Ion draws, or the sidebar falls
+    # back to the coloured folder (it did, 2026-12-21, before Ion drew them)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("dolphin_helper", os.path.join(ROOT, "src", "dolphin", "dolphin.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    r = subprocess.run([sys.executable, "-c", "import sys, json; sys.path.insert(0, 'src/ion'); import core; core.load_all(); "
+                        "print(json.dumps(sorted(n for v in core.SYMBOLIC.values() for n in v['names'])))"],
+                       capture_output=True, text=True, cwd=ROOT)
+    if r.returncode:
+        fail("could not list Ion's symbolic names: " + r.stderr.strip())
+        return
+    drawn = set(json.loads(r.stdout))
+    drawn |= {n + "-symbolic" for n in drawn if not n.endswith("-symbolic")}
+    for name in sorted(mod.PLACE_ICONS):
+        if name + "-symbolic" not in drawn:
+            fail("src/dolphin/dolphin.py: the place icon %s-symbolic is not drawn by Ion" % name)
+    if "user-trash-symbolic-full" not in drawn:
+        fail("Ion draws no user-trash-symbolic-full, the name KIO asks for a full trash")
+
+
+def check_no_leftovers():
+    # A full build holds only what the sources and the palette make today: install.sh installs what
+    # build/ holds, and a stale build/ put the removed dock's widgets back (2026-12-21). A file
+    # planted before the build must be gone after it.
+    stray = os.path.join(BUILD, "plasmoids", "org.mykde.check-leftover")
+    os.makedirs(stray, exist_ok=True)
+    open(os.path.join(stray, "metadata.json"), "w").write("{}")
+    r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build.py")], capture_output=True, text=True)
+    if r.returncode != 0:
+        fail("tools/build.py failed:\n" + r.stdout + r.stderr)
+    elif os.path.exists(stray):
+        fail("a full build kept a file it did not make (build/plasmoids/org.mykde.check-leftover)")
+    if os.path.exists(stray):
+        shutil.rmtree(stray)
+    made = sorted(os.listdir(os.path.join(BUILD, "plasmoids"))) if os.path.isdir(os.path.join(BUILD, "plasmoids")) else []
+    src = sorted(d for d in os.listdir(os.path.join(ROOT, "src", "plasmoids")) if not d.startswith("_"))
+    if made != src:
+        fail("build/plasmoids (%s) is not src/plasmoids (%s)" % (", ".join(made), ", ".join(src)))
+
+
 def main():
     check_palette()
     check_contrast()
     check_sources()
     check_wallpaper()
     check_ion()
+    check_place_glyphs()
     first = build()
     if first is not None:
         second = build()
@@ -321,6 +376,7 @@ def main():
             changed = sorted(k for k in set(first) | set(second) if first.get(k) != second.get(k))
             fail("build is not deterministic, these differ between two runs: " + ", ".join(changed[:10]))
         check_output()
+        check_no_leftovers()
     if problems:
         print("check: %d problem(s)" % len(problems))
         for p in problems:

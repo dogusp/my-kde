@@ -62,21 +62,79 @@ def _contrast(a, b):
     return (la + 0.05) / (lb + 0.05)
 
 
+def _oklch(hex_color):
+    """sRGB hex -> OKLCH (L 0..1, chroma, hue in degrees), Björn Ottosson's OKLab."""
+    def lin(v):
+        v /= 255
+        return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(int(hex_color[i:i + 2], 16)) for i in (1, 3, 5))
+    l = (0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b) ** (1 / 3)
+    m = (0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b) ** (1 / 3)
+    s = (0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b) ** (1 / 3)
+    L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s
+    A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s
+    B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+    return L, math.hypot(A, B), math.atan2(B, A)
+
+
+def _from_oklch(L, C, h):
+    """OKLCH -> sRGB hex, or None outside the sRGB gamut."""
+    A, B = C * math.cos(h), C * math.sin(h)
+    l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3
+    m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3
+    s = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3
+    rgb_lin = (4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+               -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+               -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    if any(v < -1e-4 or v > 1 + 1e-4 for v in rgb_lin):
+        return None
+    enc = [12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055 for v in (min(1, max(0, x)) for x in rgb_lin)]
+    return "#%02x%02x%02x" % tuple(round(v * 255) for v in enc)
+
+
+def _darken_for(colour, ink, ratio):
+    """colour made darker, keeping its hue and as much of its chroma as sRGB holds (OKLCH), until ink
+    on it reads at ratio. That is how Apple's own selection blue relates to its accent: macOS
+    14.4's #0059d1 has the chroma of the system blue at a lower lightness."""
+    L, C, h = _oklch(colour)
+    out = colour
+    while _contrast(ink, out) < ratio and L > 0:
+        L -= 0.002
+        c = C
+        out = _from_oklch(L, c, h)
+        while out is None and c > 0:
+            c -= 0.002
+            out = _from_oklch(L, c, h)
+        out = out or "#000000"
+    return out
+
+
 def accent_tokens(base, c, lightness, d):
-    """The accent tokens of one variant from an Ubuntu accent colour, as Yaru does it
-    (optimize-contrast): toward white on a dark ground, toward black on a light one, in steps,
-    until the colour reads on the window and the view at d["target"]."""
+    """The accent tokens of one variant from one of macOS's accent colours (palette accents.comment):
+    accent, toward white on a dark ground and toward black on a light one, until it reads on the
+    window and the view at d["target"]; selection and control_fill darkened until white on them
+    reads at d["selection_contrast"] and d["control_contrast"]; tint and text_selection mixed."""
     toward = "#ffffff" if lightness == "dark" else "#000000"
     accent = base
     for i in range(101):
         accent = mix(base, toward, i / 100)
         if min(_contrast(accent, c["bg1"]), _contrast(accent, c["bg2"])) >= d["target"]:
             break
+    grey, t = d["text_selection"]
+    tint, text_selection = mix(c["bg2"], accent, d["tint"]), mix(grey, base, t)
+    if lightness == "dark":
+        # a bright accent (yellow, orange, green) lifts them until the text on them no longer reads:
+        # deepen them, in their hue, until it does (7:1 on the tint like on every ground, 4.5:1 on
+        # selected text, which Apple's own #3f638b misses by a little under labelColor)
+        tint = _darken_for(tint, c["fg"], 7.0)
+        text_selection = _darken_for(text_selection, c["fg"], 4.5)
     return {
         "accent": accent,
         "accent_soft": mix(accent, toward, d["soft"]),
-        "selection": mix(c["bg2"], accent, d["selection"]),
-        "control_fill": mix(accent, c["bg2"] if lightness == "dark" else "#ffffff", d["control"]),
+        "selection": _darken_for(base, c["on_accent"], d["selection_contrast"]),
+        "control_fill": _darken_for(base, c["on_accent"], d["control_contrast"]),
+        "tint": tint,
+        "text_selection": text_selection,
     }
 
 
@@ -94,11 +152,12 @@ def load_palette(variant="dark"):
     p["key"] = variant
     p["accent_name"] = accent
     p["accent_label"] = a["names"][accent]
-    # Yaru's icon themes for this variant, most specific first (Yaru-blue-dark, Yaru-blue, Yaru-dark, Yaru)
-    # Yaru's own theme (no suffix) is Ubuntu's orange, whichever accent is our default
-    yaru = "Yaru" if accent == "orange" else "Yaru-" + accent
+    # Yaru's icon themes for this variant, most specific first (Yaru-blue-dark, Yaru-blue, Yaru-dark, Yaru),
+    # the one nearest to the accent (accents.yaru); Yaru's own theme (no suffix) is Ubuntu's orange
+    ya = a["yaru"][accent]
+    yaru = "Yaru" if ya == "orange" else "Yaru-" + ya
     p["yaru"] = ([yaru + "-dark", yaru] if lightness == "dark" else [yaru])
-    if accent != "orange":
+    if ya != "orange":
         p["yaru"] += ["Yaru-dark", "Yaru"] if lightness == "dark" else ["Yaru"]
     p["lnf_id"] = LNF_ID
     p["family_id"] = p["name"]   # the id of what every variant shares (the wallpaper package)
@@ -118,7 +177,7 @@ def load_palette(variant="dark"):
         p["name"] = "%s-%s" % (p["name"], accent)
         p["lnf_id"] = "%s.%s" % (p["lnf_id"], accent)
     p["description"] = "%s Accent: %s." % (p["description"], p["accent_label"])
-    p["colors"].update(accent_tokens(a["colors"][accent], p["colors"], lightness, a["derive"][lightness]))
+    p["colors"].update(accent_tokens(a["colors"][accent][lightness], p["colors"], lightness, a["derive"][lightness]))
     for role, token in p["roles"].items():
         p["colors"][role] = p["colors"][token]
     return p
@@ -176,7 +235,11 @@ def copy_tree(src, dst):
 # --------------------------------------------------------------------------
 # color scheme (.colors), also used as the Plasma style "colors" file
 
-def color_scheme(p):
+def color_scheme(p, plasma=False):
+    """The KDE colour scheme. plasma=True gives the Plasma style's own "colors" file: Plasma marks the
+    row under the pointer in its lists (KRunner, the tray's popups, notifications) with Highlight and
+    keeps the row's own text colour, so there the selection is the quiet tint with the text colour,
+    and only applications get macOS's accent row with white text."""
     c = p["colors"]
     name = p["name"]
 
@@ -196,7 +259,16 @@ def color_scheme(p):
             ("DecorationHover", csv(c["accent"])),
         ]
 
-    selection = group(c["selection"], c["selection_inactive"], fg=c["fg"], inactive=c["fg_soft"])
+    # macOS's selection: the accent's selected row with white on it, so whatever KDE draws on it in the
+    # active, link and focus colours turns white too (the accent on the accent would vanish)
+    if plasma:
+        selection = group(c["tint"], c["selection_inactive"], fg=c["fg"], inactive=c["fg_soft"])
+    else:
+        selection = group(c["selection"], c["selection_inactive"], fg=c["on_accent"],
+                          inactive=mix(c["on_accent"], c["selection"], 0.2))
+        for i, (k, _) in enumerate(selection):
+            if k in ("ForegroundActive", "ForegroundLink", "ForegroundVisited", "DecorationFocus", "DecorationHover"):
+                selection[i] = (k, csv(c["on_accent"]))
 
     # Complementary is the dark surface in every variant, as in Breeze Light: Plasma paints the logout
     # screen's backdrop black by hand and the lock screen's text on the wallpaper with this set, and
@@ -235,9 +307,9 @@ def color_scheme(p):
         ]),
         ("Colors:Button", group(c["bg3"], c["bg2"])),
         ("Colors:Complementary", complementary),
-        # the header (title bar, toolbars, sidebar headings) a step lighter than the window, as
-        # Breeze does it (2026-12-16, the user: a maximised window's top could not be told from the
-        # bar and the dock, which are bg0, a tone under the window); the window, view and panels stay
+        # the header (title bar, toolbars, sidebar headings) takes the palette's header, which is the
+        # window's own colour since 2026-12-21, as macOS's toolbars are (a step lighter from 2026-12-16);
+        # the bar's opaque tone (bg0) still sits under it
         ("Colors:Header", group(c["header"], c["bg1"])),
         ("Colors:Header][Inactive", group(c["header"], c["bg1"], fg=c["muted"], inactive=c["faint"])),
         ("Colors:Selection", selection),
@@ -354,7 +426,7 @@ QTabBar::tab:hover {
 }
 QTabBar::tab:selected {
     color: %(fg)s;
-    background: %(selection)s;
+    background: %(tint)s;
 }
 """ % dict(c, hover=hover, radius=p["radius"]["control"],
            close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
@@ -410,7 +482,7 @@ def build_kate(p):
     editor = {
         "BackgroundColor": c["editor"],
         "CodeFolding": c["bg3"],
-        "BracketMatching": c["selection"],
+        "BracketMatching": c["tint"],
         "CurrentLine": c["bg1"],
         "IconBorder": c["editor"],
         "IndentationLine": c["border"],
@@ -427,13 +499,13 @@ def build_kate(p):
         "ReplaceHighlight": mix(c["positive"], c["editor"], 0.6),
         "SavedLines": c["positive"],
         "SearchHighlight": mix(c["accent"], c["editor"], 0.55),
-        "TextSelection": c["selection"],
+        "TextSelection": c["text_selection"],
         "Separator": c["editor"],          # the line beside the line numbers: none (2026-12-16, the user)
         "SpellChecking": c["negative"],
         "TabMarker": c["border"],
         "TemplateBackground": c["bg2"],
         "TemplatePlaceholder": c["bg3"],
-        "TemplateFocusedPlaceholder": c["selection"],
+        "TemplateFocusedPlaceholder": c["tint"],
         "TemplateReadOnlyPlaceholder": c["bg2"],
         "WordWrapMarker": c["border"],
     }
@@ -451,7 +523,7 @@ def build_kate(p):
 STYLESHEET = """<style type="text/css" id="current-color-scheme">
 .ColorScheme-Text { color:%(fg)s; }
 .ColorScheme-Background { color:%(bg1)s; }
-.ColorScheme-Highlight { color:%(selection)s; }
+.ColorScheme-Highlight { color:%(tint)s; }
 .ColorScheme-ButtonFocus { color:%(accent)s; }
 .ColorScheme-ButtonBackground { color:%(bg3)s; }
 </style>"""
@@ -1084,7 +1156,7 @@ _SHEET = {}
 
 def build_plasma_style(p):
     name = p["name"]
-    _SHEET.update({k: p["colors"][k] for k in ("fg", "bg1", "bg3", "selection", "accent", "neutral")})
+    _SHEET.update({k: p["colors"][k] for k in ("fg", "bg1", "bg3", "tint", "accent", "neutral")})
     out = os.path.join(BUILD, "plasma-style", name)
     if os.path.isdir(out):
         shutil.rmtree(out)
@@ -1105,10 +1177,16 @@ def build_plasma_style(p):
         "X-Plasma-API": "5.0",
     }
     write(os.path.join(out, "metadata.json"), json.dumps(meta, indent=2) + "\n")
-    write(os.path.join(out, "colors"), color_scheme(p))
+    write(os.path.join(out, "colors"), color_scheme(p, plasma=True))
     write(os.path.join(out, "plasmarc"), ini([
-        ("ContrastEffect", [("enabled", "true"), ("contrast", "0.4"), ("intensity", "0.6"), ("saturation", "1.4")]),
-        ("AdaptiveTransparency", [("enabled", "true")]),
+        # macOS's vibrancy saturates what shows through its glass (2026-12-21); 1.4 before
+        ("ContrastEffect", [("enabled", "true"), ("contrast", "0.4"), ("intensity", "0.6"), ("saturation", "1.7")]),
+        # Always glass, as macOS's menu bar (2026-12-21, the user): with adaptive transparency a panel
+        # turned opaque under a maximised window and Plasma then drew its popups solid too
+        # (CompactApplet.qml asks for SolidBackground while the panel prefers opaque), so the glass
+        # never showed for someone who works maximised. Off, Plasma keeps every panel translucent
+        # (PanelView::opacityMode) and its popups with it; the panel's own opacity choice is hidden.
+        ("AdaptiveTransparency", [("enabled", "false")]),
         ("BlurBehindEffect", [("enabled", "true")]),
         ("Settings", [("FallbackTheme", "default")]),
     ]))
@@ -1259,7 +1337,7 @@ def _tokens(p):
     tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{family_name}}": p["family_name"], "{{family_id}}": p["family_id"], "{{version}}": p["version"],
                    "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"], "{{accent_name}}": p["accent_name"],
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
-                   "{{panel_height}}": str(p["panel"]["height"]), "{{dock_height}}": str(p["panel"]["dock_height"]),
+                   "{{panel_height}}": str(p["panel"]["height"]),
                    "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
     tokens.update({"{{space_%s}}" % k: str(v) for k, v in p["space"].items() if k != "comment"})
@@ -1306,8 +1384,23 @@ def palette_js():
                                                   sort_keys=True))
     lines.append("var radius = %s;" % json.dumps({k: v for k, v in load_palette()["radius"].items() if k != "comment"},
                                                     sort_keys=True))
+    # the size a symbolic glyph is drawn at on the bar, as the tray draws its own
+    lines.append("var glyph = %d;" % load_palette()["icons"]["panel_glyph"])
+    # macOS's selected row (the accent, white on it) for whichever accent and variant is active. In
+    # the shell Kirigami's highlight is the Plasma style's quiet tint, one per accent and variant, so
+    # the tint names the row colour that goes with it (selected(), below)
+    sel = {}
+    for key in VARIANTS:
+        c = load_palette(key)["colors"]
+        sel[c["tint"]] = c["selection"]
+    lines.append("var selectionByTint = %s;" % json.dumps(sel, sort_keys=True))
     lines += ["", "function c(name, background) {",
-              "    return (background && background.hslLightness > 0.5 ? light : dark)[name];", "}", ""]
+              "    return (background && background.hslLightness > 0.5 ? light : dark)[name];", "}", "",
+              "// the accent's selected row that goes with the shell's highlight (the tint); the tint itself",
+              "// for one this build does not know",
+              "function selected(tint) {",
+              "    var k = String(tint).toLowerCase();",
+              "    return selectionByTint[k] || tint;", "}", ""]
     return "\n".join(lines)
 
 
@@ -1362,6 +1455,9 @@ def build_dolphin(p):
         # sides put the first column 33 px in from the places button (the user's report, 2026-12-14)
         ("dolphinrc", "DetailsMode", "LeftPadding", "0", "20"),
         ("dolphinrc", "DetailsMode", "RightPadding", "4", "20"),
+        # the places sidebar draws Ion's 16 px glyphs, as GNOME's Files does (2026-12-21, the user);
+        # dolphin.py names them in the places list
+        ("dolphinrc", "PlacesPanel", "IconSize", "16", ""),
         # git state on every file (dolphin-plugins)
         ("dolphinrc", "VersionControl", "enabledPlugins", "Git", ""),
         # folders leave the size column empty, as in a commander: an item count arrives after the
@@ -1374,12 +1470,16 @@ def build_dolphin(p):
         # extended attribute Dolphin keeps it in
     ]
     write(os.path.join(out, "settings.tsv"), "".join("\t".join(r) + "\n" for r in rows))
+    # the places sidebar inset as GNOME's Files: KIO draws a row's icon 4 px and its section heading
+    # 6 px from the view's edge, compiled (kfileplacesview.cpp, s_lateralMargin), so the view itself
+    # moves in. A Qt style sheet is the only data that reaches a widget's margins; Dolphin starts with
+    # it from its menu entry and its D-Bus service (dolphin.py launch). A workaround the user approved
+    # (2026-12-21); the permanent fix is in KIO.
+    inset = p["space"]["sidebar"]
+    write(os.path.join(out, "style", "places.qss"),
+          "/* generated by tools/build.py from palette/my-kde.json (space.sidebar) */\n"
+          "KFilePlacesView { padding-left: %dpx; padding-right: %dpx; }\n" % (inset, inset))
     shutil.copyfile(os.path.join(SRC, "dolphin", "dolphin.py"), os.path.join(out, "dolphin.py"))
-
-
-def build_dock(p):
-    # the dock's two Plasma scripts (install.sh --dock / --no-dock); shared by both variants
-    _subst_tree(os.path.join(SRC, "dock"), os.path.join(BUILD, "dock"), p)
 
 
 def build_switcher(p):
@@ -1395,35 +1495,16 @@ def build_union(p):
 
 
 def build_lookandfeel(p):
-    """Two global themes per variant: the plain one and its Dock edition (2026-12-14, the user's pick:
-    forty in all). They differ only in id, name and layout script: choosing a Dock edition is what
-    adds the dock (the follower runs src/dock/add.js), choosing a plain one takes it away."""
-    for dock in (False, True):
-        q = dict(p)
-        if dock:
-            q["lnf_id"] = p["lnf_id"] + ".dock"
-            q["display_name"] = p["display_name"] + " Dock"
-            q["description"] = p["description"] + " With the dock down the left edge."
-        out = os.path.join(BUILD, "look-and-feel", q["lnf_id"])
-        _subst_tree(os.path.join(SRC, "look-and-feel"), out, q)
-        if dock:
-            # the layout System Settings applies when asked to ("Desktop and window layout"): the
-            # top bar, then the dock
-            layout = os.path.join(out, "contents", "layouts", "org.kde.plasma.desktop-layout.js")
-            add = os.path.join(SRC, "dock", "add.js")
-            with open(add, encoding="utf-8") as f:
-                extra = _subst(f.read(), q)
-            with open(layout, "a", encoding="utf-8", newline="\n") as f:
-                f.write("\n// the Dock edition: the dock too (src/dock/add.js)\n(function () {\n" + extra + "\n})();\n")
-        # System Settings shows these on the Global Theme page; without them it shows Breeze's. They
-        # are the README's screenshots (docs/screenshots), taken on the machine: one picture, two uses.
-        shots = os.path.join(ROOT, "docs", "screenshots")
-        previews = os.path.join(out, "contents", "previews")
-        os.makedirs(previews, exist_ok=True)
-        # the Dock edition's pictures show the dock (windows end above it): dark-dock.jpg
-        shot = p["variant"] + ("-dock" if dock else "")
-        shutil.copyfile(os.path.join(shots, "%s-preview.png" % shot), os.path.join(previews, "preview.png"))
-        shutil.copyfile(os.path.join(shots, "%s.jpg" % shot), os.path.join(previews, "fullscreenpreview.jpg"))
+    """One global theme per variant (the Dock editions went with the dock, 2026-12-21)."""
+    out = os.path.join(BUILD, "look-and-feel", p["lnf_id"])
+    _subst_tree(os.path.join(SRC, "look-and-feel"), out, p)
+    # System Settings shows these on the Global Theme page; without them it shows Breeze's. They
+    # are the README's screenshots (docs/screenshots), taken on the machine: one picture, two uses.
+    shots = os.path.join(ROOT, "docs", "screenshots")
+    previews = os.path.join(out, "contents", "previews")
+    os.makedirs(previews, exist_ok=True)
+    shutil.copyfile(os.path.join(shots, "%s-preview.png" % p["variant"]), os.path.join(previews, "preview.png"))
+    shutil.copyfile(os.path.join(shots, "%s.jpg" % p["variant"]), os.path.join(previews, "fullscreenpreview.jpg"))
 
 
 def build_fonts(p):
@@ -1743,7 +1824,7 @@ def vscode_theme(p):
     clear = "#00000000"
     colors = {
         "foreground": c["fg"], "descriptionForeground": c["muted"], "errorForeground": c["negative"],
-        "icon.foreground": c["fg_soft"], "focusBorder": c["accent"] + "99", "selection.background": c["selection"],
+        "icon.foreground": c["fg_soft"], "focusBorder": c["accent"] + "99", "selection.background": c["text_selection"],
         "widget.border": c["border"], "widget.shadow": "#00000000",  # no shadow under menus and popups (2026-12-16)
         "sash.hoverBorder": c["accent"],
         "textLink.foreground": c["accent"], "textLink.activeForeground": c["accent_soft"],
@@ -1758,7 +1839,7 @@ def vscode_theme(p):
         "checkbox.background": c["bg2"], "checkbox.border": c["border_strong"], "checkbox.foreground": c["fg"],
         "input.background": c["bg2"], "input.border": c["border"], "input.foreground": c["fg"],
         "input.placeholderForeground": c["faint"], "inputOption.activeBorder": c["accent"],
-        "inputOption.activeBackground": c["selection"], "inputOption.activeForeground": c["fg"],
+        "inputOption.activeBackground": c["tint"], "inputOption.activeForeground": c["fg"],
         "inputValidation.errorBorder": c["negative"], "inputValidation.errorBackground": c["bg1"],
         "inputValidation.warningBorder": c["neutral"], "inputValidation.warningBackground": c["bg1"],
         "inputValidation.infoBorder": c["accent"], "inputValidation.infoBackground": c["bg1"],
@@ -1768,12 +1849,13 @@ def vscode_theme(p):
         "scrollbarSlider.hoverBackground": c["border_strong"] + "99",
         "scrollbarSlider.activeBackground": c["border_strong"],
         "progressBar.background": c["accent"],
-        "list.activeSelectionBackground": c["selection"], "list.activeSelectionForeground": c["fg"],
+        "list.activeSelectionBackground": c["selection"], "list.activeSelectionForeground": c["on_accent"],
+        "list.activeSelectionIconForeground": c["on_accent"],
         "list.inactiveSelectionBackground": c["selection_inactive"], "list.inactiveSelectionForeground": c["fg"],
         "list.hoverBackground": c["bg3"], "list.hoverForeground": c["fg"], "list.focusOutline": clear,
-        "list.focusBackground": c["selection"], "list.highlightForeground": c["accent_soft"] if dark else c["accent"],
+        "list.focusBackground": c["tint"], "list.highlightForeground": c["accent_soft"] if dark else c["accent"],
         "list.errorForeground": c["negative"], "list.warningForeground": c["neutral"],
-        "list.dropBackground": c["selection"], "tree.indentGuidesStroke": c["border"],
+        "list.dropBackground": c["tint"], "tree.indentGuidesStroke": c["border"],
         "activityBar.background": c["bg0"], "activityBar.foreground": c["fg_soft"],
         "activityBar.inactiveForeground": c["faint"], "activityBar.border": c["border"],
         "activityBar.activeBorder": c["accent"], "activityBarBadge.background": c["accent"],
@@ -1782,7 +1864,7 @@ def vscode_theme(p):
         "sideBarTitle.foreground": c["muted"], "sideBarSectionHeader.background": c["bg1"],
         "sideBarSectionHeader.foreground": c["fg_soft"], "sideBarSectionHeader.border": c["border"],
         "editorGroupHeader.tabsBackground": c["bg1"], "editorGroupHeader.tabsBorder": c["border"],
-        "editorGroup.border": c["border"], "editorGroup.dropBackground": c["selection"] + "80",
+        "editorGroup.border": c["border"], "editorGroup.dropBackground": c["tint"] + "80",
         "tab.activeBackground": ed, "tab.activeForeground": c["fg"], "tab.inactiveBackground": c["bg1"],
         "tab.inactiveForeground": c["muted"], "tab.border": c["border"],
         "tab.hoverBackground": c["bg3"],
@@ -1790,9 +1872,9 @@ def vscode_theme(p):
         "editor.background": ed, "editor.foreground": c["fg"],
         "editorLineNumber.foreground": c["faint"], "editorLineNumber.activeForeground": c["fg_soft"],
         "editorCursor.foreground": c["accent"],
-        "editor.selectionBackground": c["selection"], "editor.inactiveSelectionBackground": c["selection_inactive"],
-        "editor.selectionHighlightBackground": c["selection"] + "80", "editor.wordHighlightBackground": c["bg3"],
-        "editor.wordHighlightStrongBackground": c["selection"] + "80",
+        "editor.selectionBackground": c["text_selection"], "editor.inactiveSelectionBackground": c["selection_inactive"],
+        "editor.selectionHighlightBackground": c["text_selection"] + "80", "editor.wordHighlightBackground": c["bg3"],
+        "editor.wordHighlightStrongBackground": c["text_selection"] + "80",
         "editor.findMatchBackground": mix(c["accent"], ed, 0.55),
         "editor.findMatchHighlightBackground": mix(c["accent"], ed, 0.75),
         "editor.findRangeHighlightBackground": c["bg3"],
@@ -1800,7 +1882,7 @@ def vscode_theme(p):
         "editor.rangeHighlightBackground": c["bg3"] + "80",
         "editorIndentGuide.background1": c["border"], "editorIndentGuide.activeBackground1": c["border_strong"],
         "editorWhitespace.foreground": c["border"], "editorRuler.foreground": c["border"],
-        "editorBracketMatch.background": c["selection"], "editorBracketMatch.border": c["selection"],
+        "editorBracketMatch.background": c["tint"], "editorBracketMatch.border": c["tint"],
         "editorBracketHighlight.foreground1": a[4], "editorBracketHighlight.foreground2": a[5],
         "editorBracketHighlight.foreground3": a[6],
         "editorBracketHighlight.unexpectedBracket.foreground": c["negative"],
@@ -1812,28 +1894,28 @@ def vscode_theme(p):
         "editorOverviewRuler.border": c["border"],
         "editorWidget.background": c["bg1"], "editorWidget.border": c["border"], "editorWidget.foreground": c["fg"],
         "editorSuggestWidget.background": c["bg1"], "editorSuggestWidget.border": c["border"],
-        "editorSuggestWidget.foreground": c["fg"], "editorSuggestWidget.selectedBackground": c["selection"],
+        "editorSuggestWidget.foreground": c["fg"], "editorSuggestWidget.selectedBackground": c["tint"],
         "editorSuggestWidget.highlightForeground": c["accent_soft"] if dark else c["accent"],
         "editorHoverWidget.background": c["bg1"], "editorHoverWidget.border": c["border"],
         "peekView.border": c["accent"], "peekViewEditor.background": c["bg1"],
         "peekViewResult.background": c["bg1"], "peekViewTitle.background": c["bg1"],
-        "peekViewResult.selectionBackground": c["selection"],
+        "peekViewResult.selectionBackground": c["tint"],
         "diffEditor.insertedTextBackground": c["positive"] + "26", "diffEditor.removedTextBackground": c["negative"] + "26",
         "diffEditor.insertedLineBackground": c["positive"] + "14", "diffEditor.removedLineBackground": c["negative"] + "14",
         "panel.background": ed, "panel.border": c["border"], "panelTitle.activeForeground": c["fg"],
         "panelTitle.inactiveForeground": c["muted"], "panelTitle.activeBorder": c["accent"],
         "statusBar.background": c["bg0"], "statusBar.foreground": c["muted"], "statusBar.border": c["border"],
-        "statusBar.noFolderBackground": c["bg0"], "statusBar.debuggingBackground": c["selection"],
+        "statusBar.noFolderBackground": c["bg0"], "statusBar.debuggingBackground": c["tint"],
         "statusBar.debuggingForeground": c["fg"], "statusBarItem.hoverBackground": c["bg3"],
-        "statusBarItem.remoteBackground": c["selection"], "statusBarItem.remoteForeground": c["fg"],
+        "statusBarItem.remoteBackground": c["tint"], "statusBarItem.remoteForeground": c["fg"],
         "titleBar.activeBackground": c["bg0"], "titleBar.activeForeground": c["fg_soft"],
         "titleBar.inactiveBackground": c["bg0"], "titleBar.inactiveForeground": c["faint"],
         "titleBar.border": c["border"],
-        "menu.background": c["bg1"], "menu.foreground": c["fg"], "menu.selectionBackground": c["selection"],
+        "menu.background": c["bg1"], "menu.foreground": c["fg"], "menu.selectionBackground": c["selection"], "menu.selectionForeground": c["on_accent"],
         "menu.selectionForeground": c["fg"], "menu.separatorBackground": c["border"], "menu.border": c["border"],
         "menubar.selectionBackground": c["bg3"],
         "quickInput.background": c["bg1"], "quickInput.foreground": c["fg"],
-        "quickInputList.focusBackground": c["selection"], "quickInputTitle.background": c["bg1"],
+        "quickInputList.focusBackground": c["tint"], "quickInputTitle.background": c["bg1"],
         "pickerGroup.foreground": c["accent_soft"] if dark else c["accent"], "pickerGroup.border": c["border"],
         "keybindingLabel.background": c["bg3"], "keybindingLabel.foreground": c["fg_soft"],
         "keybindingLabel.border": c["border"], "keybindingLabel.bottomBorder": c["border_strong"],
@@ -1852,7 +1934,7 @@ def vscode_theme(p):
         "debugToolBar.background": c["bg1"], "debugToolBar.border": c["border"],
         "minimap.background": ed, "minimapSlider.background": c["border"] + "66",
         "terminal.background": ed, "terminal.foreground": c["fg"], "terminal.border": c["border"],
-        "terminalCursor.foreground": c["accent"], "terminal.selectionBackground": c["selection"],
+        "terminalCursor.foreground": c["accent"], "terminal.selectionBackground": c["text_selection"],
     }
     names = ("Black", "Red", "Green", "Yellow", "Blue", "Magenta", "Cyan", "White")
     for i, n in enumerate(names):
@@ -2023,7 +2105,7 @@ def jetbrains_icls(p):
         "VISUAL_INDENT_GUIDE": c["border"], "RIGHT_MARGIN_COLOR": c["border"], "WHITESPACES": c["border"],
         "TEARLINE_COLOR": c["border"], "SELECTED_TEARLINE_COLOR": c["border_strong"],
         "METHOD_SEPARATORS_COLOR": c["border"], "FOLDED_TEXT_BORDER_COLOR": c["border"],
-        "SELECTION_BACKGROUND": c["selection"], "SELECTION_FOREGROUND": "",
+        "SELECTION_BACKGROUND": c["text_selection"], "SELECTION_FOREGROUND": "",
         "ADDED_LINES_COLOR": c["positive"], "MODIFIED_LINES_COLOR": c["neutral"],
         "DELETED_LINES_COLOR": c["negative"], "WHITESPACES_MODIFIED_LINES_COLOR": c["neutral"],
         "IGNORED_ADDED_LINES_BORDER_COLOR": c["positive"], "IGNORED_MODIFIED_LINES_BORDER_COLOR": c["neutral"],
@@ -2083,7 +2165,7 @@ def jetbrains_icls(p):
         "WRITE_SEARCH_RESULT_ATTRIBUTES": at(None, mix(c["neutral"], ed, 0.7)),
         "IDENTIFIER_UNDER_CARET_ATTRIBUTES": at(None, c["bg3"]),
         "WRITE_IDENTIFIER_UNDER_CARET_ATTRIBUTES": at(None, mix(c["neutral"], ed, 0.8)),
-        "MATCHED_BRACE_ATTRIBUTES": at(None, c["selection"], 1),
+        "MATCHED_BRACE_ATTRIBUTES": at(None, c["tint"], 1),
         "UNMATCHED_BRACE_ATTRIBUTES": at(None, mix(c["negative"], ed, 0.7)),
         "HYPERLINK_ATTRIBUTES": at(c["accent"], None, 0, c["accent"], 1),
         "FOLLOWED_HYPERLINK_ATTRIBUTES": at(c["link_visited"], None, 0, c["link_visited"], 1),
@@ -2217,15 +2299,15 @@ def jetbrains_theme(p):
         # the theme's one hover: the text colour at state.hover / state.press
         "core-bg-transparent-hovered": hover, "core-bg-transparent-pressed": press,
         "core-border-transparent": _alpha(c["fg"], s["press"]),
-        "selection-bg-active": c["selection"], "selection-bg-active-muted": c["selection_inactive"],
+        "selection-bg-active": c["tint"], "selection-bg-active-muted": c["selection_inactive"],
         "selection-bg-inactive": c["selection_inactive"], "selection-bg-hovered": hover,
         # tabs as everywhere in the theme (option A of the Konsole tabs canvas, 2026-12-14): the open
         # one filled with the selection tint, its frame the same colour so none shows; the inactive
         # selection when the editor does not have the focus
-        "tab-selected-bg-active": c["selection"], "tab-selected-bg-inactive": c["selection_inactive"],
-        "tab-selected-border-active": c["selection"], "tab-selected-border-inactive": c["selection_inactive"],
+        "tab-selected-bg-active": c["tint"], "tab-selected-bg-inactive": c["selection_inactive"],
+        "tab-selected-border-active": c["tint"], "tab-selected-border-inactive": c["selection_inactive"],
         "tab-file-color-mask-bg": _alpha(ed, 0.5),
-        "toolbar-selected-bg": c["selection"], "toolbar-selected-bg-hovered": soft(c["accent"], 0.6),
+        "toolbar-selected-bg": c["tint"], "toolbar-selected-bg-hovered": soft(c["accent"], 0.6),
         "control-bg-raised": c["bg3"], "control-border": c["border_strong"],
         "control-border-disabled": c["border"], "control-border-raised": c["border_strong"],
         "control-border-over-accent": _alpha(ed, 0.3), "control-bg-small": c["bg3"],
@@ -2361,7 +2443,7 @@ def freelens_colors(p):
         "buttonPrimaryBackground": c["accent"], "buttonDefaultBackground": c["bg3"],
         "buttonLightBackground": c["bg3"], "buttonAccentBackground": c["negative"],
         "buttonDisabledBackground": c["faint"],
-        "tableBgcStripe": mix(c["bg2"], c["bg3"], 0.35), "tableBgcSelected": c["selection"],
+        "tableBgcStripe": mix(c["bg2"], c["bg3"], 0.35), "tableBgcSelected": c["tint"],
         "tableHeaderBackground": c["bg2"], "tableHeaderColor": c["fg"], "tableSelectedRowColor": c["fg"],
         "helmStableRepo": c["accent"], "helmIncubatorRepo": c["neutral"],
         "helmDescriptionHr": c["border"], "helmDescriptionBlockquoteColor": c["muted"],
@@ -2403,12 +2485,12 @@ def freelens_variant(p):
     ed = c["editor"]
     names = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
     term = {"background": ed, "foreground": c["fg"], "cursor": c["accent"], "cursorAccent": ed,
-            "selectionBackground": c["selection"], "selectionInactiveBackground": c["selection_inactive"]}
+            "selectionBackground": c["text_selection"], "selectionInactiveBackground": c["selection_inactive"]}
     for i, n in enumerate(names):
         term[n] = a[i]
         term["bright" + n[0].upper() + n[1:]] = b[i]
     editor_colors = {
-        "editor.background": ed, "editor.foreground": c["fg"], "editor.selectionBackground": c["selection"],
+        "editor.background": ed, "editor.foreground": c["fg"], "editor.selectionBackground": c["text_selection"],
         "editor.inactiveSelectionBackground": c["selection_inactive"],
         "editor.lineHighlightBackground": c["bg1"], "editor.lineHighlightBorder": c["bg1"],
         "editorCursor.foreground": c["accent"], "editorWhitespace.foreground": c["border"],
@@ -2505,14 +2587,14 @@ def teams_tokens(p):
         "colorTransparentBackgroundHover": hover, "colorTransparentBackgroundPressed": press,
         "colorTransparentBackgroundSelected": press,
         "colorNeutralStencil1": c["bg3"], "colorNeutralStencil2": c["bg1"],
-        "colorBrandBackground": c["selection"], "colorBrandBackgroundHover": mix(c["selection"], c["accent"], 0.2),
-        "colorBrandBackgroundPressed": mix(c["selection"], c["accent"], 0.3),
-        "colorBrandBackgroundSelected": c["selection"], "colorBrandBackgroundStatic": c["selection"],
+        "colorBrandBackground": c["tint"], "colorBrandBackgroundHover": mix(c["tint"], c["accent"], 0.2),
+        "colorBrandBackgroundPressed": mix(c["tint"], c["accent"], 0.3),
+        "colorBrandBackgroundSelected": c["tint"], "colorBrandBackgroundStatic": c["tint"],
         "colorCompoundBrandBackground": c["accent"], "colorCompoundBrandBackgroundHover": c["accent_soft"],
         "colorCompoundBrandBackgroundPressed": c["accent_soft"],
-        "colorBrandBackground2": c["selection"], "colorBrandBackground2Hover": mix(c["selection"], c["accent"], 0.15),
-        "colorBrandBackground2Pressed": mix(c["selection"], c["accent"], 0.25),
-        "colorBrandBackground3Static": c["selection"], "colorBrandBackground4Static": c["selection"],
+        "colorBrandBackground2": c["tint"], "colorBrandBackground2Hover": mix(c["tint"], c["accent"], 0.15),
+        "colorBrandBackground2Pressed": mix(c["tint"], c["accent"], 0.25),
+        "colorBrandBackground3Static": c["tint"], "colorBrandBackground4Static": c["tint"],
         "colorBrandBackgroundInverted": c["bg2"],
         "colorNeutralStroke1": c["border"], "colorNeutralStroke1Hover": c["border_strong"],
         "colorNeutralStroke1Pressed": c["border_strong"], "colorNeutralStroke1Selected": c["border_strong"],
@@ -2520,7 +2602,7 @@ def teams_tokens(p):
         "colorNeutralStrokeSubtle": c["border"], "colorNeutralStrokeAccessible": c["border_strong"],
         "colorNeutralStrokeAccessibleHover": c["muted"], "colorNeutralStrokeAccessiblePressed": c["muted"],
         "colorNeutralStrokeAccessibleSelected": c["accent"],
-        "colorBrandStroke1": c["accent"], "colorBrandStroke2": c["selection"],
+        "colorBrandStroke1": c["accent"], "colorBrandStroke2": c["tint"],
         "colorBrandStroke2Hover": c["accent"], "colorBrandStroke2Pressed": c["accent"],
         "colorCompoundBrandStroke": c["accent"], "colorCompoundBrandStrokeHover": c["accent_soft"],
         "colorCompoundBrandStrokePressed": c["accent_soft"],
@@ -2594,7 +2676,6 @@ COMPONENTS = {
     "icons": build_icons,
     "plasmoids": build_plasmoids,
     "switcher": build_switcher,
-    "dock": build_dock,
     "dolphin": build_dolphin,
     "lookandfeel": build_lookandfeel,
     "fonts": build_fonts,
@@ -2620,6 +2701,11 @@ def main(argv):
         print("build: unknown component(s): %s (see --list)" % ", ".join(unknown), file=sys.stderr)
         return 2
     palettes = {v: load_palette(v) for v in VARIANTS}
+    # A whole build starts from an empty build/, so nothing a removed component or accent left there
+    # survives: install.sh installs what build/ holds (the dock's widgets came back from a stale
+    # build/plasmoids after the dock was removed, 2026-12-21). One component rebuilds its own parts.
+    if wanted == list(COMPONENTS) and os.path.isdir(BUILD):
+        shutil.rmtree(BUILD)
     # install.sh selects Kate's and VS Code's theme by its shown name, not by the package id
     write(os.path.join(BUILD, "names.tsv"), "".join("%s\t%s\n" % (pv["name"], pv["display_name"])
                                                     for pv in palettes.values()))

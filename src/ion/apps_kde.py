@@ -164,8 +164,8 @@ def calculator(d, small):
         d.vol(k)
 
 
-# The dock's Downloads stack and trash (our own plasmoids ask for these names).
-@app("downloads", ["folder-download-stack"], group="dock")
+# The Downloads stack and the trash: Plasma's and Dolphin's names for them.
+@app("downloads", ["folder-download-stack"], group="shell")
 def downloads(d, small):
     d.halo(64, 56, 40, "blue", .45)
     d.stroke("M28 76v16a8 8 0 0 0 8 8h56a8 8 0 0 0 8-8V76", d.silver(), 8.5 if small else 7)
@@ -189,27 +189,11 @@ def _trash(d, small, full):
         d.stroke("M%d 54v36" % x, d.m["rib"], 4.5 if small else 3.5)
 
 
-@app("trash", ["user-trash"], group="dock")
+@app("trash", ["user-trash"], group="shell")
 def trash(d, small):
     _trash(d, small, False)
 
 
-@app("trash-full", ["user-trash-full"], group="dock")
+@app("trash-full", ["user-trash-full"], group="shell")
 def trash_full(d, small):
     _trash(d, small, True)
-
-
-# The launcher at the corner of the bar and the dock (2026-12-16, the user: the plain grid glyph did
-# not sit with the dock's framed icons): the app grid as nine keys on the square keyline, one lit.
-@app("launcher", ["org.mykde.launcher"], group="dock")
-def launcher(d, small):
-    size, gap = (22, 3) if small else (20, 6)
-    span = 3 * size + 2 * gap
-    o = 64 - span / 2
-    d.halo(o + size / 2, o + size / 2, 30, "blue", .5)
-    for row in range(3):
-        for col in range(3):
-            x, y = o + col * (size + gap), o + row * (size + gap)
-            k = rr(x, y, size, size, 6 if small else 5)
-            d.path(k, d.lit("blue") if (row, col) == (0, 0) else d.silver())
-            d.vol(k)

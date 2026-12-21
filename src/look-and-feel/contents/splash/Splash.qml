@@ -1,5 +1,5 @@
 /*
-    my-kde splash: the launcher's icon on the panel colour, and a thin line that fills as the session
+    my-kde splash: the theme's mark on the panel colour, and a thin line that fills as the session
     starts. No spinner: the line is the progress, nothing moves for attention.
 */
 
@@ -26,15 +26,16 @@ Rectangle {
         anchors.fill: parent
         opacity: 0
 
-        // the launcher's own icon, Yaru's app grid (2026-12-15: it was the old duotone 2x2 mark,
-        // left behind when the icons became Yaru's), in the text colour like on the bar
+        // the theme's mark, Ion's orbit and ion, as on the bar where it opens the system menu
+        // (2026-12-21; before, the launcher's app grid)
         Kirigami.Icon {
             id: mark
             width: root.markSize
             height: root.markSize
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -root.markSize / 4
-            source: "view-app-grid-symbolic"
+            source: "my-kde-mark-symbolic"
+            fallback: "view-app-grid-symbolic"
             isMask: true
             color: "{{fg}}"
         }

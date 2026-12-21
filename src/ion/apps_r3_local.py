@@ -192,7 +192,7 @@ def sieveeditor(d, small):
 
 
 # Plasma's start: the Plasma mark, three dots climbing to a chevron.
-@app("start-here-kde-plasma", ["start-here-kde-plasma"], group="dock")
+@app("start-here-kde-plasma", ["start-here-kde-plasma"], group="shell")
 def start_here(d, small):
     d.halo(48, 88, 24, "blue", .5)
     d.stroke("M70 40l24 24-24 24", d.silver(), 15 if small else 13)
