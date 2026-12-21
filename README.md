@@ -15,7 +15,7 @@ third-party widgets.
 
 Made for development work: syntax colours shared by Kate, VS Code and JetBrains IDEs, Dolphin set up
 as a two-pane commander with Midnight Commander keys, Konsole in the same colours, Ubuntu Sans Mono for code.
-Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.150 on Fedora 45; the apps checked are listed under [Tested apps](#tested-apps).
+Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.151 on Fedora 45; the apps checked are listed under [Tested apps](#tested-apps).
 
 Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Every one of macOS's eight accent
 colours (blue, purple, pink, red, orange, yellow, green, graphite) comes as a theme of its own, dark
@@ -30,7 +30,8 @@ blue; pick another there, or with `--accent=` and `--light`.
 
 The theme draws its own icons, Ion, in code from the same palette (`src/ion/`, built by
 `tools/ion.py`). Every app sits in one frame, one flat tone under glass, and only its inside changes; symbols are drawn on one
-16 px grid in the text colour, with the accent where a state needs it; folders, drives and file
+16 px grid in the text colour, with the accent where a state needs it, as fills with real holes, so
+GTK apps draw them as KDE does; folders, drives and file
 types share one folder and one page. Each variant has its own set. Names Ion has not drawn yet
 fall to Ubuntu's Yaru underneath. The pictures below show every icon at one size;
 `python3 tools/ion.py preview` draws them again.
@@ -171,7 +172,7 @@ tray's settings (Entries) take it off again.
 | fonts (Ubuntu Sans, Ubuntu Sans Mono; Ubuntu Font Licence) | `src/fonts/` | `~/.local/share/fonts/my-kde/` |
 | colors | generated | `~/.local/share/color-schemes/my-kde.colors` |
 | plasma (panel, popups, tooltips) | generated | `~/.local/share/plasma/desktoptheme/my-kde/` |
-| decoration (Aurorae: square, no outline, frame or shadow, Yaru's window glyphs) | generated | `~/.local/share/aurorae/themes/my-kde/` |
+| decoration (Aurorae: square, no outline, frame or shadow; round window buttons with Yaru's glyphs) | generated | `~/.local/share/aurorae/themes/my-kde/` |
 | appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/`, and `~/.var/app/<id>/data/union/styles/` for KDE Flatpaks |
 | icons (Ion, our own set, in both variants; under it Ubuntu's Yaru 26.04, its accent themes and the `my-kde-symbolic` layer; one index theme per variant) | `src/ion/`, `tools/ion.py`, `src/yaru/` | `~/.local/share/icons/` |
 | cursors (macOS's pointer: ful1e5's "macOS" cursors, GPL-3.0, as released; chosen once) | `src/cursors/` | `~/.icons/my-kde-macos/` (Plasma's cursor settings look in `~/.icons`, not `~/.local/share/icons`) |
@@ -190,7 +191,7 @@ tray's settings (Entries) take it off again.
 
 Panel applets look an icon up in the Plasma style's `icons/*.svg` before the icon theme, and would
 fall back to Breeze's there: the Plasma style carries an empty file for each, so the tray takes
-Yaru's icons too.
+Ion's icons (and Yaru's beneath) too.
 
 The application style is CSS for Union, the style engine Plasma 6.8 ships (package `plasma-union`).
 It imports the Breeze (Union) style that comes with Plasma and restyles what carries the look:
@@ -206,8 +207,9 @@ user's global Flatpak override. Both follow the variant on their own. A Flatpak 
 covered the next time `./install.sh` runs; `--uninstall` takes back exactly what it added.
 
 The window decoration is square, with no side or bottom frame, no outline and no shadow: KWin's border
-size is `None`, so its resize borders stand invisibly outside the window. The title bar takes the
-palette's `header` tone, a step lighter than the window.
+size is `None`, so its resize borders stand invisibly outside the window. The title bar is in the
+window's own tone, as macOS's, and its buttons are faint circles, there at rest too; a tab's close
+is the same circle, smaller, in every tab bar the theme draws.
 
 The lock screen is Plasma's own, dressed by the theme: the Obsidian wallpaper, our fonts, colours and
 icons. It looks the same in both variants, light text on the blurred wallpaper, as the logout and

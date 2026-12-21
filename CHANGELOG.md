@@ -6,8 +6,13 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-21
+
 ### Changed
 
+- New screenshots for the README and the Global Theme previews, dark and light: they showed the
+  look of 2.1 (the old palette, the dock); now macOS's colours, the menu bar and the round buttons.
+- The README's decoration, tray and title bar notes match the theme again.
 - Window buttons (minimise, maximise, close) are circles in every title bar, faintly there at rest
   too and stronger under the pointer, 24 px and 3 px apart: KDE windows, GTK apps, JetBrains IDEs
   and Qt's dock and sub-window title bars.
@@ -41,7 +46,6 @@ All notable changes to this project are written down here. The format follows
   which has no class for it.
 - Konsole drew its tab's close a quarter smaller than asked: a margin on the button shrank its
   picture. The room round it comes from the tab now.
-
 - The eight warnings ShellCheck raised on `install.sh` in CI since 2.5.0: the bar helpers named a
   variable `done` (a shell keyword), the doctor's list of missing modules was a string where the
   same function keeps an array of that name, and two variables were never read.
