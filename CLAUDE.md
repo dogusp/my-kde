@@ -379,6 +379,11 @@ visible change of direction.
 - **Document tabs: no outline** (2026-12-14, option A of the Konsole tabs canvas): the open tab in
   the selection tint, no line under the bar, a faint close x. Konsole and Union (Dolphin, Kate, file
   dialogs) so far; GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).
+  **A tab's close is a small title bar button** (2026-12-21, the user: "every tab bar does as it
+  likes", a standard everywhere; option A of two, "a faint circle under every x", over a hover
+  only; on every tab bar the theme draws): a small x in a faint 16 px circle, there at rest too, in
+  Union, Konsole, GTK and libadwaita, and JetBrains. VS Code cannot take it (no themeable shape or
+  resting fill), nor Dolphin's "+" (Union 6.8's tool buttons carry no parent context).
 - **The bar as macOS's menu bar** (2026-12-21, the user: "macOS has the clock at the right", and asked
   what macOS has where the clock was). The clock moved to the right end, after the tray; the middle
   is empty, as macOS's; the active app's menus stand after its name, Plasma's own Global Menu
@@ -424,6 +429,14 @@ visible change of direction.
   neither (Cloudflare WARP's Ayatana icon has only a D-Bus menu, which only the tray can draw) is
   put in `shownItems` for good, where its menu opens. Declined: listing them without hiding (the
   arrow stays).
+- **Electron apps keep their menus in their windows** (2026-12-21, the user, option A of three:
+  VS Code had no File and Edit). With the Global Menu on the bar, Electron on Wayland took its menu
+  out of the window and sent it under an id Plasma cannot match (electron/electron#34335; fix pending
+  in #54629), so the menu was nowhere. The session sets `ELECTRON_FORCE_WINDOW_MENU_BAR=1`
+  (`src/bar/electron-menu.conf`, environment.d) and VS Code uses its own menu bar in the theme's
+  colours (`window.menuStyle: custom`). Declined: running Electron through XWayland so the menus reach
+  the bar (blurry or wrongly sized at 1.5x), VS Code alone. Drop the line once the apps' Electron has
+  the fix; then their menus can go to the bar like Qt's, GTK's and Chrome's.
 - **The clock is only a clock** (2026-12-15, the user: open apps need not show in the bar any more,
   the dock has them): date and time in the pill, a month calendar on click or `Meta+Space`. The marks
   under the time and the hover shelf of windows went (2026-12-14 the shelf had one tile per window).
@@ -479,6 +492,14 @@ visible change of direction.
   theme's standard for every small window-like button: Aurorae, tab close buttons (Union and
   Konsole), dock and sub-window title bar buttons (Union), JetBrains' title bar and the launcher's
   icon buttons. Since 2026-12-14 the glyphs are Yaru's own.
+  **Title bar buttons are circles, there at rest too** (2026-12-21, the user asked for a shape
+  round them): a 24 px circle in the text colour at `state.title_button` 0.09, hover or press
+  added on top, the glyph in the text colour, 3 px apart. Picked in steps the same day: first a
+  rounded square (`radius.control`, the theme's one language, option 1 of three, over circles);
+  12 px apart they read as three loose tiles ("silly and apart"), so 3 px (option 3 of three;
+  declined: back to the hover alone, one rounded group round all three); 26 px was a notch too
+  big; then "very nice, but make it round": circles. Every title bar: Aurorae (and through it
+  GTK's buttons), JetBrains' (at the IDE's own 20 px) and Union's dock and sub-window title bars.
 - **Window title centred** (2026-12-11): the title sits in the middle of the title bar (Aurorae
   `TitleAlignment=Center`).
 - **Dolphin's sidebar, as GNOME's Files** (2026-12-21, the user, with a picture of GNOME's: "a

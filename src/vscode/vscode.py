@@ -5,9 +5,11 @@
     vscode.py restore STATE               every editor this changed, back as it was
 
 The extension itself is installed by the editor's own command line (install.sh). This only sets
-two keys in settings.json: "workbench.colorTheme", and "window.titleBarStyle" = "native", so KDE
+three keys in settings.json: "workbench.colorTheme"; "window.titleBarStyle" = "native", so KDE
 draws the window's title bar with the theme's decoration like every other window (VS Code's own
-title bar has buttons a colour theme cannot change). The file may hold comments and trailing commas
+title bar has buttons a colour theme cannot change); and "window.menuStyle" = "custom", VS Code's own
+menu bar in the theme's colours under that title bar (2026-12-21: with the bar's Global Menu,
+Electron took the native menu out of the window and lost it on Wayland, electron/electron#34335). The file may hold comments and trailing commas
 (VS Code allows them); a file this cannot read as plain JSON is left alone and the theme is picked by
 hand (Ctrl+K Ctrl+T). The values it replaces are saved once under STATE/vscode/ for restore.
 
@@ -20,6 +22,7 @@ import sys
 
 KEY = "workbench.colorTheme"
 TITLE_BAR = ("window.titleBarStyle", "native")
+MENU = ("window.menuStyle", "custom")
 DIRS = {"code": "Code", "code-insiders": "Code - Insiders", "codium": "VSCodium"}
 
 
@@ -65,7 +68,7 @@ def apply(state, editor, label):
     data = load(path)
     if data is None:
         return "skipped"
-    wanted = {KEY: label, TITLE_BAR[0]: TITLE_BAR[1]}
+    wanted = {KEY: label, TITLE_BAR[0]: TITLE_BAR[1], MENU[0]: MENU[1]}
     if all(data.get(k) == v for k, v in wanted.items()):
         return "kept"
     backup = os.path.join(state, "vscode", editor + ".json")

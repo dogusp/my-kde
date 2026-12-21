@@ -6,7 +6,7 @@ the window buttons, add and remove) keeps one frame so its members stand the sam
 """
 
 from core import symbolic
-from sym_status_kit import TRASH, body, box, circle, cross, ev, line, polar, pt, rr
+from sym_status_kit import BUTTON_CLOSE_WIDTH, BUTTON_CLOSE_X, TRASH, body, box, circle, cross, ev, line, polar, pt, rr
 
 # --- arrows: up, down, next, previous; frame 14.4 x 16 (or 16 x 14.4)
 ARROW_UP = "M8 15V1M2 7l6-6 6 6"
@@ -50,6 +50,15 @@ for _key, _rot in (("arrow-up", 0), ("arrow-right", 90), ("arrow-down", 180), ("
 def close(s):
     box(s, 0, 0, 16, 16)
     line(s, "M1 1 15 15M15 1 1 15")
+
+
+# the x inside a small round button (a tab's close, 2026-12-21): Union 6.8 draws the close icon over
+# the whole button, so the x is drawn small on the 16 grid and sits inside the button's circle. A name
+# of our own, so no app's "close" action shrinks with it. Its x is BUTTON_CLOSE_* in sym_status_kit.
+@symbolic("my-kde-button-close", ["my-kde-button-close"], group="actions")
+def button_close(s):
+    box(s, 0, 0, 16, 16)
+    line(s, BUTTON_CLOSE_X, width=BUTTON_CLOSE_WIDTH)
 
 
 @symbolic("window-minimize", ["window-minimize"], group="actions")

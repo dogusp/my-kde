@@ -40,6 +40,8 @@ import hashlib
 import json
 import os
 
+from outline import fill_strokes
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PALETTE = json.load(open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8"))
@@ -264,10 +266,11 @@ def _sheet():
     return "".join(".%s { color: %s; }" % (cls, c[role]) for role, cls in SYM_CLASSES.items())
 
 
-def sym_svg(key, size=16, fitted=True):
+def sym_svg(key, size=16, fitted=True, filled=True):
     s = SymDoc()
     SYMBOLIC[key]["draw"](s)
-    inner = s.raw()
+    # fills only: GTK paints a symbolic icon's fills and drops its strokes (outline.py)
+    inner = fill_strokes(s.raw()) if filled else s.raw()
     if fitted:
         b = bounds().get(key)
         if b:
@@ -290,7 +293,8 @@ def sym_svg_slot(key, slot=22):
 
 
 def sym_digest(key):
-    return hashlib.sha256(sym_svg(key, fitted=False).encode()).hexdigest()[:16]
+    # the drawing itself: how its strokes are written out (outline.py) is not part of it
+    return hashlib.sha256(sym_svg(key, fitted=False, filled=False).encode()).hexdigest()[:16]
 
 
 _BOUNDS = None

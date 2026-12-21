@@ -388,7 +388,7 @@ def build_konsole(p):
     # canvas (2026-12-14, the user: the outlined chip hung between two lines and read as a hovered
     # button): the open tab is filled with the selection tint, with no outline (state.press was tried
     # first: beside a hovered tab, 0.07 against 0.11, the two read the same); the bar has no bottom
-    # line, the terminal's own colour is the edge; the close x is faint until pointed at. The border
+    # line, the terminal's own colour is the edge; the close x sits in a faint circle (2026-12-21). The border
     # stays, transparent, so a tab does not move when it opens. Since 2026-12-16 (option A of the Konsole
     # layout canvas) the bar is in the header tone: with the toolbars gone it sits under the title bar
     # as one header, the terminal below it parted by its darker ground.
@@ -407,19 +407,21 @@ QTabBar::tab {
     border: 1px solid transparent;
     border-radius: %(radius)spx;
     padding: 4px 8px;
-    margin: 4px 2px;
+    margin: 4px -4px 4px 8px;
     min-width: 6em;
 }
 /* the first title starts on the content line with the toolbar and the terminal text (3 + 1 + 8 px) */
 QTabBar::tab:first {
     margin-left: 3px;
 }
+/* The close button is as big as the application style says (Union: 16 px, as in Dolphin); Qt takes
+   no size from here and places it 4 px in from the tab's own rectangle. A margin here only shrank the
+   picture (to 12 px, 2026-12-21), so the room round it comes from the tab instead: its background
+   reaches 4 px past its rectangle on the right (the negative margin) and the 8 px on the left keep
+   tabs 4 px apart, as before. */
 QTabBar::close-button {
     image: url(%(close)s);
-    width: 16px;
-    height: 16px;
     subcontrol-position: right;
-    margin-right: 4px;
 }
 QTabBar::close-button:hover {
     image: url(%(close_hover)s);
@@ -435,14 +437,35 @@ QTabBar::tab:selected {
 """ % dict(c, hover=hover, radius=p["radius"]["control"],
            close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
            close_hover="@KONSOLE_DIR@/%s-tab-close-hover.svg" % name))
-    # the close x: Yaru's glyph, faint; on hover the one hover fill in a
-    # rounded square and the x in the text colour
-    for suffix, ink, disc in (("", c["faint"], ""),
-                              ("-hover", c["fg"], '<rect x="1" y="1" width="14" height="14" rx="%d" %s/>'
-                               % (p["radius"]["small"], hover_fill(c, p["state"]["hover"])))):
-        write(os.path.join(BUILD, "konsole", "%s-tab-close%s.svg" % (name, suffix)),
-              '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">%s%s</svg>\n'
-              % (disc, yaru_glyph("close", ink)))
+    for suffix, svg in (("", tab_close_svg(p, "rest")), ("-hover", tab_close_svg(p, "hover"))):
+        write(os.path.join(BUILD, "konsole", "%s-tab-close%s.svg" % (name, suffix)), svg)
+
+
+# A tab's close button in the window buttons' language (2026-12-21, the user: one standard in every
+# tab bar): a 16 px circle in the text colour at state.title_button, there at rest too, hover or press
+# on top, and a small x inside it: Ion's my-kde-button-close, the one drawing (Union's tabs show that
+# icon). Drawn here where the theme draws the button itself: Konsole, JetBrains.
+def _button_close():
+    sys.path.insert(0, os.path.join(ROOT, "src", "ion"))
+    import sym_status_kit    # helpers only: importing it registers no drawing
+    return sym_status_kit.BUTTON_CLOSE_X, sym_status_kit.BUTTON_CLOSE_WIDTH
+
+
+def tab_close_svg(p, state, size=16):
+    c, st = p["colors"], p["state"]
+    alpha = st["title_button"] + {"hover": st["hover"], "press": st["press"]}.get(state, 0)
+    x, width = _button_close()
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 16 16">'
+            '<circle cx="8" cy="8" r="8" %s/><path d="%s" fill="none" stroke="%s" stroke-width="%g" '
+            'stroke-linecap="round"/></svg>\n' % (size, size, hover_fill(c, alpha), x, c["fg"], width))
+
+
+def tab_close_scale():
+    """GTK cannot swap a tab's close icon from CSS, so it scales the app's own x (Ion's window-close,
+    corner to corner of the 16 grid) down to the span of my-kde-button-close's"""
+    x, width = _button_close()
+    xs = [float(v) for v in x.replace("M", " ").split()[0::2]]
+    return (max(xs) - min(xs) + width) / 16
 
 
 # --------------------------------------------------------------------------
@@ -1376,9 +1399,10 @@ def build_icons(p):
     ]), ("scalable/apps", [("Size", "48"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"),
                            ("Context", "Applications")]),
         ("symbolic", [("Size", "16"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", "Status")]),
-        ("symbolic/22", [("Size", "22"), ("Scale", "1"), ("MinSize", "22"), ("MaxSize", "22"), ("Type", "Scalable"), ("Context", "Status")]),
-        ("symbolic/22@2x", [("Size", "22"), ("Scale", "2"), ("MinSize", "22"), ("MaxSize", "22"), ("Type", "Scalable"), ("Context", "Status")]),
-        ("symbolic/22@3x", [("Size", "22"), ("Scale", "3"), ("MinSize", "22"), ("MaxSize", "22"), ("Type", "Scalable"), ("Context", "Status")])]))
+        # the tray's slot is Fixed, exactly 22, as Ion's (tools/ion.py index_theme says why)
+        ("symbolic/22", [("Size", "22"), ("Scale", "1"), ("Type", "Fixed"), ("Context", "Status")]),
+        ("symbolic/22@2x", [("Size", "22"), ("Scale", "2"), ("Type", "Fixed"), ("Context", "Status")]),
+        ("symbolic/22@3x", [("Size", "22"), ("Scale", "3"), ("Type", "Fixed"), ("Context", "Status")])]))
     # Ion's glyphs that carry the accent (Wi-Fi strength, Bluetooth on), with this variant's accent in
     ion.build_accent(out, p["colors"]["accent"])
     # KIconTheme takes a theme with no directory on disk for an invalid one and never reads its
@@ -1404,6 +1428,10 @@ def _tokens(p):
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
     tokens.update({"{{space_%s}}" % k: str(v) for k, v in p["space"].items() if k != "comment"})
     tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if not k.endswith("comment")})
+    # a window button's square under the pointer and pressed: the hover or press on top of its rest
+    st = p["state"]
+    tokens.update({"{{state_title_button_%s}}" % k: "%g" % round(st["title_button"] + st[k], 4) for k in ("hover", "press")})
+    tokens["{{tab_close_scale}}"] = "%g" % round(tab_close_scale(), 4)
     tokens.update({"{{opacity_%s}}" % k: str(v) for k, v in p["opacity"].items() if not k.endswith("comment")})
     return tokens
 
@@ -1610,7 +1638,13 @@ DECO = {
     # window, dark and light). The pieces keep their size and draw nothing: the geometry and its
     # multiple-of-4 rule stay as they were, so turning it back on is this one number.
     "shadow": 0,
-    "button_w": 36, "button_h": 26,
+    # a window button is a circle (2026-12-21, the user: "very nice, but make it round", after a
+    # rounded square), 3 px apart: 12 apart they read as three loose tiles (the user: "silly and
+    # apart"), 24 px ("a notch smaller" than the first 26). It was a 36 x 26 hover box, 2 px apart.
+    "button_w": 24, "button_h": 24, "button_gap": 3,
+    # the close glyph's right edge from the window's right edge, on the content line with the
+    # toolbar's last icon (docs/DESIGN.md, Alignment)
+    "glyph_edge": 14,
     # side and bottom frame, in the window colour. The client area is square; inset by this much its
     # corner sits inside the rounded outline (needs > R(1 - 1/sqrt 2) + 1 px for the outline), so all
     # four corners read round without a compiled decoration.
@@ -1803,23 +1837,24 @@ def button_svg(kind, p):
     c = p["colors"]
     w, h = DECO["button_w"], DECO["button_h"]
     gx, gy = (w - 16) / 2, (h - 16) / 2
-    # One hover, like every button in the theme (option B of the window button canvas, 2026-12-13): a
-    # muted glyph; under the pointer a rounded rectangle in the hover fill and the glyph in the text
-    # colour. Close is no different: a red or pink close read as heavy (the user, 2026-12-13).
-    st, r = p["state"], p["radius"]["control"]
-    rect = '<rect width="%d" height="%d" rx="%d" %%s/>' % (w, h, r)
-    hover = (c["fg"], rect % hover_fill(c, st["hover"]))
-    down = (c["fg"], rect % hover_fill(c, st["press"]))
+    # A circle always there, in the text colour at state.title_button (2026-12-21, the user); under
+    # the pointer the one hover is added on top, pressed the press. Close is no different: a red or
+    # pink close read as heavy (the user, 2026-12-13).
+    st = p["state"]
+    rect = '<circle cx="%g" cy="%g" r="%g" %%s/>' % (w / 2, h / 2, min(w, h) / 2)
+    rest = rect % hover_fill(c, st["title_button"])
+    hover = (c["fg"], rect % hover_fill(c, st["title_button"] + st["hover"]))
+    down = (c["fg"], rect % hover_fill(c, st["title_button"] + st["press"]))
     states = [
         # name, glyph colour, background
-        ("active", c["muted"], ""),
-        ("inactive", c["faint"], ""),
+        ("active", c["fg"], rest),
+        ("inactive", c["muted"], rest),
         ("hover",) + hover,
         ("hover-inactive",) + hover,
         ("pressed",) + down,
         ("pressed-inactive",) + down,
-        ("deactivated", c["border_strong"], ""),
-        ("deactivated-inactive", c["border_strong"], ""),
+        ("deactivated", c["border_strong"], rest),
+        ("deactivated-inactive", c["border_strong"], rest),
     ]
     parts = []
     for i, (state, ink, back) in enumerate(states):
@@ -1842,6 +1877,7 @@ def build_aurorae(p):
     for kind in YARU_GLYPHS:
         write(os.path.join(out, kind + ".svg"), button_svg(kind, p))
     t, bw, bh, fr = DECO["title"], DECO["button_w"], DECO["button_h"], DECO["frame"]
+    edge = DECO["glyph_edge"] - (bw - 16) // 2
     if fr <= p["radius"]["frame"] * (1 - 0.5 ** 0.5) + 1:
         sys.exit("aurorae: frame %d px is too thin for a %d px corner radius" % (fr, p["radius"]["frame"]))
     write(os.path.join(out, name + "rc"), ini([
@@ -1851,14 +1887,13 @@ def build_aurorae(p):
                      ("Animation", "120"), ("DecorationPosition", "0"), ("Shadow", "true")]),
         ("Layout", [("BorderLeft", str(fr)), ("BorderRight", str(fr)), ("BorderBottom", str(fr)), ("BorderTop", "0"),
                     ("TitleEdgeTop", "0"), ("TitleEdgeBottom", "0"), ("TitleEdgeLeft", "14"),
-                    # the close glyph ends on the window's content line with the toolbar's last icon, 2 px
-                    # in (docs/DESIGN.md, Alignment); its hover box ends on the frame's inner edge, so it
-                    # never touches the window's outline (2 put it flush with the rounded corner)
-                    ("TitleEdgeRight", "4"),
+                    # the close glyph ends on the window's content line with the toolbar's last icon
+                    # (docs/DESIGN.md, Alignment): its square is centred on the glyph
+                    ("TitleEdgeRight", str(edge)),
                     ("TitleEdgeTopMaximized", "0"), ("TitleEdgeBottomMaximized", "0"),
-                    ("TitleEdgeLeftMaximized", "14"), ("TitleEdgeRightMaximized", "4"),
+                    ("TitleEdgeLeftMaximized", "14"), ("TitleEdgeRightMaximized", str(edge)),
                     ("TitleBorderLeft", "10"), ("TitleBorderRight", "10"), ("TitleHeight", str(t)),
-                    ("ButtonWidth", str(bw)), ("ButtonHeight", str(bh)), ("ButtonSpacing", "2"),
+                    ("ButtonWidth", str(bw)), ("ButtonHeight", str(bh)), ("ButtonSpacing", str(DECO["button_gap"])),
                     ("ButtonMarginTop", str((t - bh) // 2)), ("ButtonMarginTopMaximized", str((t - bh) // 2)),
                     ("ExplicitButtonSpacer", "10"),
                     ("PaddingLeft", str(pl)), ("PaddingTop", str(pt)), ("PaddingRight", str(pr)), ("PaddingBottom", str(pb))]),
@@ -2290,21 +2325,20 @@ def _alpha(c, a):
 
 # JetBrains draws its own title bar on Linux, with buttons from its icon set (linux/theme/kde/... under
 # KDE, .../gnome/... elsewhere), one file per state. A theme may swap icons by path, so the plugin ships
-# our Aurorae buttons in that shape: the same glyph, the rounded hover fill, close alike.
+# our Aurorae buttons in that shape: the same glyph, the same circle, close alike.
 JB_BUTTON_STATES = ("", "Hover", "Pressed", "Inactive")
 
 
 def jetbrains_button_svg(kind, state, p):
+    # the circle of our window buttons, always there (button_svg); at the IDE's own 20 px, which its
+    # title bar is laid out for (JetBrains' KDE icons are 20 x 20)
     c = p["colors"]
     st = p["state"]
-    back, ink = None, c["muted"]
-    if state in ("Hover", "Pressed"):
-        back, ink = hover_fill(c, st["hover"] if state == "Hover" else st["press"]), c["fg"]
-    elif state == "Inactive":
-        ink = c["faint"]
-    circle = '<rect width="20" height="20" rx="%d" %s/>' % (p["radius"]["control"], back) if back else ""
+    alpha = st["title_button"] + {"Hover": st["hover"], "Pressed": st["press"]}.get(state, 0)
+    ink = c["muted"] if state == "Inactive" else c["fg"]
+    square = '<circle cx="10" cy="10" r="10" %s/>' % hover_fill(c, alpha)
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">%s'
-            '<g transform="translate(2 2)">%s</g></svg>\n' % (circle, yaru_glyph(kind, ink)))
+            '<g transform="translate(2 2)">%s</g></svg>\n' % (square, yaru_glyph(kind, ink)))
 
 
 def jetbrains_button_icons(p):
@@ -2319,6 +2353,14 @@ def jetbrains_button_icons(p):
             for desktop in ("kde", "gnome"):
                 for suffix in ("", "_dark"):
                     icons["/linux/theme/%s/%s%s%s.svg" % (desktop, kind, state, suffix)] = ours.replace(".svg", suffix + ".svg")
+    # the small close of the IDE's tabs (and its other small closes): the tab close of every tab bar
+    # in the theme, a faint circle there at rest too (tab_close_svg)
+    for theirs, state in (("closeSmall", "rest"), ("closeSmallHovered", "hover")):
+        ours = "/titlebar/%s/tab-%s.svg" % (p["name"], theirs)
+        files[ours[1:]] = tab_close_svg(p, state)
+        files[ours[1:].replace(".svg", "_dark.svg")] = files[ours[1:]]
+        for suffix in ("", "_dark"):
+            icons["/expui/general/%s%s.svg" % (theirs, suffix)] = ours.replace(".svg", suffix + ".svg")
     return files, icons
 
 

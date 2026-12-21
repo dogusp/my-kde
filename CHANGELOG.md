@@ -6,6 +6,40 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Window buttons (minimise, maximise, close) are circles in every title bar, faintly there at rest
+  too and stronger under the pointer, 24 px and 3 px apart: KDE windows, GTK apps, JetBrains IDEs
+  and Qt's dock and sub-window title bars.
+- A tab's close is one standard in every tab bar the theme draws: a small x in a faint 16 px circle,
+  in the window buttons' language: Dolphin, Kate, System Settings and the file dialogs (Union),
+  Konsole, GTK and libadwaita apps, and JetBrains IDEs. VS Code keeps its own: a colour theme cannot
+  give its tab's close a shape or a resting fill.
+
+### Fixed
+
+- GTK apps drew 572 of Ion's symbolic icons wrong: GTK paints only the fills of a symbolic icon and
+  Ion drew lines as strokes, so a close x came out blank and an arrow as a filled wedge. Every stroke
+  is now written out as the shape it covers (closer to the true line than Qt's own stroking), the
+  same in KDE and in GTK, and a check fails on a stroke in any symbolic icon.
+- GTK apps on a scaled screen (1.5x) drew small icons in the bar's 22 px slot: every icon button was
+  6 px too big. The slot folders are now exactly 22 px; the bar is unchanged.
+- VS Code, Slack, Freelens and every other Electron app lost their menus (File, Edit...) when the
+  bar took Plasma's Global Menu: on Wayland Electron takes the menu out of its window and sends it
+  under an id Plasma cannot match (Electron's bug, electron/electron#34335). Electron apps keep their
+  menus in their windows now (the session's `ELECTRON_FORCE_WINDOW_MENU_BAR`), and VS Code shows its
+  own menu bar in the theme's colours (`window.menuStyle`). `--doctor` checks both.
+- X11 apps kept a pointer theme that no longer existed: Plasma writes the pointer for Xwayland only
+  as Xwayland starts. Install hands it the chosen pointer on every run, and `--doctor` checks it.
+- Konsole drew its tab's close a quarter smaller than asked: a margin on the button shrank its
+  picture. The room round it comes from the tab now.
+
+- The eight warnings ShellCheck raised on `install.sh` in CI since 2.5.0: the bar helpers named a
+  variable `done` (a shell keyword), the doctor's list of missing modules was a string where the
+  same function keeps an array of that name, and two variables were never read.
+- GTK apps take a new look of the window buttons at once: KDE draws GTK's copies only when the
+  decoration's name changes, and an install wrote the same name again, so GTK kept the old ones.
+
 ## [2.6.0] - 2026-12-21
 
 ### Added

@@ -169,6 +169,16 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 
 ### Union application style (note)
 
+- Union 6.8.4's tab close (`TabCloseButtonElement`, elements `tabbutton > closebutton`) draws its
+  background, then the icon over the **whole** button rect: `icon-size` is ignored, `icon-name` and
+  `icon-color` are honoured. A small x in a circle needs a small drawing on the 16 grid
+  (Ion's `my-kde-button-close`). Its `PM_TabCloseIndicatorWidth` is the element's CSS width.
+- Tool buttons get no parent context (only hints: with-menu, raised, menu-open...), so a tab bar's
+  "+" cannot be told from any other tool button. Debug matching with
+  `QT_LOGGING_RULES="union*.debug=true"`.
+- A running app keeps the Union style it compiled at start across a dark/light switch (its open tab
+  kept the light tint after a switch to dark, 2026-12-21); a new window of a new process is right.
+
 - **Union CSS: the first definition of a variable wins.** A `:root { --x: ... }` written after
   `@import` of Breeze's style is ignored by every Breeze rule (measured 2026-12-12: `--scrollbar-size`
   set after Breeze kept Breeze's 20 px; set before, it applied). Put overriding variables in a file
@@ -217,6 +227,10 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   Button order: `ButtonsOnLeft` / `ButtonsOnRight` in the same group (letters: `M` menu, `S` on all
   desktops, `F` keep above, `B` keep below, `L` shade, `H` help, `I` minimize, `A` maximize, `X` close,
   `_` spacer).
+- GTK's window buttons are KDE's renders of the decoration (`~/.config/gtk-3.0/assets`, kded's
+  gtkconfig, Plasma 6.8 `kded/gtkconfig.cpp`): it redraws them only when `kwinrc
+  [org.kde.kdecoration2] theme` changes with a notify. Writing the same name again redraws nothing;
+  step through another theme with `--notify` and back (install.sh `c_decoration`).
 - Aurorae is QML-rendered and slower than Breeze's C++ decoration; fine for our use. Breeze itself is
   configurable via `breezerc` if we ever want Breeze + our colors instead.
 
@@ -243,6 +257,16 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `--resetLayout`). Or install with `kpackagetool6 -t Plasma/LookAndFeel -i/-u <dir>`.
 
 ## 5. Icons
+
+- **GTK paints only the fills of a symbolic icon** (verified 2026-12-21, GTK 3.24 and 4.24): its
+  loader forces its colour onto every fill and drops strokes, so a stroked x is blank and an open
+  stroked path fills as a wedge; it knows only the classes `success`, `warning`, `error` besides
+  the foreground, so `ColorScheme-*` parts (a cut in the background colour, an accent) all come out
+  in one colour. Ion writes every stroke as its outline (`src/ion/outline.py`).
+- **GTK's folder pick compares the unscaled size with `MaxSize x Scale`**: a `Type=Scalable`
+  folder with `MinSize=MaxSize=22` matched 22 to 44 px at scale 2, so GTK3 apps on a 1.5x screen
+  took 16 px icons from the tray's 22 px slot (the slot's glyph sits small in a 22 px image, and
+  the widget grows to 22). A one-size folder is `Type=Fixed`; KDE matches it the same.
 
 - Path: `~/.local/share/icons/<Name>/index.theme` + per-size/category dirs.
 - `index.theme`: `[Icon Theme] Name=, Inherits=breeze, Directories=scalable/apps,scalable/places,...`
@@ -282,6 +306,16 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   ...); Breeze links its aliases (`ls -l /usr/share/icons/breeze_cursors/cursors_scalable`); a theme
   built on Windows has to copy them instead (no symlinks).
 - Apply: `plasma-apply-cursortheme <Name>-cursors`.
+- **Xwayland keeps its own copy** (verified 2026-12-21): X11 apps read `Xcursor.theme` from the X
+  resources, which `/usr/libexec/plasma-setup-xwayland` writes from `kcminputrc` only when KWin
+  starts Xwayland. `plasma-apply-cursortheme` does not touch them, so after a change `xrdb -query`
+  can name a theme that no longer exists; run `plasma-setup-xwayland` again (install.sh does).
+- **A running app can be left with the wrong pointer** after the theme changes under it: a Slack
+  (Electron, native Wayland) started before the change drew the hand over its text box while the
+  theme's `text` was an I-beam at every size; re-applying the theme put it right. Before blaming the
+  theme, decode the file (Xcursor: `Xcur` header, TOC entries of type `0xfffd0002`, 36-byte image
+  header, BGRA pixels) and compare with another theme at the same spot (`spectacle -b -n -f -p`
+  draws the pointer; `workspace.cursorPos` in a KWin script says where it is).
 
 ## 7. Konsole
 
@@ -291,6 +325,14 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 - `~/.local/share/konsole/<Name>.profile`: `[Appearance] ColorScheme=<Name>, Font=...`, `[General]
   Name=<Name>`.
 - Default profile: `kwriteconfig6 --file konsolerc --group "Desktop Entry" --key DefaultProfile <Name>.profile`.
+- Tab bar style sheet (`konsolerc [TabBar] TabBarUserStyleSheetFile`): `QTabBar::close-button` takes
+  no size from `width`/`height` (Qt 6.12's `QStyleSheetStyle::pixelMetric` has no case for
+  `PM_TabCloseIndicatorWidth`; the application style, Union, gives 16) and the button sits 4 px in
+  from the tab's rectangle (`SE_TabBarTabRightButton`); its `image:` is painted in the rule's
+  contents rect, aspect kept, so a `margin` there shrinks the picture. Room round it comes from the
+  tab's own margins (a negative right margin is accepted).
+- Konsole's `--tabs-from-file` started a window on some runs and exited at once on others; a second
+  tab over D-Bus is reliable: `qdbus6 org.kde.konsole-<pid> /Windows/1 org.kde.konsole.Window.newSession "" <dir>`.
 
 ## 8. Kate / KWrite (KSyntaxHighlighting)
 
@@ -533,12 +575,27 @@ Checked on PyCharm 2026.3.1 and RustRover 2026.3.2 (build 263), Islands as the d
   `options/colors.scheme.xml` (`global_color_scheme name`). Write them only while the IDE is closed.
 - The IDE draws its own title bar on Linux. Its buttons are icons, `linux/theme/kde/<kind><State>.svg`
   (`gnome/` outside KDE; kinds minimize, maximize, restore, close; states "", Hover, Pressed, Inactive;
-  each with a `_dark` twin), 20x20. The theme JSON's `icons` map swaps them by path. The corner
+  each with a `_dark` twin), 20x20. The theme JSON's `icons` map swaps them by path. A tab's small
+  close is `/expui/general/closeSmall.svg` and `closeSmallHovered.svg` (16x16, `_dark` twins; the
+  hovered one already draws a circle). The corner
   gradient is `RecentProject.Color1..9.MainToolbarGradientStart` in `ui`.
 - The native launcher is the process (`pgrep -x pycharm`); `pkill -f` on its path also matches the
   shell that runs the command.
 - Every start shows "Cannot update plugin: unable to identify where ... was installed from" for a
   plugin outside the marketplace; nothing in the jar avoids it.
+
+## Electron apps and the Global Menu (verified 2026-12-21)
+
+- With `com.canonical.AppMenu.Registrar` on the bus (Plasma's Global Menu), Electron's `SetMenu`
+  exports the menu and never builds the in-window bar. On native Wayland it registers the Wayland
+  widget id as an X window id, Plasma cannot match it, and the menu is nowhere
+  (electron/electron#34335, fix in PR #54629; `shell/browser/native_window_views.cc`,
+  `ui/x/x_window_utils.cc`). `ELECTRON_FORCE_WINDOW_MENU_BAR` in the environment skips the global
+  path (checked in the VS Code, Slack and Freelens binaries); VS Code's `window.menuStyle: custom`
+  draws its own menu bar in the colour theme. Chrome sends its menu through KDE's Wayland appmenu
+  protocol and reaches the bar.
+- Which apps are X11: `xprop -root _NET_CLIENT_LIST` then `xprop -id <id> WM_CLASS`; VS Code, Slack and
+  Chrome ran native Wayland here.
 
 ## Other apps (Freelens, Teams for Linux, KeePassXC, Remote Desktop Manager)
 

@@ -133,7 +133,9 @@ is behind it shows through, blurred, as through macOS's menu bar (so do Plasma's
   Sleep, Restart, Shut Down, Lock Screen and Log Out; then the desktop dots (current desktop is the
   long blue pill; scroll to switch), the app you are in and its menus (File, Edit, View…), as on
   macOS: Plasma's Global Menu. KDE and Qt apps send their menus there, and Dolphin's ☰ button then
-  steps aside; Chrome, Electron and some GTK apps keep their menus in the window. An app open
+  steps aside; Electron apps (VS Code, Slack…) and some GTK apps keep their menus in the window
+  (Electron cannot hand its menu to the bar on Wayland yet; VS Code shows its own, in the theme's
+  colours). An app open
   before the install keeps its own until it is started again. Apps are found with Meta: it opens
   Overview, the current desktop's windows and a search as you type
 - **middle**: empty, as macOS's

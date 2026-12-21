@@ -300,6 +300,7 @@ c_plasma() {
     panel_edge
     tray_battery
     menu_bar
+    electron_menus
     control_center
     # the order the two above asked for, in one shell restart (none when neither changed a bar)
     (( APPLY && ! DRY_RUN )) && { bash "$REPO/src/bar/panel-order.sh" || warn "could not write the bar's new order"; }
@@ -336,7 +337,7 @@ sc_call() { gdbus call --session --dest org.kde.kglobalaccel --object-path /kglo
 meta_overview() {
     (( APPLY )) || return 0
     command -v gdbus >/dev/null 2>&1 || { warn "gdbus missing (dnf install glib2): Meta still opens the system menu"; return 0; }
-    local lcur ocur want_l want_o
+    local lcur ocur want_l
     want_l="([([$KEY_ALT_F1, 0, 0, 0],)],)"
     lcur="$(sc_call shortcutKeys "$SC_LAUNCHER" 2>/dev/null)" || { warn "the global shortcut service did not answer: Meta unchanged"; return 0; }
     ocur="$(sc_call shortcutKeys "$SC_OVERVIEW" 2>/dev/null)" || { warn "the global shortcut service did not answer: Meta unchanged"; return 0; }
@@ -371,9 +372,9 @@ panel_edge() {
 # "Shown when relevant" in the tray's settings stays, and --uninstall takes out only ours.
 tray_battery() {
     (( APPLY )) || return 0
-    local done js out t
-    done="$(sed 's/^[a-z]*://' "$STATE/tray-battery" 2>/dev/null | tr '\n' ',' || true)"
-    js='var done=",'"$done"'",o=[];panels().forEach(function(p){if(!p.widgets("org.mykde.clockdrawer").length)return;
+    local seen js out t
+    seen="$(sed 's/^[a-z]*://' "$STATE/tray-battery" 2>/dev/null | tr '\n' ',' || true)"
+    js='var done=",'"$seen"'",o=[];panels().forEach(function(p){if(!p.widgets("org.mykde.clockdrawer").length)return;
 p.widgets("org.kde.plasma.systemtray").forEach(function(t){if(done.indexOf(","+t.id+",")>=0)return;
 t.currentConfigGroup=["General"];var s=t.readConfig("shownItems",[]);if(typeof s==="string")s=s?s.split(","):[];
 if(s.indexOf("org.kde.plasma.battery")>=0){o.push("had:"+t.id);return;}
@@ -391,9 +392,9 @@ s.push("org.kde.plasma.battery");t.writeConfig("shownItems",s);o.push("added:"+t
 # control_center, with the shell stopped (src/bar/panel-order.sh), which restarts it once.
 menu_bar() {
     (( APPLY )) || return 0
-    local done js out t
-    done="$(cut -d: -f2 "$STATE/menu-bar" 2>/dev/null | tr '\n' ',' || true)"
-    js="$(sed "s/,DONE,/,$done,/" "$REPO/src/bar/menu-bar.js")"
+    local seen js out t
+    seen="$(cut -d: -f2 "$STATE/menu-bar" 2>/dev/null | tr '\n' ',' || true)"
+    js="$(sed "s/,DONE,/,$seen,/" "$REPO/src/bar/menu-bar.js")"
     if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<the clock to the bar's right end, the app's menus after its name>"; return 0; fi
     out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>&1)" \
         || { warn "Plasma refused to rearrange the bar: $out"; return 0; }
@@ -402,14 +403,36 @@ menu_bar() {
     ok "the clock is at the bar's right end, the app's menus after its name"
 }
 
+# Electron apps keep their menus in their windows: with the Global Menu on the bar they took them out
+# and lost them on Wayland (src/bar/electron-menu.conf says why). The session's environment, from the
+# next login (environment.d), at once for what systemd and D-Bus start from now on, and for what the
+# bar launches after the shell's restart at the end. KWin's own launches (Overview's search) take it
+# at the next login.
+electron_menus() {
+    (( APPLY )) || return 0
+    local dst="$CONF/environment.d/60-my-kde-electron-menu.conf"
+    install_tree "$REPO/src/bar/electron-menu.conf" "$dst"
+    (( DRY_RUN )) && return 0
+    if [[ "$(systemctl --user show-environment 2>/dev/null | grep -c '^ELECTRON_FORCE_WINDOW_MENU_BAR=1$')" == 0 ]]; then
+        run systemctl --user set-environment ELECTRON_FORCE_WINDOW_MENU_BAR=1 || true
+        run dbus-update-activation-environment --systemd ELECTRON_FORCE_WINDOW_MENU_BAR=1 >/dev/null 2>&1 || true
+        ok "Electron apps keep their menus in their windows (apps opened from now on)"
+    fi
+    # the shell launches what the bar opens with its own environment: it takes the line at its restart
+    local shell_pid; shell_pid="$(pgrep -xo plasmashell || true)"
+    if [[ -n "$shell_pid" ]] && ! tr '\0' '\n' < "/proc/$shell_pid/environ" 2>/dev/null | grep -qx 'ELECTRON_FORCE_WINDOW_MENU_BAR=1'; then
+        RESTART_SHELL=1
+    fi
+}
+
 # The Control Center (2026-12-21, the user): our widget before the clock, and the tray's arrow gone
 # with the items that sat behind it (src/bar/control-center.js says which and why), once per bar; a
 # bar done before is remembered in $STATE/control-center with what was taken out, for --uninstall.
 control_center() {
     (( APPLY )) || return 0
-    local done js out t
-    done="$(cut -d: -f2 "$STATE/control-center" 2>/dev/null | tr '\n' ',' || true)"
-    js="$(sed "s/,DONE,/,$done,/" "$REPO/src/bar/control-center.js")"
+    local seen js out t
+    seen="$(cut -d: -f2 "$STATE/control-center" 2>/dev/null | tr '\n' ',' || true)"
+    js="$(sed "s/,DONE,/,$seen,/" "$REPO/src/bar/control-center.js")"
     if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<the Control Center before the clock, the tray's arrow gone>"; return 0; fi
     out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>&1)" \
         || { warn "Plasma refused to add the Control Center: $out"; return 0; }
@@ -447,12 +470,17 @@ c_decoration() {
     setcfg kwinrc org.kde.kdecoration2 BorderSizeAuto "false"
     if (( CHANGED )); then
         # KWin keeps rendered SVG pieces in memory and in ~/.cache/ksvg-elements: drop the file
-        # and step through Breeze so the decoration is loaded again from the new SVGs.
+        # and step through Breeze so the decoration is loaded again from the new SVGs. The theme
+        # key steps too, with a notification: GTK's copies of the buttons (gtk-3.0/assets, drawn
+        # by kde-gtk-config) are drawn again only when that key changes, and the same name written
+        # again is no change.
         run rm -f "$CACHE/ksvg-elements"
         run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
+        run kwriteconfig6 --notify --file kwinrc --group org.kde.kdecoration2 --key theme Breeze
         kwin_reconfigure
         (( DRY_RUN )) || sleep 1.5      # two reconfigures in a row collapse into one
         run kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library "$(aurorae_lib)"
+        run kwriteconfig6 --notify --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__$PKG"
         kwin_reconfigure
         ok "applied"
     fi
@@ -835,11 +863,26 @@ c_cursors() {
     theme="$(basename "$(ls -d "$BUILD"/cursors/*/ | head -1)")"
     install_tree "$BUILD/cursors/$theme" "$HOME/.icons/$theme"
     (( APPLY )) || return 0
-    [[ "$(cat "$STATE/cursor" 2>/dev/null)" == "$theme" ]] && return 0
-    setcfg kcminputrc Mouse cursorTheme "$theme" breeze_cursors
-    run plasma-apply-cursortheme "$theme" >/dev/null 2>&1 || warn "plasma-apply-cursortheme did not take $theme"
-    (( DRY_RUN )) || printf '%s\n' "$theme" > "$STATE/cursor"
-    ok "applied"
+    if [[ "$(cat "$STATE/cursor" 2>/dev/null)" != "$theme" ]]; then
+        setcfg kcminputrc Mouse cursorTheme "$theme" breeze_cursors
+        run plasma-apply-cursortheme "$theme" >/dev/null 2>&1 || warn "plasma-apply-cursortheme did not take $theme"
+        (( DRY_RUN )) || printf '%s\n' "$theme" > "$STATE/cursor"
+        ok "applied"
+    fi
+    xwayland_cursor
+}
+
+# X11 apps (through Xwayland) take the pointer from the X resources, which Plasma writes only when
+# Xwayland starts (plasma-setup-xwayland); plasma-apply-cursortheme leaves them alone, so they kept a
+# pointer theme that no longer existed (2026-12-21: "macOS", from a trial). Written again from
+# kcminputrc every run: the user's own later choice is what it writes, too.
+xwayland_cursor() {
+    local setup=/usr/libexec/plasma-setup-xwayland want
+    [[ -x "$setup" && -n "${DISPLAY:-}" ]] || return 0
+    want="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
+    command -v xrdb >/dev/null && [[ "$(xrdb -query 2>/dev/null | sed -n 's/^Xcursor\.theme:[[:space:]]*//p')" == "$want" ]] && return 0
+    run "$setup" >/dev/null 2>&1 || { warn "could not hand the pointer to X11 apps ($setup)"; return 0; }
+    step "pointer handed to X11 apps (Xwayland)"
 }
 
 c_wallpaper() {
@@ -1202,6 +1245,9 @@ uninstall() {
     cursor="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
     [[ "$cursor" != "$NAME-cursors" ]] && { run plasma-apply-cursortheme "$cursor" >/dev/null 2>&1 || true; }
     retire_cursors
+    xwayland_cursor
+    # the session's Electron line goes with its file (the manifest); the running session forgets it too
+    run systemctl --user unset-environment ELECTRON_FORCE_WINDOW_MENU_BAR >/dev/null 2>&1 || true
     [[ -d "$STATE/dolphin" ]] && run python3 "$REPO/src/dolphin/dolphin.py" restore "$STATE"
     run python3 "$REPO/src/gtk/gtk.py" remove
     run python3 "$REPO/src/gtk/gtk.py" unflatpak "$STATE"
@@ -1276,8 +1322,8 @@ uninstall() {
     fi
     # the Control Center we put on the bar, and the tray's items and Video Bridge icon as they were
     if [[ -s "$STATE/control-center" ]]; then
-        local panel cc tray taken sni js=""
-        while IFS=: read -r _ panel cc tray taken sni; do
+        local cc tray taken sni js=""
+        while IFS=: read -r _ _ cc tray taken sni; do
             [[ "$cc" != - ]] && js+="panels().forEach(function(p){p.widgets(\"org.mykde.controlcenter\").forEach(function(w){if(w.id==$cc)w.remove();});});"
             [[ "$tray" == - ]] && continue
             js+="panels().forEach(function(p){p.widgets(\"org.kde.plasma.systemtray\").forEach(function(w){if(w.id!=$tray)return;w.currentConfigGroup=[\"General\"];"
@@ -1687,7 +1733,7 @@ doctor() {
     local ccdir="$DATA/plasma/plasmoids/org.mykde.controlcenter/contents/ui" runner probe
     if [[ -d "$ccdir" ]]; then
         runner="$(command -v qml-qt6 || command -v qml6 || true)"
-        local qmlroot mod missing="" bad=""
+        local qmlroot mod gone=() bad=""
         qmlroot="$(qtpaths6 --query QT_INSTALL_QML 2>/dev/null || echo /usr/lib64/qt6/qml)"
         if [[ -n "$runner" ]]; then
             probe="$(QT_FORCE_STDERR_LOGGING=1 QT_QPA_PLATFORM=offscreen timeout 30 "$runner" "$REPO/src/bar/control-center-probe.qml" -- "$ccdir" 2>&1 || true)"
@@ -1700,9 +1746,9 @@ doctor() {
             # without Qt's qml runner (qt6-qtdeclarative-devel), at least every module must be there
             for mod in $(sed -n 's/^import \(org\.kde\.[A-Za-z0-9_.]*\).*/\1/p' "$ccdir"/*.qml | sort -u); do
                 [[ "$mod" == org.kde.kdeconnect ]] && continue   # optional, as above
-                [[ -f "$qmlroot/${mod//.//}/qmldir" ]] || missing+=" $mod"
+                [[ -f "$qmlroot/${mod//.//}/qmldir" ]] || gone+=("$mod")
             done
-            if [[ -n "$missing" ]]; then doc_bad "Control Center: modules gone:$missing (that tile stays empty)"
+            if (( ${#gone[@]} )); then doc_bad "Control Center: modules gone: ${gone[*]} (that tile stays empty)"
             else ok "the Control Center's modules are all installed (types not checked: no qml-qt6)"; fi
         fi
         # Klipper lives only while something in plasmashell holds it, the Control Center since the
@@ -1848,6 +1894,20 @@ PY
         elif [[ "$cnow" == "$ctheme" ]]; then ok "the pointer is macOS's ($ctheme)"
         else ok "the pointer is $cnow (picked after install; ours, $ctheme, stays installed)"; fi
     fi
+    # X11 apps read the pointer from the X resources, which Plasma writes only as Xwayland starts
+    local xcur
+    if [[ -n "${DISPLAY:-}" ]] && command -v xrdb >/dev/null; then
+        xcur="$(xrdb -query 2>/dev/null | sed -n 's/^Xcursor\.theme:[[:space:]]*//p')"
+        cnow="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
+        if [[ -n "$xcur" && "$xcur" != "$cnow" ]]; then doc_bad "X11 apps use the pointer $xcur, not $cnow: ./install.sh cursors"
+        else ok "X11 apps use the same pointer"; fi
+    fi
+
+    CURRENT="plasma"
+    # Electron apps keep their menus in their windows while the bar has the Global Menu
+    if [[ ! -f "$CONF/environment.d/60-my-kde-electron-menu.conf" ]]; then doc_bad "Electron apps would lose their menus: ./install.sh plasma"
+    elif ! systemctl --user show-environment 2>/dev/null | grep -qx 'ELECTRON_FORCE_WINDOW_MENU_BAR=1'; then doc_bad "Electron's menu line is not in this session yet: log in again, or ./install.sh plasma"
+    else ok "Electron apps keep their menus in their windows"; fi
 
     CURRENT="fonts"
     local fam fams; fams="$(fc-list : family 2>/dev/null)"

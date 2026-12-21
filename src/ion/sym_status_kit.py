@@ -23,6 +23,10 @@ import math
 from core import BLACK, SYM_CLASSES, WHITE
 
 W = 2            # the stroke (the approved batch drew 1.6 on a 13.6 box: 1.9 px once fitted)
+# the x inside a small round button, a tab's close (2026-12-21): Ion draws it as my-kde-button-close;
+# tools/build.py draws Konsole's and JetBrains' buttons with it and scales GTK's x to its span
+BUTTON_CLOSE_X = "M5 5 11 11M11 5 5 11"
+BUTTON_CLOSE_WIDTH = 1.5
 H = W / 2
 
 

@@ -112,6 +112,21 @@ def check_wallpaper():
         fail("src/wallpaper/obsidian.jpg is out of date with the palette: run tools/render-wallpaper.sh")
 
 
+def check_decoration_refresh():
+    # GTK's copies of the window buttons (gtk-3.0/assets) are drawn by kde-gtk-config only when
+    # kwinrc's decoration theme key changes with a notification; writing the same name again is no
+    # change, so the decoration step must step the key through another theme and back, notifying
+    # both times (the buttons in GTK apps stayed old after a redraw, found 2026-12-21)
+    with open(os.path.join(ROOT, "install.sh"), encoding="utf-8") as f:
+        src = f.read()
+    m = re.search(r"\nc_decoration\(\) \{\n(.*?)\n\}\n", src, re.S)
+    body = m.group(1) if m else ""
+    steps = re.findall(r"kwriteconfig6 --notify --file kwinrc --group org\.kde\.kdecoration2 --key theme (\S+)", body)
+    if len(steps) < 2 or steps[-1] != '"__aurorae__svg__$PKG"' or steps[0] == steps[-1]:
+        fail("install.sh: c_decoration no longer steps the decoration theme key through another one with "
+             "--notify, so GTK apps keep their old window buttons")
+
+
 def check_cursors():
     # the pointer ships as its maker released it: the archive is the one SOURCE.md names, and the
     # build took a whole theme out of it, every link pointing at a cursor beside it
@@ -462,14 +477,97 @@ def check_no_leftovers():
         fail("build/plasmoids (%s) is not src/plasmoids (%s)" % (", ".join(made), ", ".join(src)))
 
 
+def check_tab_close():
+    # One tab close everywhere (2026-12-21, the user): a small x in a faint circle. Each toolkit gets it
+    # its own way, and each way had a trap found live; these keep them from coming back.
+    import glob
+    sys.path.insert(0, os.path.join(ROOT, "src", "ion"))
+    import sym_status_kit
+    x, width = sym_status_kit.BUTTON_CLOSE_X, sym_status_kit.BUTTON_CLOSE_WIDTH
+    # Union draws the close icon over the whole button and ignores icon-size: it must name Ion's small x
+    for f in glob.glob(os.path.join(BUILD, "union", "*", "contents", "css", "overrides.css")):
+        css = open(f).read()
+        # the rule nests in tabbutton { ... }: its own declarations run up to its first nested block
+        m = re.search(r"\btabbutton\s*\{.*?&\s*>\s*closebutton\s*\{([^{}]*)", css, re.S)
+        if not m or 'icon-name: "my-kde-button-close-symbolic"' not in m.group(1):
+            fail("%s: a tab's close button does not use Ion's my-kde-button-close (Union draws the icon over "
+                 "the whole button, so window-close fills the circle)" % os.path.relpath(f, ROOT))
+    # Konsole: Qt draws ::close-button's image inside the margin and padding, keeping its shape, so a
+    # margin shrank the 16 px circle to 12 (the room comes from the tab's own margins instead)
+    for f in glob.glob(os.path.join(BUILD, "konsole", "*-tabs.css")):
+        css = open(f).read()
+        rule = re.search(r"QTabBar::close-button\s*\{([^}]*)\}", css)
+        if not rule:
+            fail("%s: no QTabBar::close-button rule" % os.path.relpath(f, ROOT))
+        elif re.search(r"\b(margin|padding|border)[\w-]*\s*:", rule.group(1)):
+            fail("%s: QTabBar::close-button has a margin, padding or border, which shrinks its circle "
+                 "below the application style's 16 px" % os.path.relpath(f, ROOT))
+    for f in glob.glob(os.path.join(BUILD, "konsole", "*-tab-close*.svg")):
+        svg = open(f).read()
+        if 'd="%s"' % x not in svg or 'stroke-width="%g"' % width not in svg:
+            fail("%s: not Ion's my-kde-button-close x (%s, width %g)" % (os.path.relpath(f, ROOT), x, width))
+    # GTK cannot swap the icon: it scales the app's own x to the same span, from the same numbers
+    xs = [float(v) for v in x.replace("M", " ").split()[0::2]]
+    want = "scale(%g)" % round((max(xs) - min(xs) + width) / 16, 4)
+    for f in glob.glob(os.path.join(BUILD, "gtk", "*.css")):
+        css = open(f).read()
+        if "tab button" not in css or want not in css:
+            fail("%s: a tab's close x is not scaled to Ion's my-kde-button-close (%s)" % (os.path.relpath(f, ROOT), want))
+
+
+def check_icon_slots():
+    # The tray's 22 px slot folders must be Fixed: as Scalable 22..22, GTK (which compares the unscaled
+    # size with MaxSize x Scale) took them for 22 to 44 px at scale 2, and GTK3 apps on a 1.5x screen
+    # drew every 16 px icon as a 22 px slot (2026-12-21)
+    import configparser
+    import glob
+    for f in glob.glob(os.path.join(BUILD, "icons", "*", "index.theme")):
+        ini = configparser.ConfigParser(interpolation=None)
+        ini.optionxform = str
+        ini.read(f)
+        for sec in ini.sections():
+            d = ini[sec]
+            if d.get("Type") == "Scalable" and d.get("MinSize") and d.get("MinSize") == d.get("MaxSize"):
+                fail("%s [%s]: a Scalable folder of one size; write it Type=Fixed" % (os.path.relpath(f, ROOT), sec))
+
+
+def check_vscode_settings():
+    # vscode.py sets its three keys and puts back exactly what was there (a key the user had, a key
+    # that was not there), in a throwaway config folder
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        conf, state = os.path.join(tmp, "conf"), os.path.join(tmp, "state")
+        user = os.path.join(conf, "Code", "User")
+        os.makedirs(user)
+        before = {"window.menuStyle": "native", "editor.fontSize": 13}
+        with open(os.path.join(user, "settings.json"), "w") as f:
+            json.dump(before, f)
+        env = dict(os.environ, XDG_CONFIG_HOME=conf)
+        tool = os.path.join(ROOT, "src", "vscode", "vscode.py")
+        r = subprocess.run([sys.executable, tool, "apply", state, "code", "My KDE Dark Blue"], capture_output=True, text=True, env=env)
+        got = json.load(open(os.path.join(user, "settings.json")))
+        want = {"workbench.colorTheme": "My KDE Dark Blue", "window.titleBarStyle": "native", "window.menuStyle": "custom"}
+        if r.returncode or r.stdout.strip() != "set" or any(got.get(k) != v for k, v in want.items()) or got.get("editor.fontSize") != 13:
+            fail("src/vscode/vscode.py apply: %r -> %r (%s)" % (before, got, r.stdout.strip() or r.stderr.strip()))
+        subprocess.run([sys.executable, tool, "restore", state], capture_output=True, text=True, env=env)
+        back = json.load(open(os.path.join(user, "settings.json")))
+        if back != before:
+            fail("src/vscode/vscode.py restore: %r came back as %r" % (before, back))
+    conf_line = open(os.path.join(ROOT, "src", "bar", "electron-menu.conf")).read()
+    if not re.search(r"^ELECTRON_FORCE_WINDOW_MENU_BAR=1$", conf_line, re.M):
+        fail("src/bar/electron-menu.conf: no ELECTRON_FORCE_WINDOW_MENU_BAR=1 (Electron apps lose their menus with the Global Menu)")
+
+
 def main():
     check_palette()
     check_contrast()
     check_sources()
     check_wallpaper()
     check_cursors()
+    check_decoration_refresh()
     check_ion()
     check_place_glyphs()
+    check_vscode_settings()
     first = build()
     if first is not None:
         second = build()
@@ -480,6 +578,8 @@ def main():
         check_plasma_widgets()
         check_klipper_held()
         check_cursor_output()
+        check_tab_close()
+        check_icon_slots()
         check_no_leftovers()
     if problems:
         print("check: %d problem(s)" % len(problems))

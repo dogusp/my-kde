@@ -141,6 +141,8 @@
     "press": 0.11,
     "tile_comment": "The Control Center's tiles: the text colour at this opacity over the popup's glass, as macOS's tiles lift off their panel; pointed at, hover is added on top.",
     "tile": 0.06,
+    "title_button_comment": "Window buttons (minimise, maximise, close) in every title bar: a circle in the text colour at this opacity, there at rest too (2026-12-21, the user); pointed at or pressed, hover or press is added on top.",
+    "title_button": 0.09,
     "focus_comment": "The keyboard focus ring: the accent at this opacity over the window or view. tools/check.py holds it to WCAG 2.2's 3:1 for focus indicators in both variants (0.35 was 1.6-1.8:1, nearly invisible on check boxes).",
     "focus": 0.8
   },

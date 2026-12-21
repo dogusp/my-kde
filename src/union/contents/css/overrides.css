@@ -305,23 +305,37 @@ tabbutton {
         color: var(--mk-fg);
     }
 
+    /* the close x in the window buttons' language (2026-12-21, the user: one standard everywhere):
+       a small faint circle there at rest too, the x in the text colour; hover and press on top of
+       the circle. Union 6.8 draws the close icon over the whole button and reads no icon size
+       here, so the icon is Ion's small x (my-kde-button-close), which sits inside the circle. */
     & > closebutton {
-        color: var(--mk-faint);
-        icon-color: var(--mk-faint);
+        color: var(--mk-fg);
+        icon-color: var(--mk-fg);
+        icon-name: "my-kde-button-close-symbolic";
+        background-color: var(--mk-title-button);
+        border-radius: var(--icon-size-small);
 
-        &:hovered,
+        &:hovered {
+            color: var(--mk-fg);
+            icon-color: var(--mk-fg);
+            background-color: var(--mk-title-button-hover);
+            border-radius: var(--icon-size-small);
+        }
+
         &:pressed {
             color: var(--mk-fg);
             icon-color: var(--mk-fg);
-            background-color: var(--mk-hover);
-            border-radius: var(--mk-radius-small);
+            background-color: var(--mk-title-button-press);
+            border-radius: var(--icon-size-small);
         }
     }
 }
 
-/* ---- small window buttons (tab close, dock and sub-window title bars): the look of our window
-   decoration (option B, 2026-12-13). A muted glyph; on hover the theme's one hover fill in a small
-   rounded square and the glyph in the text colour; close alike, no red. ---- */
+/* ---- small window buttons (tab close, dock and sub-window title bars). A muted glyph; on hover the
+   theme's one hover fill in a small rounded square and the glyph in the text colour; close alike,
+   no red. In a title bar (a dock's, a sub-window's) they are our window decoration's buttons, below:
+   the circle there at rest too (2026-12-21). ---- */
 
 closebutton,
 floatbutton,
@@ -345,6 +359,53 @@ helpbutton {
 
     &:pressed {
         background-color: var(--mk-press);
+    }
+}
+
+/* title bars: the window decoration's circle, always there, the glyph in the text colour; hover and
+   press on top of it (a radius as large as the button rounds it whole, as Breeze's tab close does).
+   Tabs keep their faint close x above. */
+dockwidget {
+    floatbutton,
+    closebutton {
+        color: var(--mk-fg);
+        icon-color: var(--mk-fg);
+        background-color: var(--mk-title-button);
+        border-radius: var(--small-element-size);
+
+        &:hovered {
+            background-color: var(--mk-title-button-hover);
+            border-radius: var(--small-element-size);
+        }
+
+        &:pressed {
+            background-color: var(--mk-title-button-press);
+            border-radius: var(--small-element-size);
+        }
+    }
+}
+
+titlebar {
+    minimizebutton,
+    maximizebutton,
+    normalbutton,
+    closebutton,
+    shadebutton,
+    helpbutton {
+        color: var(--mk-fg);
+        icon-color: var(--mk-fg);
+        background-color: var(--mk-title-button);
+        border-radius: var(--small-element-size);
+
+        &:hovered {
+            background-color: var(--mk-title-button-hover);
+            border-radius: var(--small-element-size);
+        }
+
+        &:pressed {
+            background-color: var(--mk-title-button-press);
+            border-radius: var(--small-element-size);
+        }
     }
 }
 

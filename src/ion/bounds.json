@@ -2681,6 +2681,15 @@
   ],
   "digest": "5ad4ca0b731afb2e"
  },
+ "my-kde-button-close": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "4091b4a17e5385db"
+ },
  "network-flightmode-off": {
   "box": [
    0.0,

@@ -63,7 +63,8 @@ Rules that follow from the table:
   `state.press`, like a pressed button. Document tabs (Dolphin, Kate, Konsole, the file dialog's
   properties, GTK notebooks, IDEs) float in the tab bar: the open one filled with the `selection`
   tint, no outline, no line under the bar, the others bare muted text with the usual hover, the close
-  x `faint` until pointed at (2026-12-14, option A of the Konsole tabs canvas: the outlined chip in
+  x in a faint circle (since 2026-12-21, see the window buttons below; until then `faint` until
+  pointed at) (2026-12-14, option A of the Konsole tabs canvas: the outlined chip in
   the view colour hung between two lines and read as a hovered button; `state.press` was tried and
   read the same as a hovered neighbour). Konsole's own style sheet first, then Union (Dolphin, Kate,
   file dialogs); GTK notebooks and the IDEs still draw the outlined chip until the user asks. In Union
@@ -91,9 +92,25 @@ Rules that follow from the table:
 - **Window buttons follow the one hover** (minimise, maximise, close, 2026-12-13; until then
   Firefox-style circles): a muted glyph; under the pointer a rounded rectangle in the hover fill
   (`state.hover`, pressed `state.press`) with the glyph in the text colour; close is no different (a
-  pink fill, then a red tint, both read as heavy). Title bar buttons are 36 x 26 px, wider than
-  tall. The same rule reaches the small buttons that stand for them: tab close buttons (Union,
-  Konsole), sub-window title bars and JetBrains' title bar.
+  pink fill, then a red tint, both read as heavy). The same rule reaches the small buttons that
+  stand for them: tab close buttons (Union, Konsole).
+- **Title bar buttons are circles** (2026-12-21): 24 px, 3 px apart, the text colour at
+  `state.title_button` (0.09) at rest too, hover or press added on top, the glyph in the text
+  colour (muted while the window is unfocused). In Aurorae, in GTK (KDE draws GTK's buttons from
+  ours), in JetBrains' title bar (at its own 20 px) and on Union's dock and sub-window title bars.
+  12 px apart they read as loose tiles. The circle is the one exception to the rounded rectangle
+  (the user's pick over the square).
+- **A tab's close is a small title bar button** (2026-12-21, the user: "every tab bar does as it
+  likes"): a 16 px circle at `state.title_button` at rest too, hover or press on top, and a small x
+  inside it, Ion's `my-kde-button-close` (x from 5 to 11 on the 16 grid, 1.5 wide; its numbers are
+  `BUTTON_CLOSE_*` in `src/ion/sym_status_kit.py`, the one source). Each toolkit is reached its own
+  way: Union names Ion's icon (it draws the close icon over the whole button and ignores
+  `icon-size`); Konsole and JetBrains get SVGs drawn from the same numbers; GTK cannot swap an app's
+  icon from CSS, so it scales the app's own x to the same span (its line comes out thinner, about
+  1 px against 1.5). Konsole's room round the circle comes from the tab's margins: Qt sizes the
+  button from the application style and draws the picture inside its own margin. **Limits**: VS
+  Code's tab close has no themeable shape or resting fill; Dolphin's "+" (new tab) cannot be reached
+  in Union 6.8, whose tool buttons carry no parent context, so it stays a plain tool button.
 - Pills (fully round ends) only for the current desktop dot and things that read as one token.
 - Surfaces: windows square (since 2026-12-15; rounded before), popups 14 px, tooltips 10 px, the bar 12 px when it floated (on the edge since 2026-12-15).
 

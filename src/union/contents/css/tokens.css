@@ -43,6 +43,10 @@
 
     --mk-hover: modify-color({{fg}} set-alpha {{state_hover}});
     --mk-press: modify-color({{fg}} set-alpha {{state_press}});
+    /* a window button's rounded square, there at rest too; hover and press on top of it */
+    --mk-title-button: modify-color({{fg}} set-alpha {{state_title_button}});
+    --mk-title-button-hover: modify-color({{fg}} set-alpha {{state_title_button_hover}});
+    --mk-title-button-press: modify-color({{fg}} set-alpha {{state_title_button_press}});
     --mk-checked: modify-color({{fg}} set-alpha 0.09);
     --mk-ring: modify-color({{accent}} set-alpha {{state_focus}});
 

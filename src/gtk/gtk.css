@@ -102,7 +102,7 @@ button, entry, spinbutton, check, radio, switch, scale slider, notebook > header
 
 /* tabs float in the tab bar (option A of the Konsole tabs canvas, 2026-12-14, as Konsole and Union):
    the open one filled with the selection tint, no frame; the others muted text that fills on hover;
-   the close x faint until pointed at. The notebook keeps its frame: GTK draws the bar's line as
+   the close x in a faint circle (below). The notebook keeps its frame: GTK draws the bar's line as
    part of it */
 notebook > header tab {
     background-color: transparent;
@@ -123,11 +123,38 @@ notebook > header tab:checked {
     box-shadow: none;
     color: {{fg}};
 }
-notebook > header tab button {
-    color: {{faint}};
-}
-notebook > header tab button:hover {
+/* a tab's close: the window buttons' language (2026-12-21, the user: one standard in every tab
+   bar), a 16 px circle in the text colour at state.title_button, there at rest too, hover or press on
+   top. GTK cannot swap the app's icon from CSS, so its x is scaled to the span of Union's and
+   Konsole's (tab_close_scale, from Ion's my-kde-button-close); the image sits inside a box in GTK3,
+   hence "button image", not "button > image". The :not()s carry weight only: they outrank the flat,
+   image and raised button rules above (the header bar's too), which set corners and fills of their
+   own. libadwaita's tab bar alike. */
+notebook > header tab button:not(.titlebutton):not(.minimize):not(.maximize):not(.suggested-action),
+tabbar tab button.tab-close-button:not(.titlebutton):not(.minimize):not(.maximize):not(.suggested-action) {
+    min-width: 16px;
+    min-height: 16px;
+    padding: 0;
+    margin: 0;
+    border-radius: 999px;
+    border-color: transparent;
+    background-image: none;
+    box-shadow: none;
+    background-color: alpha({{fg}}, {{state_title_button}});
     color: {{fg}};
+}
+notebook > header tab button:not(.titlebutton):not(.minimize):not(.maximize):not(.suggested-action) image,
+tabbar tab button.tab-close-button:not(.titlebutton):not(.minimize):not(.maximize):not(.suggested-action) image {
+    -gtk-icon-transform: scale({{tab_close_scale}});
+}
+notebook > header tab button:not(.titlebutton):not(.minimize):not(.maximize):not(.suggested-action):hover,
+tabbar tab button.tab-close-button:not(.titlebutton):not(.minimize):not(.maximize):not(.suggested-action):hover {
+    background-color: alpha({{fg}}, {{state_title_button_hover}});
+    color: {{fg}};
+}
+notebook > header tab button:not(.titlebutton):not(.minimize):not(.maximize):not(.suggested-action):active,
+tabbar tab button.tab-close-button:not(.titlebutton):not(.minimize):not(.maximize):not(.suggested-action):active {
+    background-color: alpha({{fg}}, {{state_title_button_press}});
 }
 
 /* menus and popovers: the popup corner; their rows the small one */

@@ -36,23 +36,28 @@ core.load_all()
 THEMES = {"my-kde-ion": "graphite", "my-kde-ion-light": "porcelain"}
 FORBIDDEN = re.compile(r"<(filter|mask|clipPath|image|text|pattern|foreignObject|use|style(?! type=\"text/css\" id=\"current-color-scheme\"))\b")
 HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
+STROKE = re.compile(r'stroke="(?!none")[^"]*"')
 
 
 def index_theme(name, material):
     title = "My KDE Ion" + (" Light" if material == "porcelain" else "")
     # the tray's 22 px slot first: KDE takes the first folder that fits a size
     # (KDE looks for size x scale on a scaled screen: without the @2x/@3x folders a 22 at 1.5x found the
-    # full-box glyph at 44; they are links to the same folder, as in Breeze)
-    dirs = [("symbolic/22", 22, 22, 22, "Status", 1), ("symbolic/22@2x", 22, 22, 22, "Status", 2),
-            ("symbolic/22@3x", 22, 22, 22, "Status", 3), ("apps/32", 32, 8, 32, "Applications", 1),
+    # full-box glyph at 44; they are links to the same folder, as in Breeze). The slot is Fixed, exactly
+    # 22: as a Scalable 22..22 folder GTK took it for 22 to 44 px at scale 2 (GTK compares the unscaled
+    # size with MaxSize x Scale), so GTK3 apps on a 1.5x screen got 16 px icons as 22 px slots and
+    # every icon button grew by 6 px (2026-12-21, measured on a tab's close button)
+    dirs = [("symbolic/22", 22, None, None, "Status", 1), ("symbolic/22@2x", 22, None, None, "Status", 2),
+            ("symbolic/22@3x", 22, None, None, "Status", 3), ("apps/32", 32, 8, 32, "Applications", 1),
             ("apps/scalable", 128, 33, 512, "Applications", 1), ("symbolic", 16, 8, 512, "Status", 1)]
     for ctx, title in (("places", "Places"), ("mimetypes", "MimeTypes"), ("devices", "Devices"), ("categories", "Categories")):
         dirs[-1:-1] = [("%s/32" % ctx, 32, 8, 32, title, 1), ("%s/scalable" % ctx, 128, 33, 512, title, 1)]
     out = ["[Icon Theme]", "Name=%s" % title, "Comment=Ion, the icons of My KDE", "Inherits=hicolor",
            "Directories=%s" % ",".join(d[0] for d in dirs), ""]
     for d, size, lo, hi, ctx, scale in dirs:
-        out += ["[%s]" % d, "Size=%d" % size, "Scale=%d" % scale, "MinSize=%d" % lo, "MaxSize=%d" % hi, "Type=Scalable",
-                "Context=%s" % ctx, ""]
+        out += ["[%s]" % d, "Size=%d" % size, "Scale=%d" % scale]
+        out += ["Type=Fixed"] if lo is None else ["MinSize=%d" % lo, "MaxSize=%d" % hi, "Type=Scalable"]
+        out += ["Context=%s" % ctx, ""]
     return "\n".join(out)
 
 
@@ -178,8 +183,65 @@ def grounds_check():
     return errors
 
 
+def outline_check():
+    """outline.py against the geometry it stands for: a point nearer the stroke's centre line than half
+    its width less a hair must be inside the filled shape, one farther than half its width plus a hair
+    outside (by the nonzero rule); butt ends must not reach past the line's ends"""
+    import math
+    import outline
+    cases = [("M2 2 14 14M14 2 2 14", 1.5, "round"), ("M8 1a7 7 0 1 1 0 14a7 7 0 1 1 0 -14z", 2, "round"),
+             ("M5 3l5 5-5 5", 2, "round"), ("M2 13C2 4 14 12 14 3", 1.6, "round"),
+             ("M3 3h10v10H3z", 2.4, "butt"), ("M2 8h12", 2, "butt"), ("M8 8", 2, "round"),
+             ("M4 12a4 2 30 0 1 8 0", 1.2, "round"), ("M3 3q5 10 10 0t0 10", 1.4, "round")]
+    errors, eps = [], 0.03
+
+    def winding(px, py, polys):
+        w = 0
+        for poly in polys:
+            for (ax, ay), (bx, by) in zip(poly, poly[1:] + poly[:1]):
+                if ay <= py < by and (bx - ax) * (py - ay) - (px - ax) * (by - ay) > 0:
+                    w += 1
+                elif by <= py < ay and (bx - ax) * (py - ay) - (px - ax) * (by - ay) < 0:
+                    w -= 1
+        return w
+
+    def seg_dist(p, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ll = dx * dx + dy * dy
+        t = 0 if ll == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / ll))
+        return math.dist(p, (a[0] + t * dx, a[1] + t * dy)), t, ll
+
+    keep = outline.TOLERANCE
+    for d, width, cap in cases:
+        outline.TOLERANCE = 0.0005        # the reference centre line, far finer than the shape's
+        ref = outline.subpaths(d)
+        outline.TOLERANCE = keep
+        polys = [pts for pts, _ in outline.subpaths(outline.stroke_to_fill(d, width, cap))]
+        h, bad = width / 2, 0
+        for i in range(161):
+            for j in range(161):
+                p = (-1 + i * 0.1125, -1 + j * 0.1125)
+                best = float("inf")
+                for pts, closed in ref:
+                    segs = list(zip(pts, pts[1:])) + ([(pts[-1], pts[0])] if closed else [])
+                    if not segs:
+                        segs = [(pts[0], pts[0])]
+                    for k, (a, b) in enumerate(segs):
+                        dist, t, ll = seg_dist(p, a, b)
+                        open_end = cap == "butt" and not closed and ll and ((k == 0 and t == 0) or (k == len(segs) - 1 and t == 1))
+                        if open_end:
+                            continue    # past a butt end: only the side of the line counts
+                        best = min(best, dist)
+                inside = winding(p[0], p[1], polys) != 0
+                if (best < h - eps and not inside) or (best > h + eps and inside):
+                    bad += 1
+        if bad:
+            errors.append("outline.py: %s (width %s, %s caps) covers %d sample points wrongly" % (d, width, cap, bad))
+    return errors
+
+
 def check():
-    errors = grounds_check()
+    errors = grounds_check() + outline_check()
     seen = {}
     for table, kind in ((core.APPS, "app"), (core.SYMBOLIC, "symbolic"), (core.ITEMS, "item")):
         for key, v in table.items():
@@ -210,6 +272,9 @@ def check():
             h = HEX.search(body)
             if h:
                 errors.append("%s: fixed colour %s; use a colour scheme role (s.fill(d, 'highlight'))" % (what, h.group()))
+            st = STROKE.search(body)
+            if st:
+                errors.append("%s: a stroke (%s); GTK paints only fills of a symbolic icon (src/ion/outline.py)" % (what, st.group()))
     for f in sorted(os.listdir(core.HERE)):
         if f.endswith(".py"):
             for n, line in enumerate(open(os.path.join(core.HERE, f), encoding="utf-8"), 1):
