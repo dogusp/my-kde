@@ -20,7 +20,8 @@ Tested with PyCharm 2026.3, RustRover 2026.3 and VS Code 1.151 on Fedora 45; the
 Target: Fedora 45 KDE Plasma Edition (Plasma 6.8, Wayland). Every one of macOS's eight accent
 colours (blue, purple, pink, red, orange, yellow, green, graphite) comes as a theme of its own, dark
 and light: sixteen in System Settings › Global Theme, all installed. The first install applies dark
-blue; pick another there, or with `--accent=` and `--light`.
+blue; pick another there, with `--accent=` and `--light`, or with an accent swatch under System
+Settings › Colours & Themes › Colours, which switches to the nearest of the eight.
 
 | Dark | Light |
 | --- | --- |
@@ -81,7 +82,7 @@ logo inside Ion's one frame; the apps that take a colour theme get ours too.
 | Remote Desktop Manager | Ion icon |
 | Freelens | its own lens mark; a theme in our colours; its tray icon is a picture no theme reaches, so it shows on the bar as Freelens draws it |
 | Virtual Machine Manager | Ion icon |
-| Chrome, Firefox | Ion icons |
+| Chrome, Firefox | Ion icons; their own tab strip and toolbar, our round window buttons (Chrome through its GTK theme) |
 | Cloudflare One Client | Ion icon |
 | Grafana | its own mark, also for Grafana opened as an app from Chrome when its menu entry names the icon `grafana` (by name or by a file called `grafana.svg`) |
 
@@ -153,7 +154,7 @@ System Settings sets), Dark (switches to the light theme and back, every compone
 display's brightness (Settings › opens Display Configuration), the volume and the output (click its
 name for the list), what is playing, the clipboard's history (in place, searchable; Meta+V still
 opens it at the pointer), the phones KDE Connect pairs with and removable disks while one is plugged
-in. The tray's arrow is gone with it: Plasma shows the arrow only while the tray hides something, so
+in (the eject button makes a stick or card safe to remove, as Plasma's "Safely remove"). The tray's arrow is gone with it: Plasma shows the arrow only while the tray hides something, so
 the system items moved into the Control Center and the tray's passive extras (vault, weather,
 printers, input method, one-layout keyboard, dwell click) are off. The tray keeps the bell, the
 battery, the camera and Caps Lock (Plasma shows those two only while in use) and the apps' own
@@ -185,7 +186,7 @@ tray's settings (Entries) take it off again.
 | switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
 | dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files; the sidebar's style sheet (`~/.local/share/my-kde/dolphin/`), Dolphin's menu entry with it and a drop-in for `plasma-dolphin.service` |
 | jetbrains (JetBrains IDEs, if any has run) | generated | a theme plugin, `my-kde-theme.jar`, in each IDE's plugins folder |
-| apps (Freelens, Teams for Linux, KeePassXC, if present) | generated | `~/.local/share/my-kde/apps/`, Freelens' `themes/my-kde.yaml`, Teams' `themes/my-kde/`, one setting each in their own config |
+| apps (Freelens, Teams for Linux, KeePassXC, Firefox, Chrome, if present) | generated | `~/.local/share/my-kde/apps/`, Freelens' `themes/my-kde.yaml`, Teams' `themes/my-kde/`, Firefox's `chrome/userChrome.css` and `user.js` (a marked block each), one setting each in the others' own config |
 | follow (a theme switch in System Settings reaches every component) | `src/follow/` | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | lookandfeel (defaults, top bar layout, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.mykde.desktop/` |
 
@@ -246,6 +247,15 @@ if installed, the Flatpak too):
   comes as a pair: `NAME.png` for the dark bar and `NAME-light.png` beside it for the light one.
 - **KeePassXC** is set to its *Classic* theme, which draws with the system style, so it takes the
   application style and colours like any KDE app (its toolbar icons stay its own).
+- **Firefox** keeps its own tab strip and toolbar; its window buttons become the desktop's round
+  ones, through a marked block in each profile's `chrome/userChrome.css` and the `user.js` line
+  that lets Firefox read it. They show from Firefox's next start. Your own rules in those files
+  stay as they are.
+- **Google Chrome** and **Chromium** are switched to their GTK theme once per profile (Settings ›
+  Appearance › Theme › GTK), so they keep their own bars and draw the desktop's window buttons.
+  The browser writes its settings back when it quits, so this happens only while it is closed:
+  quit it and run `./install.sh apps`, or choose GTK there yourself. A theme from the Chrome Web
+  Store is left alone, and so is a choice you make later.
 - **Remote Desktop Manager** draws everything itself (Avalonia) and has no theme file: it stays
   in its own dark look with its own blue.
 
@@ -368,6 +378,8 @@ changed.
   `cp ~/.local/state/my-kde/plasma-org.kde.plasma.desktop-appletsrc.orig ~/.config/plasma-org.kde.plasma.desktop-appletsrc`
   then `systemctl --user restart plasma-plasmashell`.
 - Widget errors: `journalctl --user -u plasma-plasmashell -b | grep -i mykde`.
+- A theme switch in System Settings that did not reach every component: `journalctl --user -t my-kde-follow`
+  shows what the follower did; `./install.sh` applies everything again.
 - Locked out of a session: switch to a TTY with `Ctrl+Alt+F3`, log in,
   run `loginctl unlock-session <id>` (`loginctl list-sessions` shows the id).
 

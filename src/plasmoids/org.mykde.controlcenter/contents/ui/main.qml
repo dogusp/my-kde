@@ -29,6 +29,11 @@ PlasmoidItem {
     id: root
 
     preferredRepresentation: compactRepresentation
+    // The popup is made when the shell starts, not on the first click. Made on the click, its tiles
+    // filled in only after it showed (Plasma's modules answer late: 270 px tall at first, 363 a
+    // second later), and the window sometimes kept its first size, cutting off the lower rows
+    // (seen after a shell restart, 2026-12-21). Made early, it has settled before it is opened.
+    preloadFullRepresentation: true
     toolTipMainText: i18n("Control Center")
     toolTipSubText: ""
 

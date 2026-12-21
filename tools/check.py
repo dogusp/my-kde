@@ -19,6 +19,7 @@ What it checks:
 It cannot check how the theme looks: that needs Plasma (see README, "Development").
 """
 
+import base64
 import configparser
 import hashlib
 import json
@@ -367,6 +368,274 @@ def check_output():
                 cp.read_string(text)
         except Exception as e:  # noqa: BLE001 - any parse error is the finding
             fail("%s: does not parse: %s" % (name, e))
+
+
+def check_qml_tests():
+    """The QML tests in tools/qmltests (the Control Center's slider: a notch per wheel click or
+    arrow key, no tick marks). They need Plasma's QML modules, so they run where Plasma is installed
+    and are named as skipped elsewhere (CI), never passed silently."""
+    runner = shutil.which("qmltestrunner-qt6") or shutil.which("qmltestrunner")
+    probe = "/usr/lib64/qt6/qml/org/kde/plasma/components"
+    if not runner or not (os.path.isdir(probe) or os.path.isdir(probe.replace("lib64", "lib"))):
+        print("check: QML tests skipped (no qmltestrunner or Plasma's QML modules here)")
+        return
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    try:
+        r = subprocess.run([runner, "-input", os.path.join(ROOT, "tools", "qmltests")],
+                           capture_output=True, text=True, env=env, timeout=120)
+    except subprocess.TimeoutExpired:
+        fail("QML tests: qmltestrunner did not finish in 120 s")
+        return
+    out = r.stdout + r.stderr
+    if r.returncode != 0 or "Totals:" not in out:
+        bad = [l for l in out.splitlines() if l.startswith("FAIL") or "error" in l.lower()]
+        fail("QML tests failed: " + ("; ".join(bad[:5]) or "exit %d" % r.returncode))
+
+
+def check_control_center_preload():
+    """The Control Center's popup is made when the shell starts: made on the first click, its tiles
+    filled in after it showed and the popup sometimes kept its first, shorter size (2026-12-21)."""
+    main = os.path.join(ROOT, "src", "plasmoids", "org.mykde.controlcenter", "contents", "ui", "main.qml")
+    with open(main, encoding="utf-8") as f:
+        if not re.search(r"^\s*preloadFullRepresentation:\s*true\b", f.read(), re.M):
+            fail("org.mykde.controlcenter: main.qml must set preloadFullRepresentation: true "
+                 "(a popup made on the first click can keep its first, shorter size)")
+
+
+def check_dolphin_sidebar_width():
+    """dolphin.py's sidebar width against a window state written the way QMainWindow::saveState writes
+    it: widened once to space.sidebar_width, a wider one left alone, never twice, and --uninstall puts
+    back the width from before unless it was dragged since."""
+    import importlib.util
+    import struct
+    import tempfile
+    pal = json.load(open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8"))
+    want = pal["space"]["sidebar_width"]
+
+    def blob(width):
+        name = "placesDock".encode("utf-16-be")
+        return (struct.pack(">ii", 0xFF, 0) + b"\xfd" + struct.pack(">iiii", 1, 0, width, 800)
+                + b"\xfc\x02" + struct.pack(">i", 1) + b"\xfb" + struct.pack(">I", len(name)) + name + b"\x01")
+
+    saved = os.environ.get("XDG_STATE_HOME")
+    with tempfile.TemporaryDirectory() as t:
+        os.environ["XDG_STATE_HOME"] = t
+        try:
+            spec = importlib.util.spec_from_file_location("dolphin_t", os.path.join(ROOT, "src", "dolphin", "dolphin.py"))
+            d = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(d)
+        finally:
+            if saved is None:
+                os.environ.pop("XDG_STATE_HOME")
+            else:
+                os.environ["XDG_STATE_HOME"] = saved
+        d._running = lambda: False
+        layout = os.path.join(t, "layout.json")
+        with open(layout, "w") as f:
+            json.dump({"sidebar_width": want}, f)
+        d.__file__ = layout   # sidebar_width reads layout.json beside the module
+        for start, after in ((150, want), (want + 40, want + 40)):
+            state = os.path.join(t, "s%d" % start)
+            with open(d.STATE_RC, "w") as f:
+                f.write("[State]\nState=%s\n" % base64.b64encode(blob(start)).decode())
+            d.sidebar_width(state)
+            if d._area_width(0) != after:
+                fail("dolphin.py: a %d px sidebar became %s, not %d" % (start, d._area_width(0), after))
+            d._area_width(0, 300)          # dragged by the user: a second run leaves it
+            d.sidebar_width(state)
+            if d._area_width(0) != 300:
+                fail("dolphin.py: the sidebar width was written again over the user's")
+            d._area_width(0, after)
+            d._sidebar_width_back(state)
+            if d._area_width(0) != start:
+                fail("dolphin.py: --uninstall left the sidebar at %s, not %d" % (d._area_width(0), start))
+
+
+def check_close_icons():
+    """window-close is the x in its faint circle (Plasma's notifications, Kirigami's dialog headers
+    and Overview draw it on a flat button); window-close-symbolic and the other close names stay the
+    plain x, which GTK's title buttons and tab buttons draw their own circle round (2026-12-21)."""
+    top = os.path.join(BUILD, "icons")
+    themes = [t for t in sorted(os.listdir(top)) if os.path.isdir(os.path.join(top, t, "symbolic"))] if os.path.isdir(top) else []
+    if not themes:
+        fail("icons: no built icon theme with symbolic glyphs to check the close icons in")
+    seen = 0
+    for t in themes:
+        seen += os.path.exists(os.path.join(top, t, "symbolic", "window-close.svg"))
+        for name, round_ in (("window-close", True), ("window-close-symbolic", False), ("dialog-close", False),
+                             ("tab-close", False), ("tab-close-symbolic", False)):
+            f = os.path.join(top, t, "symbolic", name + ".svg")
+            if not os.path.exists(f):
+                continue
+            has = 'a8 8 0 1 0 16 0' in open(f, encoding="utf-8").read()
+            if has != round_:
+                fail("icons/%s: %s %s the faint circle" % (t, name, "lacks" if round_ else "has"))
+    if seen < 2:
+        fail("icons: window-close is in %d built icon theme(s), not both of Ion's" % seen)
+
+
+def check_accent_picker():
+    """src/follow/accent.py, which of our accents a pick in KDE's accent picker means: KDE's ten
+    swatches as decided (2026-12-21), every answer one of the palette's accents, greys to graphite,
+    other colours by hue, and no answer for what is not a colour."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("accent_t", os.path.join(ROOT, "src", "follow", "accent.py"))
+    a = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(a)
+    accents = json.load(open(os.path.join(ROOT, "palette", "my-kde.json"), encoding="utf-8"))["accents"]["colors"]
+    decided = {"#e93a9a": "pink", "#e93d58": "red", "#e9643a": "orange", "#e8cb2d": "yellow", "#3dd425": "green",
+               "#00d3b8": "green", "#3daee9": "blue", "#b875dc": "purple", "#926ee4": "purple", "#686b6f": "graphite"}
+    cases = dict(decided)
+    cases.update({"#787880": "graphite", "#ffffff": "graphite", "#1a40ff": "blue", "#30d158": "green", "#ff9230": "orange"})
+    cases.update({v["dark"]: n for n, v in accents.items()})   # each accent of ours means itself
+    for colour, want in cases.items():
+        got = a.nearest(colour, accents)
+        if got != want:
+            fail("accent.py: %s means %s, not %s" % (colour, got, want))
+    if a.parse("233,61,88") != "#e93d58" or a.parse("233,61,88,255") != "#e93d58" or a.parse("#E93D58") != "#e93d58":
+        fail("accent.py: KConfig's colour forms are not read")
+    for bad in ("", "nope", "300,0,0", "1,2", "#12345"):
+        if a.parse(bad) is not None:
+            fail("accent.py: %r read as a colour" % bad)
+
+
+def check_aurorae_strokes():
+    """Every drawn shape in the window buttons names a stroke that shows in neither renderer: KDE
+    copies them for GTK through Qt's SVG generator, which turned "no stroke" into a black one, and
+    every GTK3 app's (and Chrome's) window buttons got black glyphs on the dark title bar
+    (2026-12-21)."""
+    top = os.path.join(BUILD, "aurorae")
+    seen = 0
+    for theme in sorted(os.listdir(top)) if os.path.isdir(top) else []:
+        for kind in ("close", "minimize", "maximize", "restore"):
+            f = os.path.join(top, theme, kind + ".svg")
+            if not os.path.exists(f):
+                continue
+            seen += 1
+            for el in re.findall(r"<path\b[^>]*>", open(f, encoding="utf-8").read()):
+                if 'stroke-opacity="0"' not in el or not re.search(r'stroke-width="0?\.0\d*"', el):
+                    fail("aurorae/%s/%s.svg: a glyph path without its invisible stroke: %s" % (theme, kind, el[:80]))
+                    break
+    if not seen:
+        fail("aurorae: no window button SVGs built to check")
+
+
+def check_chrome_theme():
+    """apps.py's Chrome step on made-up profiles: GTK once per profile, a Chrome Web Store theme
+    left alone, a later choice of the user's kept, the value from before back on --uninstall, the
+    file's private mode (0600) kept, nothing written while the browser runs."""
+    import importlib.util
+    import tempfile
+    saved = os.environ.get("XDG_CONFIG_HOME")
+    with tempfile.TemporaryDirectory() as t:
+        os.environ["XDG_CONFIG_HOME"] = os.path.join(t, "conf")
+        try:
+            spec = importlib.util.spec_from_file_location("apps_t", os.path.join(ROOT, "src", "apps", "apps.py"))
+            a = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(a)
+        finally:
+            if saved is None:
+                os.environ.pop("XDG_CONFIG_HOME")
+            else:
+                os.environ["XDG_CONFIG_HOME"] = saved
+        a.out = lambda kind, text: None
+        state = os.path.join(t, "state")
+        plain = os.path.join(t, "conf", "google-chrome", "Default", "Preferences")
+        store = os.path.join(t, "conf", "google-chrome", "Profile 1", "Preferences")
+        for f, theme in ((plain, {"system_theme": 2}), (store, {"id": "x", "system_theme": 0})):
+            os.makedirs(os.path.dirname(f))
+            with open(f, "w") as h:
+                json.dump({"extensions": {"theme": theme}, "other": [1]}, h)
+            os.chmod(f, 0o600)
+        theme = lambda f: json.load(open(f))["extensions"]["theme"]
+        a.running = lambda n: True
+        a.chromium(state)
+        if theme(plain) != {"system_theme": 2}:
+            fail("apps.py: Chrome's settings were written while it ran")
+        a.running = lambda n: False
+        a.chromium(state)
+        if theme(plain) != {"system_theme": 1} or json.load(open(plain)).get("other") != [1]:
+            fail("apps.py: Chrome's profile did not get its GTK theme, or lost other settings")
+        if theme(store) != {"id": "x", "system_theme": 0}:
+            fail("apps.py: a Chrome Web Store theme was replaced")
+        if os.stat(plain).st_mode & 0o777 != 0o600:
+            fail("apps.py: Chrome's Preferences lost its private mode")
+        d = json.load(open(plain)); d["extensions"]["theme"]["system_theme"] = 0
+        json.dump(d, open(plain, "w"))
+        a.chromium(state)
+        if theme(plain)["system_theme"] != 0:
+            fail("apps.py: Chrome's theme was set again over the user's later choice")
+        d["extensions"]["theme"]["system_theme"] = 1
+        json.dump(d, open(plain, "w"))
+        a.restore(state)
+        if theme(plain) != {"system_theme": 2}:
+            fail("apps.py: --uninstall did not put Chrome's theme back (%s)" % theme(plain))
+
+
+def check_firefox_theme():
+    """apps.py's Firefox step on made-up profiles: the blocks go in once (a second run writes
+    nothing), the user's own userChrome.css rules stay, restore takes out only ours, removes the
+    files and folder it made, and the preference from prefs.js only where the user had not set it."""
+    import importlib.util
+    import io
+    import tempfile
+    from contextlib import redirect_stdout
+    css = os.path.join(BUILD, "apps", "firefox", "userChrome.css")
+    if not os.path.isfile(css):
+        fail("apps: build/apps/firefox/userChrome.css was not built")
+        return
+    text = open(css, encoding="utf-8").read()
+    if text.count("background-image") != 16 or "prefers-color-scheme: light" not in text:
+        fail("apps: Firefox's sheet lacks a glyph per button, focus state and variant")
+    saved = os.environ.get("XDG_CONFIG_HOME")
+    with tempfile.TemporaryDirectory() as t:
+        os.environ["XDG_CONFIG_HOME"] = os.path.join(t, "conf")
+        try:
+            spec = importlib.util.spec_from_file_location("apps_f", os.path.join(ROOT, "src", "apps", "apps.py"))
+            a = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(a)
+        finally:
+            if saved is None:
+                os.environ.pop("XDG_CONFIG_HOME")
+            else:
+                os.environ["XDG_CONFIG_HOME"] = saved
+        a.FIREFOXES = [os.path.join(t, "ff")]
+        a.running = lambda n: False
+        pref = 'user_pref("%s", true);\n' % a.FIREFOX_PREF
+        mine = "/* the user's own */\n#nav-bar { opacity: 1 }\n"
+        os.makedirs(os.path.join(t, "ff", "p1", "chrome"))
+        os.makedirs(os.path.join(t, "ff", "p2"))
+        with open(os.path.join(t, "ff", "profiles.ini"), "w") as f:
+            f.write("[Profile0]\nIsRelative=1\nPath=p1\n\n[Profile1]\nIsRelative=1\nPath=p2\n")
+        with open(os.path.join(t, "ff", "p1", "prefs.js"), "w") as f:
+            f.write("// prefs\n" + pref)                      # the user had turned it on
+        with open(os.path.join(t, "ff", "p1", "chrome", "userChrome.css"), "w") as f:
+            f.write(mine)
+        with open(os.path.join(t, "ff", "p2", "prefs.js"), "w") as f:
+            f.write("// prefs\n")
+        state = os.path.join(t, "state")
+        with redirect_stdout(io.StringIO()):
+            a.firefox(state, css)
+        p1 = open(os.path.join(t, "ff", "p1", "chrome", "userChrome.css")).read()
+        if not p1.startswith(mine) or a.CSS_BEGIN not in p1:
+            fail("apps.py: Firefox's userChrome.css block replaced the user's rules")
+        with redirect_stdout(io.StringIO()) as again:
+            a.firefox(state, css)
+        if again.getvalue():
+            fail("apps.py: a second Firefox run wrote again: %s" % again.getvalue().strip())
+        with open(os.path.join(t, "ff", "p2", "prefs.js"), "a") as f:
+            f.write(pref)                                      # what Firefox copies from user.js
+        with redirect_stdout(io.StringIO()):
+            a.restore(state)
+        if open(os.path.join(t, "ff", "p1", "chrome", "userChrome.css")).read() != mine:
+            fail("apps.py: restore did not leave the user's userChrome.css as it was")
+        if pref not in open(os.path.join(t, "ff", "p1", "prefs.js")).read():
+            fail("apps.py: restore took out a preference the user had set")
+        if pref in open(os.path.join(t, "ff", "p2", "prefs.js")).read():
+            fail("apps.py: restore left the preference it brought in")
+        for left in ("p1/user.js", "p2/user.js", "p2/chrome"):
+            if os.path.exists(os.path.join(t, "ff", left)):
+                fail("apps.py: restore left %s behind" % left)
 
 
 def check_plasma_widgets():
@@ -811,6 +1080,12 @@ def main():
     check_safe_write()
     check_install_tree()
     check_duplicate_keys()
+    check_qml_tests()
+    check_control_center_preload()
+    check_dolphin_sidebar_width()
+    check_accent_picker()
+    check_chrome_theme()
+    check_firefox_theme()
     first = build()
     if first is not None:
         second = build()
@@ -824,6 +1099,8 @@ def main():
         check_tab_close()
         check_icon_slots()
         check_symbolic_sheets()
+        check_close_icons()
+        check_aurorae_strokes()
         check_editor_comments()
         check_filled_buttons()
         check_selection_status()

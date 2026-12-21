@@ -82,7 +82,7 @@ Components and where they install (details in the skill):
 | Dolphin commander (settings and shortcuts; the sidebar's style sheet and how Dolphin starts with it) | `~/.config/dolphinrc`, `~/.local/share/dolphin/view_properties/global/`, `~/.local/share/kxmlgui5/dolphin/`, `~/.local/share/user-places.xbel`, `~/.local/state/dolphinstaterc`, `~/.local/share/my-kde/dolphin/`, `~/.local/share/applications/org.kde.dolphin.desktop`, `~/.config/systemd/user/plasma-dolphin.service.d/` |
 | Own plasmoids and KWin scripts/effects | via `kpackagetool6` |
 | JetBrains color theme (a plugin jar; only for IDEs that have run once, Flatpak too) | `~/.local/share/JetBrains/<IDE>/my-kde-theme.jar`, `laf.xml`, `colors.scheme.xml` and our line in `pluginUpdateSources.xml` in the IDE's `options/` |
-| Other apps (Freelens theme, Teams for Linux theme, KeePassXC in our colours on Breeze's style; each only if installed) | `~/.local/share/my-kde/apps/`, `~/.config/Freelens/themes/my-kde.yaml` + `lens-user-store.json`, Teams' `themes/my-kde/` + `config.json` (Flatpak too), `[GUI] ApplicationTheme` in `keepassxc.ini`, its menu entry with `-style breeze` in `~/.local/share/applications/` |
+| Other apps (Freelens theme, Teams for Linux theme, KeePassXC in our colours on Breeze's style, Firefox's and Chrome's window buttons; each only if installed) | `~/.local/share/my-kde/apps/`, `~/.config/Freelens/themes/my-kde.yaml` + `lens-user-store.json`, Teams' `themes/my-kde/` + `config.json` (Flatpak too), `[GUI] ApplicationTheme` in `keepassxc.ini`, its menu entry with `-style breeze` in `~/.local/share/applications/`, a marked block in each Firefox profile's `chrome/userChrome.css` and `user.js`, `extensions.theme.system_theme` in each Chrome or Chromium profile's `Preferences` |
 | Follower (a `systemd --user` path unit: a theme switch in System Settings reaches every component) | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
 | Login screen (root, `--system`): Plasma Login Manager, our installed files copied system-wide + greeter settings | `/usr/local/share/`, `/var/lib/plasmalogin/.config/`, `/etc/plasmalogin.conf` |
 
@@ -184,7 +184,13 @@ visible change of direction.
     graphite), each with Apple's dark and light value (`palette.accents.colors`). Ubuntu's ten are
     retired (`accents.retired`): install removes their files, and a remembered one falls back to
     blue. Yaru's icons still stand under Ion: each accent names the Yaru theme nearest it
-    (`accents.yaru`: pink on magenta, green on olive, graphite on sage).
+    (`accents.yaru`: pink on magenta, green on olive, graphite on sage). **System Settings' accent
+    swatches pick ours** (2026-12-21, the user, option A: "turn the pick into our accent"): KDE's
+    ten swatches map by a fixed table onto the eight (its pink-red is our pink, its red our red, its
+    orange our orange…), any other colour by OKLCH hue (grey under chroma 0.05 is graphite), and
+    "from the wallpaper" is graphite (Obsidian has no hue). The follower deletes `AccentColor`
+    and switches the global theme, so the icons, the bar and the apps follow; a guard stops after
+    three switches in a minute. Declined: leaving KDE's tint over our scheme (only Qt apps took it).
   - **Selection as macOS's**: a selected row is the accent darkened in OKLCH (chroma kept, as
     Apple does) until white reads on it (6.27:1 dark, 5.37:1 light: Apple's own selected-content
     blues), grey while its window is unfocused; selected text is a light tint of the accent (Apple's
@@ -384,6 +390,10 @@ visible change of direction.
   only; on every tab bar the theme draws): a small x in a faint 16 px circle, there at rest too, in
   Union, Konsole, GTK and libadwaita, and JetBrains. VS Code cannot take it (no themeable shape or
   resting fill), nor Dolphin's "+" (Union 6.8's tool buttons carry no parent context).
+  **A notification's close is the same** (2026-12-21, option A): Plasma draws it with the
+  `window-close` icon, so Ion's `window-close` is the x in its faint circle; the `-symbolic` name
+  apps put in their own buttons stays the plain x. A request for Plasma to draw such buttons from
+  the Plasma style is a separate, upstream job.
 - **The bar as macOS's menu bar** (2026-12-21, the user: "macOS has the clock at the right", and asked
   what macOS has where the clock was). The clock moved to the right end, after the tray; the middle
   is empty, as macOS's; the active app's menus stand after its name, Plasma's own Global Menu
@@ -408,7 +418,11 @@ visible change of direction.
   "that icon, it is great"). Night Light switches KWin's Night Light itself (Plasma's own button
   only pauses it, which does nothing while it is off, and it was off); Dark switches to the other
   theme of the pair, as Plasma's switch, and the follower takes every component along; Do Not
-  Disturb is Plasma's own, on until turned off. KDE Connect (the user pairs a phone) and removable
+  Disturb is Plasma's own, on until turned off. The popup is made when the shell starts
+  (`preloadFullRepresentation`, 2026-12-21: made on the first click, it could keep its first,
+  shorter size and cut off its lower rows, the user's screenshot). Its sliders move freely when
+  dragged and by 5 % a wheel notch or arrow key (`NotchSlider.qml`; a step size drew Plasma's tick
+  marks under them). KDE Connect (the user pairs a phone) and removable
   disks became rows of the popup, as their tray widgets went. Klipper (the clipboard's history,
   Meta+V) runs only inside plasmashell while an object of its private QML module holds it; the
   tray's clipboard widget did, so the Control Center holds one now (`Klipper.qml`): taking the
@@ -429,6 +443,14 @@ visible change of direction.
   neither (Cloudflare WARP's Ayatana icon has only a D-Bus menu, which only the tray can draw) is
   put in `shownItems` for good, where its menu opens. Declined: listing them without hiding (the
   arrow stays).
+- **The browsers keep their own bars, the buttons are ours** (2026-12-21, the user, option A of
+  three; declined: the browsers left alone, their bars restyled too). Firefox and Chrome keep
+  their tab strips and toolbars but draw their window buttons as every title bar's. Firefox:
+  a marked block in each profile's `chrome/userChrome.css`, generated from the palette and the
+  decoration's sizes with KWin's own glyphs (Firefox drew the GTK icons twice too large), and
+  the `user.js` line that lets it load. Chrome and Chromium: their GTK theme
+  (`extensions.theme.system_theme` 1) once per profile, only while closed, never over a store
+  theme, so they draw our GTK layer's buttons. Both are taken back by `--uninstall`.
 - **Electron apps keep their menus in their windows** (2026-12-21, the user, option A of three:
   VS Code had no File and Edit). With the Global Menu on the bar, Electron on Wayland took its menu
   out of the window and sent it under an id Plasma cannot match (electron/electron#34335; fix pending
@@ -513,7 +535,11 @@ visible change of direction.
   starts with one from its menu entry and its D-Bus service. A workaround: KIO draws the rows at
   compiled offsets (icon 4 px, text 4 px after it, headings 6 px); the permanent fix is a KIO
   change, a separate job. GNOME's numbers for the record: rows 6 px in, 36 px tall, icon 14 px
-  from the edge, 8 px to the text, headings 12 px in.
+  from the edge, 8 px to the text, headings 12 px in. **It opens 229 px wide** (2026-12-21, the
+  user, with a screenshot of the width they had dragged it to: "make this the default";
+  `space.sidebar_width`): written once into Dolphin's window state (`dolphinstaterc`), so a width
+  dragged later stays. The file dialog's places list draws 16 px icons (the same day, option A,
+  once: KIO grew them with the dialog and cut the names off).
 - **Dolphin is a developer's commander** (2026-12-11, the user picked every option): two panes (since
   2026-12-14 one until asked for: the toolbar's split button or F3, the user's pick), details
   in the monospace font (Geist Mono, kept after seeing it against Inter; Ubuntu Sans Mono since 2026-12-14) with size, modified and permissions, dot files shown, git state (`dolphin-plugins`,

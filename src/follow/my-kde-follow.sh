@@ -38,6 +38,49 @@ accent="${rest:-$DEFAULT_ACCENT}"
 pkg="$NAME"; [[ "$variant" == light ]] && pkg+="-light"; [[ -n "$rest" ]] && pkg+="-$rest"
 grep -q "^$pkg"$'\t' "$HERE/names.tsv" || exit 0
 qdbus="$(command -v qdbus6 || command -v qdbus-qt6 || command -v qdbus)"
+
+# KDE's accent picker (System Settings > Colours: a swatch, any colour, or the wallpaper's) writes
+# [General] AccentColor and tints our colour scheme with it, while the rest of the theme keeps its
+# accent. The pick becomes the accent of ours it means (accent.py), as a theme switch; the key goes,
+# so our scheme is drawn untinted (2026-12-21, the user's choice). "From the wallpaper" stays on:
+# the shell writes its colour again when the wallpaper changes, and at every start. So a pick that
+# means the accent already in use only puts the untinted scheme back, with no shell restart (the
+# shell's own rewrite after a switch ends there), and a fourth switch within a minute is logged and
+# left alone: a switch takes some 25 s, so only a loop makes that many (a package that would not
+# apply, say, switching back and forth with the shell's every start).
+pick="$(kreadconfig6 --file kdeglobals --group General --key AccentColor)"
+if [[ -n "$pick" ]]; then
+    kwriteconfig6 --notify --file kdeglobals --group General --key AccentColor --delete
+    name="$(python3 "$HERE/accent.py" "$pick" 2>/dev/null)" || name=""
+    [[ -z "$name" ]] && log "accent picker: $pick is not a colour accent.py reads; left alone"
+    if [[ -n "$name" && "$name" == "$accent" && ! -e "$STATE/foreign" ]]; then
+        log "accent picker: $pick is $name, the accent in use: the untinted scheme back"
+        plasma-apply-colorscheme BreezeDark >/dev/null 2>&1
+        plasma-apply-colorscheme "$pkg" >/dev/null 2>&1
+        exit 0
+    elif [[ -n "$name" ]]; then
+        now_s="$(date +%s)"
+        recent="$(awk -v t="$now_s" '$1 > t - 60' "$STATE/accent-switches" 2>/dev/null | wc -l)"
+        if (( recent >= 3 )); then
+            log "accent picker: $pick ignored, a fourth switch within a minute (a loop?)"
+            plasma-apply-colorscheme BreezeDark >/dev/null 2>&1     # KDE's tint off all the same
+            plasma-apply-colorscheme "$pkg" >/dev/null 2>&1
+            exit 0
+        fi
+        { awk -v t="$now_s" '$1 > t - 60' "$STATE/accent-switches" 2>/dev/null; echo "$now_s"; } > "$STATE/accent-switches.new"
+        mv -f "$STATE/accent-switches.new" "$STATE/accent-switches"
+        target="$LNF"; [[ "$variant" == light ]] && target+=".light"; [[ "$name" != "$DEFAULT_ACCENT" ]] && target+=".$name"
+        log "accent picker: $pick is $name: switching to $target"
+        # -a applies the package's defaults only; never --resetLayout (the user's panels)
+        plasma-apply-lookandfeel -a "$target" >/dev/null 2>&1 || log "plasma-apply-lookandfeel did not take $target"
+        lnf="$target"; accent="$name"
+        rest="${lnf#"$LNF"}"; rest="${rest#.}"; [[ "$rest" == light ]] && rest=""; rest="${rest#light.}"
+        pkg="$NAME"; [[ "$variant" == light ]] && pkg+="-light"; [[ -n "$rest" ]] && pkg+="-$rest"
+        grep -q "^$pkg"$'\t' "$HERE/names.tsv" || { log "no package $pkg"; exit 0; }
+        : > "$STATE/foreign"   # forces the full run below, as a switch from elsewhere does
+    fi
+fi
+
 [[ ! -e "$STATE/foreign" && "$(cat "$STATE/variant" 2>/dev/null)" == "$variant" && "$(cat "$STATE/accent" 2>/dev/null)" == "$accent" ]] && exit 0
 # The state is written only once everything below is done: written first (as before), a run cut
 # short (a logout, a crash) left it saying "applied" and every later switch exited early, with the
@@ -47,6 +90,11 @@ log "switching to $pkg"
 sleep 2                              # let the page finish writing its own settings first
 
 w() { kwriteconfig6 --notify --file "$1" --group "$2" --key "$3" "$4"; }
+# Plasma's own light/dark switch goes between the two packages of the accent now in use: install.sh
+# sets the pair, and a switch to another accent here (the Global Theme page, the accent picker)
+# left it on the old accent's
+w kdeglobals KDE DefaultDarkLookAndFeel "$LNF${rest:+.$rest}"
+w kdeglobals KDE DefaultLightLookAndFeel "$LNF.light${rest:+.$rest}"
 shown="$(awk -F'\t' -v id="$pkg" '$1 == id { print $2 }' "$HERE/names.tsv")"
 
 # application style (Union), when it is the one in use: before the colour scheme, because running

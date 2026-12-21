@@ -579,6 +579,36 @@ All items here are **(verify)** until checked on the machine.
 - **GTK draws a symbolic SVG's style sheet as written** for every name it does not recolour (all
   but `*-symbolic`): a light icon theme whose glyphs name the dark text colour is nearly invisible
   in GTK and Electron apps, while KDE (which recolours by `ColorScheme-*`) looks right.
+- **A plasmoid's popup made on the first click can keep its first size.** Content that grows after
+  the popup is shown (Loaders, models filling) was cut off at the bottom now and then; set
+  `preloadFullRepresentation: true` on the `PlasmoidItem` so the full representation is made at
+  shell start and has settled before it opens (desktopcontainment does the same).
+- **PC3.Slider draws tick marks** whenever `0 < (to - from) / stepSize <= 20`; for a stepped wheel
+  without marks keep `stepSize` 1 (or 0) and handle the wheel and keys yourself.
+- **Dolphin's window state** is `[State] State=` in `~/.local/state/dolphinstaterc`, base64 of
+  `QMainWindow::saveState()`: int `0xff`, int version, uchar `0xfd`, int area count, then per area
+  an int position (0 = left) and a QSize (two big-endian ints). The left dock area's width is the
+  places panel's; Qt honours it at the next start. Write it only while Dolphin is closed.
+- **The accent swatches** (System Settings › Colours) write `[General] AccentColor=r,g,b` in
+  `kdeglobals`; "from the wallpaper" is `accentColorFromWallpaper=true`, and the shell then writes
+  the wallpaper's colour into `AccentColor` at the flag change and at every start (127,127,127 for a
+  grey wallpaper). The swatches are fixed in `kcm_colors`: `#e93a9a #e93d58 #e9643a #e8cb2d
+  #3dd425 #00d3b8 #3daee9 #b875dc #926ee4 #686b6f`.
+- **KDE's GTK window buttons** (`~/.config/gtk-{3,4}.0/assets/*.svg`, made by kde-gtk-config from
+  the Aurorae theme) go through QtSvg and Qt's SVG generator: a shape that names no stroke comes out
+  with a black 1 px one, and a stroke's opacity is dropped. Give every glyph path a stroke in its own
+  colour, `stroke-opacity="0"` and a tiny width. Chrome in its GTK mode draws these assets too.
+- **Firefox's window buttons** (Linux, 14x and later) are its own: `.titlebar-button >
+  .toolbarbutton-icon`, round, `-moz-symbolic-icon(window-*-symbolic)`, sized by
+  `--titlebar-button-size` / `-spacing` / `-end-spacing` on `.titlebar-buttonbox`, with a Breeze
+  branch (`-moz-gtk-theme-family: breeze`) that inverts on hover. `userChrome.css` is a user sheet:
+  `!important` on everything. A `data:` SVG takes no `context-stroke` there (only chrome:// images
+  do), so colour glyphs in the SVG itself; `prefers-color-scheme` follows Firefox's toolbar scheme.
+- **Chrome's GTK mode** is `extensions.theme.system_theme` in each profile's `Preferences` (0
+  classic, 1 GTK, 2 Qt, the default under KDE); no MAC protects it. Chrome rewrites the file when it
+  quits, so edit it only while closed. The line under its toolbar in GTK mode is a frame's border
+  colour (`frame > border`). At 150 % it leaves a one-pixel row under the toolbar uncovered in
+  every mode, where the wallpaper shows: not a theme colour.
 - **A change made while a path unit's service runs may go unseen** (not verified; the follower
   assumes it): a script triggered by one looks again at the end for a change it missed.
 

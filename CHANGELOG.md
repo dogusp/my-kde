@@ -6,7 +6,28 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-21
+
+### Added
+
+- Firefox and Google Chrome (or Chromium) draw their window buttons as every other title bar: round,
+  with KWin's glyphs, in the palette's fills. Both keep their own tab strip and toolbar. Firefox
+  gets a block in each profile's `chrome/userChrome.css` and the line in `user.js` that lets it
+  load (from its next start); Chrome is switched to its GTK theme once per profile, while it is
+  closed, never over a Chrome Web Store theme. `--uninstall` takes both back.
+- Picking an accent in System Settings' Colours page switches to the theme's own accent nearest
+  it (KDE's swatches map onto macOS's eight; "from the wallpaper" picks graphite), instead of
+  tinting the colour scheme with a colour the icons, the bar and the apps never followed.
+
 ### Changed
+
+- Dolphin's places sidebar opens 229 px wide, so the names and the disks' bars fit; a width
+  dragged later stays.
+- The file dialog's places list draws its icons at 16 px, once (they grew with the dialog and cut
+  the names off); a size chosen later stays.
+- A notification's close button is an x in a faint circle, as a tab's close (Plasma draws it with
+  the `window-close` icon); `window-close-symbolic`, which apps put in their own buttons, stays the
+  plain x.
 
 - Code comments are drawn in the muted text colour in Kate, VS Code, JetBrains IDEs and Freelens
   (4.5:1 or more); in the faint one they read 2.2 to 2.9:1.
@@ -26,6 +47,14 @@ All notable changes to this project are written down here. The format follows
   happened, or the error.
 - The volume and brightness sliders move by 5 % on a wheel notch or an arrow key; they did not
   move at all.
+- The Control Center opened after a shell restart could keep its first, shorter size and cut off
+  its lower rows: the popup is now made when the shell starts, so its tiles have settled before it
+  opens.
+- GTK 3 apps' window buttons (and Chrome's in its GTK mode) had a black edge round a thin glyph,
+  black altogether on the dark title bar: KDE copies them from the window decoration through Qt's
+  SVG generator, which wrote a shape with no stroke as one with a black stroke.
+- After a theme switch System Settings' Global Theme page could offer Breeze for the other
+  variant: the dark/light pair it switches between now names ours.
 - An install, an uninstall or a theme switch that stopped half-way could leave the desktop with no
   bar: the shell is now stopped and started in one guarded place and always started again, and
   every start clears systemd's limit of three starts a minute, which a quick run of switches hit.

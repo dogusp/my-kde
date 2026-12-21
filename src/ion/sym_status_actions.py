@@ -5,7 +5,7 @@ Line glyphs: strokes 1.6 with round ends, the whole 16 box on the long side. A f
 the window buttons, add and remove) keeps one frame so its members stand the same size side by side.
 """
 
-from core import symbolic
+from core import PALETTE, symbolic
 from sym_status_kit import BUTTON_CLOSE_WIDTH, BUTTON_CLOSE_X, TRASH, body, box, circle, cross, ev, line, polar, pt, rr
 
 # --- arrows: up, down, next, previous; frame 14.4 x 16 (or 16 x 14.4)
@@ -46,10 +46,22 @@ for _key, _rot in (("arrow-up", 0), ("arrow-right", 90), ("arrow-down", 180), ("
 
 
 # --- window buttons: one frame, the glyph's own weight
-@symbolic("window-close", ["window-close", "dialog-close", "tab-close", "edit-delete-remove", "dialog-cancel"], group="actions")
+@symbolic("window-close", ["window-close-symbolic", "dialog-close", "tab-close", "edit-delete-remove", "dialog-cancel"],
+          group="actions")
 def close(s):
     box(s, 0, 0, 16, 16)
     line(s, "M1 1 15 15M15 1 1 15")
+
+
+# window-close alone is the small x in its faint circle, as the title bar's close (state.title_button,
+# 2026-12-21, the user's pick): Plasma's notifications, Kirigami's dialog headers and Overview's
+# window thumbnails draw it on a flat button, so the circle is the icon's own. window-close-symbolic
+# stays the plain x above: GTK's and libadwaita's title buttons draw their own circle round it.
+@symbolic("window-close-round", ["window-close"], group="actions")
+def close_round(s):
+    box(s, 0, 0, 16, 16)
+    ev(s, "M0 8a8 8 0 1 0 16 0a8 8 0 1 0-16 0z", opacity=PALETTE["state"]["title_button"])
+    line(s, BUTTON_CLOSE_X, width=BUTTON_CLOSE_WIDTH)
 
 
 # the x inside a small round button (a tab's close, 2026-12-21): Union 6.8 draws the close icon over

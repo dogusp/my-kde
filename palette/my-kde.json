@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "macOS's colours, dark and light, with our own icons and Ubuntu's font. Built for long days.",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -164,6 +164,8 @@
     "gutter": 10,
     "sidebar_comment": "Dolphin's places sidebar stands this far in from its left and right edges, as GNOME's Files (libadwaita's menu margin, 6 px; 2026-12-21, the user). KIO draws the rows themselves at compiled offsets, so this moves the whole list (a Qt style sheet Dolphin starts with).",
     "sidebar": 6,
+    "sidebar_width_comment": "Dolphin's places sidebar opens this wide, logical px (2026-12-21, the user: as wide as they dragged it, 229 px, so the names and the disks' bars fit). Written once into Dolphin's window state: a width dragged later stays.",
+    "sidebar_width": 229,
     "tolerance": 4
   },
   "panel": {

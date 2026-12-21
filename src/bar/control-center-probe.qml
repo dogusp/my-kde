@@ -8,6 +8,7 @@ QtObject {
         const dir = Qt.application.arguments[Qt.application.arguments.length - 1];
         const files = ["main.qml", "NetworkTile.qml", "QuickTiles.qml", "DisplayTile.qml", "SoundTile.qml", "SoundPage.qml",
                        "NowPlaying.qml", "WifiPage.qml", "MoreTile.qml", "Phones.qml", "Disks.qml", "Klipper.qml", "ClipboardPage.qml",
+                       "NotchSlider.qml",
                        "Background.qml"];
         let bad = 0;
         for (const f of files) {

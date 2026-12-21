@@ -4310,6 +4310,15 @@
   ],
   "digest": "f24bfa9d9e9c5ae0"
  },
+ "window-close-round": {
+  "box": [
+   0.0,
+   0.0,
+   16.0,
+   16.0
+  ],
+  "digest": "606d21636cd84be8"
+ },
  "window-duplicate": {
   "box": [
    0.0,

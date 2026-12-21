@@ -61,6 +61,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -191,6 +192,7 @@ def restore(state):
         _toolbar_back(state)
     if os.path.exists(os.path.join(d, "places-closed")):
         _dock("placesDock", True)
+    _sidebar_width_back(state)
     _viewprops_back(state)
     if os.path.exists(UI_RC):
         if vals["ui"] is None:
@@ -486,6 +488,65 @@ def _dock(name, shown):
     return True
 
 
+def _area_width(area, width=None):
+    """The width of a dock area (0 left, 1 right) in the saved window state, set to WIDTH when given.
+    QMainWindow::saveState writes an int marker 0xff and an int version, then the dock areas
+    (QDockAreaLayout::saveState): a uchar marker 0xfd, an int count, and for each area in use its
+    position as an int and its size as two ints, width first. Only the first area is read: areas are
+    written in position order, so the left one, when there is one, comes first. Returns the width
+    there (before any change), None when the state holds no such area."""
+    if not os.path.exists(STATE_RC):
+        return None
+    text = open(STATE_RC, encoding="utf-8", newline="").read()
+    m = re.search(r"^State=(\S+)$", text, re.M)
+    if not m:
+        return None
+    data = bytearray(base64.b64decode(m.group(1)))
+    if len(data) < 25 or data[0:4] != b"\0\0\0\xff" or data[8] != 0xFD:
+        return None
+    count, pos, old = struct.unpack(">iii", data[9:21])
+    if count < 1 or pos != area:
+        return None
+    if width is not None and width != old:
+        data[17:21] = struct.pack(">i", width)
+        text = text[:m.start(1)] + base64.b64encode(bytes(data)).decode() + text[m.end(1):]
+        write_text(STATE_RC, text, newline="")
+    return old
+
+
+def sidebar_width(state):
+    """Open the places sidebar as wide as space.sidebar_width (layout.json beside this file), once:
+    Dolphin keeps the width a user drags in the same state, and that stays. Not while Dolphin runs
+    ('later': it writes its state back), and nothing when the sidebar is already at least as wide."""
+    flag = os.path.join(state, "dolphin", "places-width")
+    if os.path.exists(flag) or not os.path.exists(STATE_RC):
+        return False
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "layout.json"), encoding="utf-8") as f:
+        width = json.load(f)["sidebar_width"]
+    old = _area_width(0)
+    changed = old is not None and old < width
+    if changed:
+        if _running():
+            return "later"
+        _area_width(0, width)
+    os.makedirs(os.path.dirname(flag), exist_ok=True)
+    with open(flag, "w") as f:
+        # the width before ours, for --uninstall; empty when nothing was changed
+        f.write("%d %d\n" % (old, width) if changed else "")
+    return changed
+
+
+def _sidebar_width_back(state):
+    """--uninstall: the sidebar's width from before, unless it was dragged since (Dolphin not running)."""
+    flag = os.path.join(state, "dolphin", "places-width")
+    try:
+        old, ours = (int(v) for v in open(flag).read().split())
+    except (OSError, ValueError):
+        return
+    if not _running() and _area_width(0) == ours:
+        _area_width(0, old)
+
+
 def _running():
     try:
         return subprocess.run(["pgrep", "-x", "dolphin"], stdout=subprocess.DEVNULL).returncode == 0
@@ -629,7 +690,8 @@ def main():
     # shortcuts first: prime() needs the ui.rc stub for Dolphin to turn into a full copy
     for n, f in (("shortcuts", shortcuts), ("places", lambda: places(state)), ("first start", prime),
                  ("toolbar", lambda: toolbar(state)),
-                 ("panel", lambda: panel(state)), ("views", lambda: viewprops(state))):
+                 ("panel", lambda: panel(state)), ("sidebar width", lambda: sidebar_width(state)),
+                 ("views", lambda: viewprops(state))):
         r = f()
         if r == "later":
             done.append("places panel waits: quit Dolphin and run again")

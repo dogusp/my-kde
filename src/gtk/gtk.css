@@ -11,6 +11,13 @@
 separator {
     background: transparent;
 }
+/* the frame's edge by name too: Chrome in its GTK mode draws the line under its toolbar in a
+   frame's border colour, read from a style context it builds itself, which the rule above does
+   not reach (Breeze's border grey, 2026-12-21). The dark hairline that can remain there at 150 %
+   is Chrome's own: a pixel row it leaves uncovered, in its Qt and classic modes too */
+frame > border {
+    border-color: transparent;
+}
 headerbar, .titlebar {
     box-shadow: none;
 }

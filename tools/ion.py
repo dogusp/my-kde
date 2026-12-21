@@ -98,10 +98,22 @@ def build(out):
         for key, g in sorted(core.SYMBOLIC.items()):
             v = VARIANT_OF[material]
             svg, slot = core.sym_svg(key, variant=v), core.sym_svg_slot(key, variant=v)
-            for n in g["names"]:
-                for nn in (n, n + "-symbolic") if not n.endswith("-symbolic") else (n,):
-                    open(os.path.join(base, "symbolic", nn + ".svg"), "w").write(svg)
-                    open(os.path.join(base, "symbolic", "22", nn + ".svg"), "w").write(slot)
+            for nn in sym_file_names(g["names"]):
+                open(os.path.join(base, "symbolic", nn + ".svg"), "w").write(svg)
+                open(os.path.join(base, "symbolic", "22", nn + ".svg"), "w").write(slot)
+    return out
+
+
+def sym_file_names(names):
+    """the files a symbolic drawing is written as: each of its names and the name's -symbolic twin,
+    but a twin another drawing names itself is that drawing's (window-close-symbolic is the plain x,
+    window-close the x in its circle), whatever order the drawings are written in"""
+    named = {n for g in core.SYMBOLIC.values() for n in g["names"]}
+    out = []
+    for n in names:
+        out.append(n)
+        if not n.endswith("-symbolic") and n + "-symbolic" not in named:
+            out.append(n + "-symbolic")
     return out
 
 
@@ -132,12 +144,11 @@ def build_accent(out, accent, variant="dark"):
         if "ColorScheme-ActiveText" not in svg.split("</style>", 1)[1]:
             continue
         svg, slot = bake_accent(svg, accent), bake_accent(core.sym_svg_slot(key, variant=variant), accent)
-        for name in g["names"]:
-            for nn in (name, name + "-symbolic") if not name.endswith("-symbolic") else (name,):
-                with open(os.path.join(d, nn + ".svg"), "w") as f:
-                    f.write(svg)
-                with open(os.path.join(d, "22", nn + ".svg"), "w") as f:
-                    f.write(slot)
+        for nn in sym_file_names(g["names"]):
+            with open(os.path.join(d, nn + ".svg"), "w") as f:
+                f.write(svg)
+            with open(os.path.join(d, "22", nn + ".svg"), "w") as f:
+                f.write(slot)
         n += 1
     return n
 

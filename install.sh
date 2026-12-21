@@ -1163,6 +1163,17 @@ c_settings() {
     fi
     # the command palette is KRunner (Alt+Space), centred on screen rather than hanging from the top edge
     setcfg krunnerrc General FreeFloating "true" "false"
+    # The file dialog's places at 16 px, as Dolphin's sidebar and GNOME's: KIO grows their icons with
+    # the panel's width by default and cut the names short (2026-12-21, the user's pick). Chosen once
+    # (KIO writes these keys itself when the panel's icon size is changed from its menu): a size
+    # picked there later stays, and --uninstall puts back what was there before.
+    if [[ ! -e "$STATE/file-dialog-places" ]]; then
+        if [[ -z "$(kreadconfig6 --file kdeglobals --group "KFileDialog Settings" --key "Places Icons Static Size")" ]]; then
+            setcfg kdeglobals "KFileDialog Settings" "Places Icons Auto-resize" "false" "true"
+            setcfg kdeglobals "KFileDialog Settings" "Places Icons Static Size" "16"
+        fi
+        (( DRY_RUN )) || : > "$STATE/file-dialog-places"
+    fi
     if (( CHANGED )); then
         kwin_reconfigure
         kwin_reconfigure_effect overview

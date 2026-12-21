@@ -111,6 +111,13 @@ Rules that follow from the table:
   button from the application style and draws the picture inside its own margin. **Limits**: VS
   Code's tab close has no themeable shape or resting fill; Dolphin's "+" (new tab) cannot be reached
   in Union 6.8, whose tool buttons carry no parent context, so it stays a plain tool button.
+  A notification's close takes the same circle through the icon: Plasma draws it with
+  `window-close`, so Ion's `window-close` is the x in its circle (`window-close-round`), while
+  `window-close-symbolic`, which apps put in their own buttons, stays the plain x.
+- **The browsers' window buttons** (2026-12-21): Firefox and Chrome keep their own tab strips and
+  toolbars; their window buttons are the title bar's 24 px circles, 3 px apart, KWin's glyphs.
+  Firefox from a generated `userChrome.css` (fills mixed from its own text colour, glyphs in the
+  palette's per Firefox's scheme and focus); Chrome from its GTK theme, so from our GTK layer.
 - Pills (fully round ends) only for the current desktop dot and things that read as one token.
 - Surfaces: windows square (since 2026-12-15; rounded before), popups 10 px, tooltips 6 px, the bar 12 px when it floated (on the edge since 2026-12-15).
 
@@ -218,7 +225,8 @@ Accept these unless the user asks otherwise. Each was probed.
   icon 4 px from the row's edge, the text 4 px after it, a section heading 6 px in; the row height
   comes from the style. What moves: the icon slot (22 px puts Ion's 16 px glyph 3 px inside it), and
   the whole view, by a Qt style sheet Dolphin starts with (`space.sidebar`, 6 px, a workaround the
-  user approved on 2026-12-21; the fix belongs in KIO). The section headings (Places, Remote,
+  user approved on 2026-12-21; the fix belongs in KIO). The panel opens `space.sidebar_width`
+  (229 px) wide, written once into Dolphin's window state. The section headings (Places, Remote,
   Recent, Devices) cannot go. The disks' icons come from Solid with emblems, not from the places
   file, so they stay Ion's drive icons. Dolphin names the trash `user-trash`/`user-trash-full`
   whatever the places file says (`dolphinplacesmodelsingleton.cpp`): Ion draws those names as the
