@@ -31,6 +31,14 @@ All notable changes to this project are written down here. The format follows
   own menu bar in the theme's colours (`window.menuStyle`). `--doctor` checks both.
 - X11 apps kept a pointer theme that no longer existed: Plasma writes the pointer for Xwayland only
   as Xwayland starts. Install hands it the chosen pointer on every run, and `--doctor` checks it.
+- The cuts in 70 symbolic icons (the room round a badge, the gap that frees a slash, the mark through
+  Bluetooth's capsule) were shapes in the window's colour: on the glass bar or in a view they showed
+  as patches, and in GTK apps, which paint a symbolic icon in one colour, they vanished into the
+  body. They are real holes now, taken out of the drawing when the icon is written, so every
+  ground shows through them, in KDE and GTK alike.
+- GTK apps drew Ion's status colours (a green battery, a red error, a yellow warning) in the text
+  colour; status parts now carry GTK's own classes too. The accent stays the text colour in GTK,
+  which has no class for it.
 - Konsole drew its tab's close a quarter smaller than asked: a margin on the button shrank its
   picture. The room round it comes from the tab now.
 

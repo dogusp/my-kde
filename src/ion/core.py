@@ -39,7 +39,9 @@ Register drawings with @app / @symbolic; each names the icon names it answers fo
 import hashlib
 import json
 import os
+import re
 
+from knockout import knock_out
 from outline import fill_strokes
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -230,6 +232,11 @@ class AppDoc(Doc):
 
 SYM_CLASSES = {"text": "ColorScheme-Text", "highlight": "ColorScheme-ActiveText", "positive": "ColorScheme-PositiveText",
                "neutral": "ColorScheme-NeutralText", "negative": "ColorScheme-NegativeText", "background": "ColorScheme-Background"}
+# GTK colours a symbolic icon's part only by these three classes, the rest in the text colour (its
+# symbolic loader, GTK 3 and 4); KDE goes by ColorScheme-*. A status part carries both. The accent
+# has no GTK class: there it is drawn in the text colour.
+GTK_CLASSES = {"ColorScheme-PositiveText": "success", "ColorScheme-NeutralText": "warning", "ColorScheme-NegativeText": "error"}
+_GTK_CLASS = re.compile(r'class="(%s)"' % "|".join(GTK_CLASSES))
 
 
 class SymDoc(Doc):
@@ -241,7 +248,9 @@ class SymDoc(Doc):
     def body_(self, d, role="text"):
         """a filled body in a role's colour with the top light over it"""
         self.add('<path d="%s" %s/>' % (d, self.paint(role)))
-        self.path(d, self.lin([(0, WHITE, .28), (.45, WHITE, 0), (.7, BLACK, 0), (1, BLACK, .14)]))
+        gtk = GTK_CLASSES.get(SYM_CLASSES[role])    # the light over a status body names its status for GTK
+        self.path(d, self.lin([(0, WHITE, .28), (.45, WHITE, 0), (.7, BLACK, 0), (1, BLACK, .14)]),
+                  ' class="%s"' % gtk if gtk else "")
 
     def fill(self, d, role="text", opacity=None):
         self.add('<path d="%s" %s%s/>' % (d, self.paint(role), ' fill-opacity="%s"' % opacity if opacity is not None else ""))
@@ -251,7 +260,8 @@ class SymDoc(Doc):
                  % (d, SYM_CLASSES[role], width))
 
     def cut(self, d, width=None):
-        """a cut through a body: drawn in the ground's colour (Background), as KDE has no real knock-out we can rely on"""
+        """a cut through what is drawn before it: written in the Background role, which marks it, and taken
+        out of their geometry when the icon is written (knockout.py), so it is a real hole on any ground"""
         if width is None:
             self.fill(d, "background")
         else:
@@ -269,8 +279,12 @@ def _sheet():
 def sym_svg(key, size=16, fitted=True, filled=True):
     s = SymDoc()
     SYMBOLIC[key]["draw"](s)
-    # fills only: GTK paints a symbolic icon's fills and drops its strokes (outline.py)
-    inner = fill_strokes(s.raw()) if filled else s.raw()
+    # what both toolkits draw alike: fills only, as GTK paints a symbolic icon's fills and drops its
+    # strokes (outline.py); cuts as real holes, not shapes in a ground colour (knockout.py); status
+    # parts with GTK's class too
+    inner = s.raw()
+    if filled:
+        inner = _GTK_CLASS.sub(lambda m: 'class="%s %s"' % (m.group(1), GTK_CLASSES[m.group(1)]), knock_out(fill_strokes(inner)))
     if fitted:
         b = bounds().get(key)
         if b:

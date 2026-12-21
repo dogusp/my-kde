@@ -14,13 +14,13 @@ units stay on whole pixels at 16 px (and at 32, 48). Two rules make that hold:
     their straight edges on whole units.
 
 Holes are real (fill-rule evenodd) wherever the hole lies inside the body; outline() and cross() turn a
-stroke into an outline so a check or an x can be a hole. Only where a mark crosses a body's edge (a slash,
-a badge) is it cut with the ground's colour (core's cut), as the approved first batch does.
+stroke into an outline so a check or an x can be a hole. Where a mark crosses a body's edge (a slash,
+a badge) it is cut with core's cut, which knockout.py turns into a hole in what lies under it.
 """
 
 import math
 
-from core import BLACK, SYM_CLASSES, WHITE
+from core import BLACK, GTK_CLASSES, SYM_CLASSES, WHITE
 
 W = 2            # the stroke (the approved batch drew 1.6 on a 13.6 box: 1.9 px once fitted)
 # the x inside a small round button, a tab's close (2026-12-21): Ion draws it as my-kde-button-close;
@@ -56,8 +56,11 @@ def ev(s, d, role="text", opacity=None):
 def body(s, d, role="text", opacity=None):
     """a body with the top light (core's sym_body), holes allowed"""
     ev(s, d, role, opacity)
-    s.add('<path fill-rule="evenodd" fill="%s" d="%s"/>' % (
-        s.lin([(0, WHITE, .28), (.45, WHITE, 0), (.7, BLACK, 0), (1, BLACK, .14)]), d))
+    # GTK paints every part of a symbolic icon in the text colour unless its class names a status
+    # (core.GTK_CLASSES): over a status body the light names the body's, or it covers the body
+    gtk = GTK_CLASSES.get(SYM_CLASSES[role])
+    s.add('<path fill-rule="evenodd"%s fill="%s" d="%s"/>' % (
+        ' class="%s"' % gtk if gtk else "", s.lin([(0, WHITE, .28), (.45, WHITE, 0), (.7, BLACK, 0), (1, BLACK, .14)]), d))
 
 
 def line(s, d, role="text", width=W, opacity=None):
@@ -71,7 +74,7 @@ def ghost(s, d, opacity=.3):
 
 
 def dot(s, cx, cy, r, role, ring=1.0):
-    """a status badge: a dot in a ring of the ground's colour (approved bell and updates)"""
+    """a status badge: a dot in a ring cut out of what is under it (approved bell and updates)"""
     s.add('<circle cx="%s" cy="%s" r="%s" class="ColorScheme-Background" fill="currentColor"/>' % (f(cx), f(cy), f(r + ring)))
     s.add('<circle cx="%s" cy="%s" r="%s" class="%s" fill="currentColor"/>' % (f(cx), f(cy), f(r), SYM_CLASSES[role]))
 

@@ -262,7 +262,14 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   loader forces its colour onto every fill and drops strokes, so a stroked x is blank and an open
   stroked path fills as a wedge; it knows only the classes `success`, `warning`, `error` besides
   the foreground, so `ColorScheme-*` parts (a cut in the background colour, an accent) all come out
-  in one colour. Ion writes every stroke as its outline (`src/ion/outline.py`).
+  in one colour. Ion writes every stroke as its outline (`src/ion/outline.py`), takes every cut out
+  of the geometry (`src/ion/knockout.py`) and gives status parts GTK's class beside KDE's
+  (`class="ColorScheme-PositiveText success"`; KDE ignores the extra class). A shading gradient over
+  a status body needs the class too, or GTK paints it in the foreground over the body. The accent
+  has no GTK class.
+- **No knock-out both renderers draw** (checked 2026-12-21, `ksvgtopng` and GTK 4.24): KDE's QtSvg
+  ignores `clip-path` (draws the shape whole) but honours `mask`; GTK honours `clip-path` but not
+  `mask`. Both honour `fill-rule="evenodd"` and nonzero winding, so a hole has to be geometry.
 - **GTK's folder pick compares the unscaled size with `MaxSize x Scale`**: a `Type=Scalable`
   folder with `MinSize=MaxSize=22` matched 22 to 44 px at scale 2, so GTK3 apps on a 1.5x screen
   took 16 px icons from the tray's 22 px slot (the slot's glyph sits small in a 22 px image, and

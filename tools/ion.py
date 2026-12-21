@@ -240,8 +240,65 @@ def outline_check():
     return errors
 
 
+def knockout_check():
+    """knockout.py against shapes whose answer is known: sample points across the 16 grid must be painted
+    exactly where the painted shapes are and no cut drawn after them is, by the nonzero rule"""
+    import math
+    import knockout
+    disc = lambda x, y, r: lambda p: math.dist(p, (x, y)) < r
+    box = lambda x0, y0, x1, y1: lambda p: x0 < p[0] < x1 and y0 < p[1] < y1
+    cases = [
+        # a badge's room across a body's corner
+        ('<rect x="1" y="1" width="12" height="12" class="ColorScheme-Text" fill="currentColor"/>'
+         '<circle cx="12" cy="12" r="3.5" class="ColorScheme-Background" fill="currentColor"/>',
+         lambda p: box(1, 1, 13, 13)(p) and not disc(12, 12, 3.5)(p)),
+        # an even-odd body with its own hole, a slash cut through both pieces
+        ('<path fill-rule="evenodd" d="M1 1H15V15H1ZM5 5H11V11H5Z" class="ColorScheme-Text" fill="currentColor"/>'
+         '<path d="M0 7H16V9H0Z" class="ColorScheme-Background" fill="currentColor"/>',
+         lambda p: box(1, 1, 15, 15)(p) and not box(5, 5, 11, 11)(p) and not box(0, 7, 16, 9)(p)),
+        # overlapping pieces of one shape (nonzero), cut by a disc that a later part fills again
+        ('<path d="M2 2H10V10H2ZM6 6H14V14H6Z" class="ColorScheme-Text" fill="currentColor"/>'
+         '<circle cx="8" cy="8" r="3" class="ColorScheme-Background" fill="currentColor"/>'
+         '<circle cx="8" cy="8" r="1.5" class="ColorScheme-PositiveText" fill="currentColor"/>',
+         lambda p: (box(2, 2, 10, 10)(p) or box(6, 6, 14, 14)(p)) and not disc(8, 8, 3)(p) or disc(8, 8, 1.5)(p)),
+        # a body in a turned group, the cut outside any group
+        ('<g transform="rotate(45 8 8)"><rect x="4" y="4" width="8" height="8" class="ColorScheme-Text" fill="currentColor"/></g>'
+         '<rect x="7" y="0" width="2" height="16" class="ColorScheme-Background" fill="currentColor"/>',
+         lambda p: abs(p[0] - 8) + abs(p[1] - 8) < 4 * math.sqrt(2) and not box(7, 0, 9, 16)(p)),
+    ]
+    errors = []
+    for n, (svg, want) in enumerate(cases, 1):
+        out = knockout.knock_out(svg)
+        if "ColorScheme-Background" in out:
+            errors.append("knockout.py: case %d still draws its cut" % n)
+        import xml.etree.ElementTree as ET
+        parts = []
+
+        def walk(node, m):
+            for el in node:
+                if el.tag == "g":
+                    walk(el, knockout._mul(m, knockout.matrix(el.get("transform"))))
+                else:
+                    parts.append(knockout.Region([[knockout._apply(m, q) for q in r] for r in knockout.rings(el)],
+                                                 el.get("fill-rule") == "evenodd"))
+        walk(ET.fromstring("<r>%s</r>" % out), knockout.IDENTITY)
+        bad = 0
+        for i in range(160):
+            for j in range(160):
+                p = (0.05 + i * 0.1 + 0.0123, 0.05 + j * 0.1 + 0.0071)    # off every straight edge of the cases
+                w = bool(want(p))
+                # within a hair of a boundary the answer is the flattening's (outline.TOLERANCE), not the shape's
+                if any(bool(want((p[0] + dx, p[1] + dy))) != w for dx, dy in ((.03, 0), (-.03, 0), (0, .03), (0, -.03))):
+                    continue
+                if any(r.inside(*p) for r in parts) != w:
+                    bad += 1
+        if bad:
+            errors.append("knockout.py: case %d paints %d sample points wrongly" % (n, bad))
+    return errors
+
+
 def check():
-    errors = grounds_check() + outline_check()
+    errors = grounds_check() + outline_check() + knockout_check()
     seen = {}
     for table, kind in ((core.APPS, "app"), (core.SYMBOLIC, "symbolic"), (core.ITEMS, "item")):
         for key, v in table.items():
@@ -275,6 +332,8 @@ def check():
             st = STROKE.search(body)
             if st:
                 errors.append("%s: a stroke (%s); GTK paints only fills of a symbolic icon (src/ion/outline.py)" % (what, st.group()))
+            if "ColorScheme-Background" in body:
+                errors.append("%s: a part in the ground's colour; a cut is a hole (src/ion/knockout.py)" % what)
     for f in sorted(os.listdir(core.HERE)):
         if f.endswith(".py"):
             for n, line in enumerate(open(os.path.join(core.HERE, f), encoding="utf-8"), 1):
@@ -461,12 +520,12 @@ def preview(out):
     preview_tested(out, grounds)
 
 
-def _glyph(key, c, ground, size):
-    """a symbolic glyph as KDE draws it on one ground: its roles in the variant's colours (the accent
-    worked out as the colour scheme has it), the Background role in the ground's own colour"""
+def _glyph(key, c, size):
+    """a symbolic glyph as KDE draws it: its roles in the variant's colours (the accent worked out as
+    the colour scheme has it); a cut is a hole, so the ground shows through it as it is"""
     svg = core.sym_svg(key, size=size)
     for role, col in (("text", c["fg"]), ("highlight", c["accent"]), ("positive", c["positive"]),
-                      ("neutral", c["neutral"]), ("negative", c["negative"]), ("background", ground)):
+                      ("neutral", c["neutral"]), ("negative", c["negative"])):
         svg = re.sub(r"\.%s \{ color: #[0-9a-f]{6}; \}" % core.SYM_CLASSES[role], ".%s { color: %s; }" % (core.SYM_CLASSES[role], col), svg)
     return svg
 
@@ -481,25 +540,22 @@ def grounds(out):
             variant = "light" if material == "porcelain" else "dark"
             c = build.load_palette(variant)["colors"]
             kinds = (
-                ("apps", 32, 32, [(k, lambda g, k=k: core.app_svg(k, material, small=True), False) for k in sorted(core.APPS)]),
-                ("items", 32, 32, [(k, lambda g, k=k: core.item_svg(k, material, small=True), False) for k in sorted(core.ITEMS)]),
+                ("apps", 32, 32, [lambda k=k: core.app_svg(k, material, small=True) for k in sorted(core.APPS)]),
+                ("items", 32, 32, [lambda k=k: core.item_svg(k, material, small=True) for k in sorted(core.ITEMS)]),
             ) + tuple(
-                ("symbolic-%d" % px, px, 48, [(k, lambda g, k=k, px=px: _glyph(k, c, g, px),
-                                              "ColorScheme-Background" in core.sym_svg(k).split("</style>", 1)[1])
-                                             for k in sorted(core.SYMBOLIC)])
+                ("symbolic-%d" % px, px, 48, [lambda k=k, px=px: _glyph(k, c, px) for k in sorted(core.SYMBOLIC)])
                 for px in (16, 24))
             for kind, px, cols, icons in kinds:
-                # one picture per icon, or per icon and ground where the ground shows through it
-                jobs = {}
-                for i, (key, svg, per_ground) in enumerate(icons):
-                    for g, _ in (GROUNDS if per_ground else (("any", ""),)):
-                        path = os.path.join(t, "%s-%s-%04d-%s.png" % (variant, kind, i, g))
-                        jobs[(i, g)] = (path, pool.submit(render, svg(c[g] if g != "any" else c["bg1"]), px, path))
-                for path, f in jobs.values():
+                # one picture per icon, the same on every ground (a cut is a hole, the ground shows through)
+                jobs = []
+                for i, svg in enumerate(icons):
+                    path = os.path.join(t, "%s-%s-%04d.png" % (variant, kind, i))
+                    jobs.append((path, pool.submit(render, svg(), px, path)))
+                for path, f in jobs:
                     f.result()
                 bands = []
                 for g, where in GROUNDS:
-                    cells = [jobs.get((i, g), jobs.get((i, "any")))[0] for i in range(len(icons))]
+                    cells = [path for path, _ in jobs]
                     band = os.path.join(t, "%s-%s-%s.png" % (variant, kind, g))
                     subprocess.run(["magick", "montage"] + cells + [
                         "-tile", "%dx" % cols, "-geometry", "+%d+%d" % (px // 3, px // 3), "-background", c[g],

@@ -57,8 +57,9 @@ private_scan() {
     else
         say "no $PATTERNS: only the machine's own traces are scanned"
     fi
-    # only added lines count; e-mail addresses of the licence and of noreply are not private
-    local added; added="$(git diff --cached -U0 | grep -a '^+' | grep -a -v '^+++' \
+    # only added lines count, without the diff's "+" (it read as an address's first character:
+    # "+@functools.lru_cache"); e-mail addresses of the licence and of noreply are not private
+    local added; added="$(git diff --cached -U0 | grep -a '^+' | grep -a -v '^+++' | sed 's/^+//' \
         | grep -a -v -i -E 'noreply|@gnu\.org|@fsf\.org|users\.noreply\.github\.com' || true)"
     for p in "${re[@]}"; do
         if grep -a -i -E -q -- "$p" <<<"$added"; then

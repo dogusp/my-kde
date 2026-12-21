@@ -23,7 +23,7 @@ GAP = 1.2                        # the room round a badge (as kit.slash)
 
 
 def cut_line(s, d, gap=GAP, width=W):
-    """a stroke cut free of what is under it by the ground's colour (kit.slash's way)"""
+    """a stroke cut free of what is under it (kit.slash's way; the cut is a hole, knockout.py)"""
     line(s, d, "background", width + 2 * gap)
 
 
@@ -212,9 +212,9 @@ def dashed_square(x0, y0, sz=16, t=2):
 
 
 def badge_room(s, R=BR + GAP):
-    """room for a badge on a silhouette that cannot be notched (a frame, a stroke): the notch circle in
-    the ground's colour, cut to the 16 box so nothing is painted outside the glyph (in the bar's 22 px
-    slot a whole disc would show past the box's corner)"""
+    """room for a badge on a silhouette that cannot be notched (a frame, a stroke): the notch circle as a
+    cut (a hole, knockout.py), kept to the 16 box (it was painted in the ground's colour until
+    2026-12-21, when a whole disc showed past the box's corner in the bar's 22 px slot)"""
     k = math.sqrt(R * R - (16 - BX) ** 2)
     d = ("M16 %sA%s %s 0 1 0 %s 16H%sA%s %s 0 0 0 16 %sz"
          % (f(BY - k), f(R), f(R), f(BX - k), f(BX + k), f(R), f(R), f(BY + k)))

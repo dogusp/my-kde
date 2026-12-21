@@ -465,7 +465,7 @@
    16.0,
    16.0
   ],
-  "digest": "685790df42e2eca2"
+  "digest": "f7e077f80ec47cc4"
  },
  "bluetooth-active": {
   "box": [
@@ -573,7 +573,7 @@
    16.0,
    16.0
   ],
-  "digest": "2f2be8831b1b498b"
+  "digest": "4aa6c702d20323c3"
  },
  "call-stop": {
   "box": [
@@ -852,7 +852,7 @@
    16.0,
    16.0
   ],
-  "digest": "7f5b8dab16a0a902"
+  "digest": "6dbeb778f9534684"
  },
  "dialog-information": {
   "box": [
@@ -870,7 +870,7 @@
    16.0,
    16.0
   ],
-  "digest": "338c1cc763d8964d"
+  "digest": "70f4af83f81f0b70"
  },
  "dialog-question": {
   "box": [
@@ -906,7 +906,7 @@
    16.0,
    14.0
   ],
-  "digest": "c9008fecb59d79b8"
+  "digest": "5c9e4d1aabe991f7"
  },
  "disk-quota": {
   "box": [
@@ -1473,7 +1473,7 @@
    16.0,
    16.0
   ],
-  "digest": "0e3feb5308b92fab"
+  "digest": "803ced79a0317dba"
  },
  "edit-table-delete-row": {
   "box": [
@@ -1482,7 +1482,7 @@
    16.0,
    16.0
   ],
-  "digest": "a2e623e3ac192b2b"
+  "digest": "3778f9dc94db2569"
  },
  "edit-table-insert-column-left": {
   "box": [
@@ -1536,7 +1536,7 @@
    16.0,
    16.0
   ],
-  "digest": "0a6c52f5e535cde1"
+  "digest": "f32d85a533bb2c3f"
  },
  "flag": {
   "box": [
@@ -3462,7 +3462,7 @@
    16.0,
    16.0
   ],
-  "digest": "7948790478ce8a2f"
+  "digest": "7472fd451ed4619f"
  },
  "state-sync": {
   "box": [
@@ -3504,7 +3504,7 @@
   "box": [
    0.8,
    0.0,
-   15.2,
+   14.4,
    16.0
   ],
   "digest": "74aa92b9be10bf76"
