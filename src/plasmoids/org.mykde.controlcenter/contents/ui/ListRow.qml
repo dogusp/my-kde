@@ -1,6 +1,7 @@
 /*
  * A row of a list opened in place: a glyph, a name and a quiet detail, a check when it is the one
- * in use. The pointed-at row takes the one hover; the one in use, the accent's selected tone.
+ * in use. The pointed-at row takes the one hover; the one in use, the accent's selected tone. A row
+ * that opens a list in place ends in a quiet chevron, as the tiles' headings do.
  */
 import QtQuick
 import QtQuick.Layouts
@@ -10,11 +11,12 @@ import "Palette.js" as Pal
 
 MouseArea {
     id: row
-    property string icon: ""
+    property var icon: ""           // a name, a path, or an app's own picture (a tray item's QIcon)
     property string text: ""
     property string detail: ""
     property bool current: false
     property bool busy: false
+    property bool opens: false
     implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.9)
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -63,6 +65,11 @@ MouseArea {
                 opacity: 0.7
                 elide: Text.ElideRight
             }
+        }
+        PC3.Label {
+            visible: row.opens
+            text: "\u203a"
+            opacity: 0.7
         }
         PC3.BusyIndicator {
             visible: row.busy

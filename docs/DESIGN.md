@@ -82,6 +82,12 @@ Rules that follow from the table:
   No radius is written by hand: QML uses `{{radius_*}}`, Union CSS `var(--mk-radius-*)`.
 - **Pills and circles stay round** whatever the scale: radios, switches, slider and scroll handles,
   progress bars, the desktop dots.
+- **Thumbs and wells** (2026-12-21): a switch's, slider's or dial's thumb is the palette's `knob`
+  (light grey on the dark variant, white on the light one, as macOS's) over a soft shadow; an
+  unchecked check box or radio is a `well` (a grey fill on dark; white on light, parted from the
+  window by the soft `opacity.well_shadow`, never an edge line); a switch that is off is a `track`.
+  The mark on the control blue (tick, dot, dash) is `on_accent`, white, in both variants. A
+  disabled button sits halfway between a button and the window, quieter than a live one.
 - **Window buttons follow the one hover** (minimise, maximise, close, 2026-12-13; until then
   Firefox-style circles): a muted glyph; under the pointer a rounded rectangle in the hover fill
   (`state.hover`, pressed `state.press`) with the glyph in the text colour; close is no different (a
@@ -95,6 +101,10 @@ Rules that follow from the table:
 
 - Accent: focus rings, the current desktop, links, the focused field's
   edge, the clock's open-app marks. Not on hover, not on large fills.
+- Status colours are text too (KDE writes Dolphin's git states, messages and KRunner's results in
+  them): 4.5:1 on the window, the view and popups in both variants, and 6 L* apart in normal vision
+  and simulated protanopia and deuteranopia (`check.py`). On the light variant that leaves the
+  yellow a dark ochre and the red a dark crimson (2026-12-21).
 - Status colours mean a threshold: the usage widget's values turn `neutral` above 80 % and
   `negative` above 95 %, the same steps the alarms use.
 - A selected row is the accent in full with white text, as macOS (2026-12-21; from 2026-12-11 a dark tint).
@@ -128,6 +138,10 @@ Rules that follow from the table:
   font at 0.7. A list opened from a tile (Wi-Fi, outputs) replaces the tiles in place, under a back
   chevron; its rows take the hover, the one in use its glyph in the selected circle. Headings carry
   their way into more as a quiet "name ›" at the right, as macOS's "Built-in speakers ›".
+  Apps whose tray icon is idle are rows under a quiet "In the Background" heading (small font,
+  0.7), each the app's own icon and name, and stay off the bar until they ask for attention.
+- **The mouse pointer** is macOS's (ful1e5's "macOS" cursors, black, the store's nearest,
+  2026-12-21): not drawn from the palette, chosen once, a later pick of the user's stays.
 - No dock since 2026-12-21 (from 2026-12-14 an optional one at the left; its notes are in the git
   history).
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
@@ -162,7 +176,7 @@ section 8.
 | Surface | Made by | Notes |
 | --- | --- | --- |
 | Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
-| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, and a missing file falls back to Breeze's drawing. The bar's frame (`widgets/panel-background.svg`) is filled with the variant's `bg0` itself, not the colour scheme's background, and has no edge line. `widgets/line` is Plasma's separator between a panel and the popup it opened (and between groups in KRunner and tray lists): ours is the panel colour, so beside a panel it disappears into it (2026-12-16; Breeze's light line showed there before). `install.sh plasma` puts an empty file in our style for each of the installed default style's, so the tray and panel take Yaru from the icon theme (2026-12-14: Breeze's update, clipboard, volume and network icons showed there). Past that file, a name Yaru lacks still falls to Breeze's thin line drawing beside Yaru's: the tray's names (bell, Bluetooth, night light, Wi-Fi strength) are mapped onto Yaru's drawings in `yaru.py`'s `KDE_NAMES` (2026-12-15). Icons apps send to the tray as pictures (Freelens, Slack, Cloudflare WARP) are theirs: no theme reaches them, and unlike macOS's template images nothing makes them one colour; Teams has a one-colour icon of its own, which `apps` selects. `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
+| Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, and a missing file falls back to Breeze's drawing. The bar's frame (`widgets/panel-background.svg`) is filled with the variant's `bg0` itself, not the colour scheme's background, and has no edge line. `widgets/line` is Plasma's separator between a panel and the popup it opened (and between groups in KRunner and tray lists): ours draws nothing (2026-12-21; the panel colour from 2026-12-16 showed as a groove in KRunner once the bar and popups were glass; Breeze's light line before that). `widgets/menubaritem` draws the Global Menu's titles on the bar in the one hover, 3 px in from the bar's edges (2026-12-21; Breeze's was a full-height block in the highlight colour). `install.sh plasma` puts an empty file in our style for each of the installed default style's, so the tray and panel take Yaru from the icon theme (2026-12-14: Breeze's update, clipboard, volume and network icons showed there). Past that file, a name Yaru lacks still falls to Breeze's thin line drawing beside Yaru's: the tray's names (bell, Bluetooth, night light, Wi-Fi strength) are mapped onto Yaru's drawings in `yaru.py`'s `KDE_NAMES` (2026-12-15). Icons apps send to the tray as pictures (Freelens, Slack, Cloudflare WARP) are theirs: no theme reaches them, and unlike macOS's template images nothing makes them one colour; Teams has a one-colour icon of its own, which `apps` selects. `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
 | GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants). **libadwaita apps** (GTK4 GNOME tools, zenity) ignore Breeze GTK and KDE's `colors.css` (it names only `*_breeze` colours): the layer's GTK4-only part sets libadwaita's custom properties on `:root` from the palette (`--window-bg-color`, `--accent-bg-color`…, text on fills in the editor ground as in VS Code) and maps its corners, which it writes as numbers (18, 15, 12 px), onto our scale. `gtk.py` keeps that part out of GTK3's file, which cannot parse it |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Yaru's window glyphs (`src/yaru/glyphs.json`) in the one hover (close alike), centred title, the title bar in the `header` tone; no shadow, no outline and no side or bottom frame (2026-12-16: KWin's border size `None`, its invisible resize borders stand outside the window) |
@@ -171,7 +185,7 @@ section 8.
 | Splash | `src/look-and-feel/contents/splash/Splash.qml` | the theme's mark (Ion's `my-kde-mark-symbolic`, a mask in `fg`) on `bg0`, a 2 px progress line in the accent; no spinner |
 | Window motion | KWin's own effects (`c_settings`) | macOS-like: Scale opens and closes, Magic Lamp minimises as a genie (2026-12-15) |
 | Editors | Kate theme, VS Code extension | token colours shared |
-| Icons | Ion, our own set (`src/ion/*.py`, built by `tools/ion.py`), with Ubuntu's Yaru 26.04 (`src/yaru/`) under it | every app in one 112 px frame on a 128 canvas, zero margin, only the inside changes; symbols on a 16 grid in the text colour, accent baked per variant; folders, drives and file types share one folder and one page. Colours only from the palette's `icons` block; brand apps show their real logo in their maker's colours (`icons.brands`). Each variant's icon theme is an `index.theme`: Ion, then `my-kde-symbolic` (Yaru's monochrome icons in the text colour, made by `yaru.py`), the accent's Yaru themes, then Breeze and hicolor for names neither draws. Every round is checked by eye in both variants and at 16 px; `docs/ion/*.png` show them all |
+| Icons | Ion, our own set (`src/ion/*.py`, built by `tools/ion.py`), with Ubuntu's Yaru 26.04 (`src/yaru/`) under it | every app in one 112 px frame on a 128 canvas with a 6-unit margin round it for its soft shadow (macOS's; until 2026-12-21 zero margin), the dark frame with a light graphite rim, only the inside changes; symbols on a 16 grid in the text colour, accent baked per variant; folders, drives and file types share one folder and one page. Colours only from the palette's `icons` block; brand apps show their real logo in their maker's colours (`icons.brands`). Each variant's icon theme is an `index.theme`: Ion, then `my-kde-symbolic` (Yaru's monochrome icons in the text colour, made by `yaru.py`), the accent's Yaru themes, then Breeze and hicolor for names neither draws. Every round is checked by eye in both variants and at 16 px; `docs/ion/*.png` show them all |
 
 **Complementary is dark in both variants** (2026-12-13). Plasma's lock and logout screens draw with
 the Complementary set on the wallpaper or a black backdrop; a light Complementary made the light
@@ -279,7 +293,7 @@ Accept these unless the user asks otherwise. Each was probed.
 ## 9. Quality checklist
 
 Run through this for every visual change. Something is done when it was installed in Plasma and
-looked at, in **both variants**, at the scales in use (the laptop at 1.8, the 4K screen at 1.5).
+looked at, in **both variants**, at the scales in use (every screen at 1.5 since 2026-12-21).
 
 **Static:** `python3 tools/check.py` (palette, no hand-written colour, contrast, deterministic build,
 outputs parse), `bash -n install.sh`. It also checks the status colours with Night Light on (Plasma's
@@ -310,6 +324,16 @@ do not blink. A new animation keeps to that; a hard-coded millisecond is a bug.
    section 8 with its number.
 9. **Foreign look.** Anything that still looks like Breeze is either an SVG or CSS rule we do not ship
    yet, or a known limit (section 8). Find out which, write it down.
+
+**Icons, in every round and before every release** (2026-12-21, the user: a standard, both variants):
+1. `python3 tools/ion.py check` (also in `check.py`): every app frame parts from the bar, the window,
+   a view and a popup of both variants by `icons.shadow.min_separation` through its tone, its rim or
+   its shadow; every colour a symbolic icon takes, with every accent, reads 3:1 on each of them.
+2. `python3 tools/ion.py grounds` (`release.sh prepare` runs it): `build/ion-grounds/`, every icon on
+   the four grounds of both variants, apps and items at 32 px, symbolic at 16 and 24. Look at every
+   sheet: nothing fades into a ground, nothing glares on one.
+3. Live: the bar and the Control Center in both variants, cropped from a screenshot at the scale in
+   use, the tray's icons and the battery side by side with the bar's own glyphs.
 
 **When a decoration, the bar or a corner changes:** every scale the user may pick, 1.0, 1.25, 1.5, 1.75
 and 2.0, in both variants, and two screens at different scales (a fractional one on the second), with a

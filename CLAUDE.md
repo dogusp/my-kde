@@ -72,6 +72,7 @@ Components and where they install (details in the skill):
 | Application style (CSS for Union, layered on its Breeze style; KDE Flatpaks get a copy) | `~/.local/share/union/styles/`, `~/.var/app/<id>/data/union/styles/` |
 | Global theme (L&F: splash, defaults, panel layout) | `~/.local/share/plasma/look-and-feel/` |
 | Icons (Ion, our own set from `src/ion/` via `tools/ion.py`, both variants; under it Ubuntu's Yaru 26.04 from `src/yaru/` and the `my-kde-symbolic` layer; one index theme per variant) | `~/.local/share/icons/` |
+| Mouse pointer (ful1e5's "macOS" cursors from `src/cursors/`, unchanged, as `my-kde-macos`; chosen once) | `~/.icons/my-kde-macos/` |
 | GTK layer (over Breeze GTK, both variants; libadwaita colours and corners in the GTK4 file only; the active one between markers; Flatpaks get a read-only grant) | `~/.local/share/my-kde/gtk/`, `~/.config/gtk-{3,4}.0/gtk.css`, `~/.local/share/flatpak/overrides/global` |
 | Konsole colors + profile (and its window without toolbars) | `~/.local/share/konsole/`, `~/.local/share/kxmlgui5/konsole/` |
 | Kate/KWrite color theme | `~/.local/share/org.kde.syntax-highlighting/themes/` |
@@ -173,9 +174,12 @@ visible change of direction.
     `bg0 #282828` (bar), `bg1 #323232` (window, and the header: macOS's title bar is the window),
     `bg2 #1e1e1e` (view), `raised #383838` (menus, popups), `fg #e0e0e0`, `muted #a6a6a6`; light
     `bg0 #e3e3e3`, `bg1 #ececec`, `bg2 #ffffff` (views are white, as macOS's; Ion Mist's "never
-    pure white" is gone), `raised #fafafa`, `fg #242424`. Status: dark `#30d158 #ffd600 #ff4245`,
-    light `#299b45 #8a6e00 #ad2629` (Apple's hues, darkened in light until they read). The
-    terminal's greys are neutral too; its other ANSI colours are unchanged.
+    pure white" is gone), `raised #fafafa`, `fg #242424`. Status: dark `#55d976 #ffde33 #ff7577`,
+    light `#207a37 #685200 #7d1b1e` (Apple's hues, moved until they read as text, 4.5:1 on the
+    window, the view and popups, and stay 6 L* apart for colour-blind readers; 2026-12-21 after a
+    live check, when the light green read 3.58 in Dolphin's git states: the light yellow is a dark
+    ochre and the light red a dark crimson, the dark red a lighter one). The terminal's greys are
+    neutral too; its other ANSI colours are unchanged.
   - **Accents: macOS's eight** (blue by default, purple, pink, red, orange, yellow, green,
     graphite), each with Apple's dark and light value (`palette.accents.colors`). Ubuntu's ten are
     retired (`accents.retired`): install removes their files, and a remembered one falls back to
@@ -190,8 +194,39 @@ visible change of direction.
   - **Glass, always**: the bar and Plasma's popups are translucent and blurred all the time, as
     macOS's menu bar (the Plasma style turns `AdaptiveTransparency` off: with it the bar went opaque
     under a maximised window, and Plasma then drew its popups solid, so the glass never showed).
-    Konsole is translucent with blur. **App menus cannot be glass**: Union has no blur or
+    Konsole is translucent with blur. **The light glass is frosted** (2026-12-21, the user, after a
+    live check: KRunner and the Control Center showed the windows behind them as red and green
+    stains, the light terminal the wallpaper as smudges): light popups at 0.94, the light terminal
+    opaque; the dark variant is unchanged. **App menus cannot be glass**: Union has no blur or
     translucency (checked in its libraries), so they stay solid in the `raised` tone.
+- **Controls in the light variant, as macOS's** (2026-12-21, the user picked each after a live check:
+  "some things do not show, they glare"). The thumbs of switches, sliders and dials are white, as
+  macOS's, over their soft shadow (in the text colour they read as the dark variant turned
+  inside out); unchecked check boxes and radios are white wells parted from the window by a soft
+  shadow (`opacity.well_shadow`, never an edge line), where the grey wells read 1.2 to 1.5:1; a
+  switch that is off is a mid-grey pill. The marks on the control blue are white in both
+  variants. Palette roles `knob`, `knob_hover`, `well`, `well_hover`, `track`; the dark variant
+  keeps its look. A disabled button is quieter than a live one (it was the view's white). The
+  views stay white (asked, the user kept macOS's).
+- **Icons are judged in both variants, on every ground** (2026-12-21, the user: "our icons must be
+  weighed against the light and the dark theme too; it should be a standard"). The app frame read
+  1.02:1 on the light window and 1.06:1 on the dark bar, parted from them only by its glass edge.
+  Picked by the user: **a soft shadow under the frame, as macOS's icons** (`icons.shadow`; stacked
+  rings, no filter, two units down), for which the canvas keeps a 6-unit margin round the frame
+  (the user chose it over keeping "zero to zero": the frame is now about 90 % of the icon's size);
+  **a light graphite rim on the dark frame** (`icons.graphite.rim`, was near black), because a
+  shadow cannot part a dark frame from Dolphin's near-black list (1.16:1, now 1.3 at least); and
+  all three parts of the standard: `tools/ion.py check` measures every ground of both variants (the
+  bar, the window, a view, a popup) and fails below `icons.shadow.min_separation` for app frames and
+  `min_glyph` 3:1 for every colour a symbolic icon takes, with every accent; `tools/ion.py grounds`
+  draws every icon on the four grounds at 16, 24 and 32 px for the eye in every round and release
+  (`release.sh prepare` makes them); and before a release the bar and the Control Center are looked
+  at live in both variants (docs/DESIGN.md §9).
+- **The battery as macOS's** (2026-12-21, the user: the green battery looked amateur, "white, but
+  professional"): a quiet outline, the charge in the text colour, red only at 10 % and below; the
+  charging bolt sits inside the case and the charge is cut round it as geometry (a full charge only
+  in the bolt's shape). The cut was a stroke in the scheme's background before, a dark patch on the
+  glass bar.
 - **The system menu, as macOS's Apple menu** (2026-12-21, the user, with a picture of it: "in our
   theme's look"). The mark at the bar's left opens About This Computer (Info Center), System
   Settings…, Discover…, Recent Items (opened in place, so the whole menu stays glass), Force Quit…,
@@ -231,7 +266,8 @@ visible change of direction.
   `icons.<material>.frame`, since 2026-12-16, option B of three the user was shown: the lit top over a
   near-black foot lost the frame's lower edge on the dark dock and the icons read low; over it glass,
   option D, "pronounced glass", the same day: a reflection on the upper part and a light edge; zero margin to
-  the icon's edge: "no space around icons, zero to zero") and only its inside changes; symbols are
+  the icon's edge: "no space around icons, zero to zero", until 2026-12-21, see "Icons are judged in
+  both variants") and only its inside changes; symbols are
   drawn on a 16 grid, fitted to 16 px live, in the text colour with the accent baked per variant;
   folders, drives and file types share one folder and one page. The tray draws its glyphs at
   `icons.panel_glyph` 16 in a 22 px slot (the user, after 18 and the full 22). The launcher is an
@@ -306,8 +342,16 @@ visible change of direction.
   The default (Enter) button is not tinted: Qt Widgets marks every auto-default dialog button as
   highlighted, so a tint lands on Cancel too (seen in the file dialog); check boxes, radios and switches fill with
   `control_fill`; messages are low tints of their meaning.
-- **Mouse pointer: Breeze's own** (2026-12-11). Our palette-drawn cursors were tried and dropped: the
-  user prefers the familiar dark Breeze pointer. The theme does not ship cursors.
+- **Mouse pointer: macOS's, from the store's nearest** (2026-12-21, the user: "use the closest one
+  from the KDE store"; before that Breeze's own, 2026-12-11, after our palette-drawn cursors were
+  tried and dropped). ful1e5's "macOS" cursors (github.com/ful1e5/apple_cursor v2.0.1, GPL-3.0,
+  the KDE Store's macOS cursor theme), black. **Shipped by the theme** (the same day, the user:
+  "put it in the repo"): the release archive unchanged in `src/cursors/` (sha256 checked by
+  `build.py` and `check.py`), built as `my-kde-macos` (our own name, so a store copy never
+  collides) into `~/.icons`: Plasma 6.8's cursor settings look only in `~/.icons` and the system
+  folders, not `~/.local/share/icons`. Chosen once (`$STATE/cursor`), so a pointer the user picks
+  later stays; the global themes name it as their default; `--system` copies it for the login
+  screen; `--uninstall` puts the previous one back. A dark/light switch keeps it (checked).
 - **Launcher: own corner panel** (2026-12-11 to 2026-12-21, replaced by the system menu; option A of the canvas): opens under the bar's grid button
   (and on Meta until 2026-12-21, see Overview); search first, pinned apps, recent files, user and power
   in the footer. On a bar with no dock its button is the plain grid in the text colour at the
@@ -360,10 +404,26 @@ visible change of direction.
   only pauses it, which does nothing while it is off, and it was off); Dark switches to the other
   theme of the pair, as Plasma's switch, and the follower takes every component along; Do Not
   Disturb is Plasma's own, on until turned off. KDE Connect (the user pairs a phone) and removable
-  disks became rows of the popup, as their tray widgets went. Xwayland Video Bridge's tray icon is
+  disks became rows of the popup, as their tray widgets went. Klipper (the clipboard's history,
+  Meta+V) runs only inside plasmashell while an object of its private QML module holds it; the
+  tray's clipboard widget did, so the Control Center holds one now (`Klipper.qml`): taking the
+  widget out without it stopped the history, found the same day. Clipboard History opens in place
+  (`ClipboardPage.qml`, Plasma's own list as the clipboard widget hosts it): Klipper's own popup,
+  opened from the Control Center, came up at the pointer and closed as the Control Center took
+  its focus away. Meta+V keeps Klipper's popup. Xwayland Video Bridge's tray icon is
   off (`disabledStatusNotifiers`): it is passive whenever no X11 app shares the screen, and the KDE
-  portal shows its own indicator while one does. An app whose icon goes passive later brings the
-  arrow back; Plasma has no setting for "passive means nowhere".
+  portal shows its own indicator while one does. **Apps in the background** (the same day, the
+  user, option B of two: "where do I see the apps that run but are not in the tray?"): an app
+  whose tray icon goes passive is listed under "In the Background" in the Control Center and kept
+  off the bar, as macOS keeps such apps out of its menu bar, so the arrow never comes back.
+  `Background.qml` reads Plasma's own `StatusNotifierModel` and writes the passive ids into the
+  tray's `disabledStatusNotifiers` through `evaluateScript` (it takes effect at once, checked),
+  noting them in `myKdeHiddenPassive` so it only ever takes back what it put there (an app that
+  turns active again, `--uninstall`); ids in the tray's `shownItems` are left alone. A click calls
+  the app's own `Activate` (or `ContextMenu` for a menu-only icon) over D-Bus; an app that answers
+  neither (Cloudflare WARP's Ayatana icon has only a D-Bus menu, which only the tray can draw) is
+  put in `shownItems` for good, where its menu opens. Declined: listing them without hiding (the
+  arrow stays).
 - **The clock is only a clock** (2026-12-15, the user: open apps need not show in the bar any more,
   the dock has them): date and time in the pill, a month calendar on click or `Meta+Space`. The marks
   under the time and the hover shelf of windows went (2026-12-14 the shelf had one tile per window).

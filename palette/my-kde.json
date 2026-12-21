@@ -2,7 +2,7 @@
   "name": "my-kde",
   "display_name": "My KDE",
   "description": "macOS's colours, dark and light, with our own icons and Ubuntu's font. Built for long days.",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "author": "Dogus Peynirci",
   "license": "GPL-3.0-or-later",
 
@@ -42,6 +42,7 @@
     "header": "#323232",
     "border": "#464646",
     "border_strong": "#656565",
+    "well": "#565656",
     "fg": "#e0e0e0",
     "fg_soft": "#d0d0d0",
     "muted": "#a6a6a6",
@@ -49,19 +50,24 @@
     "on_accent": "#ffffff",
     "link_visited": "#c58cff",
     "selection_inactive": "#464646",
-    "positive": "#30d158",
-    "neutral": "#ffd600",
-    "negative": "#ff4245"
+    "positive": "#55d976",
+    "neutral": "#ffde33",
+    "negative": "#ff7577"
   },
-  "colors_comment": "macOS's own colours (2026-12-21), from the NSColor catalogue as macOS 14.4 resolves it: the view is controlBackgroundColor, the window windowBackgroundColor (and the header, as macOS's toolbars take the window's), the bar's opaque tone underPageBackgroundColor; fg, muted and faint are labelColor, secondaryLabelColor and tertiaryLabelColor, the border separatorColor, laid over the window; selection_inactive is unemphasizedSelectedContentBackgroundColor. Derived where macOS has no colour of its own: bg3 (a lift of the window), raised (menus and popups, under their glass), fg_soft. The status colours are Apple's system green, yellow and red; in the light variant they are darkened in their own hue until they read (3:1) and stay apart in lightness for colour-blind readers, and the light muted until it reads at 4.5:1 (the user's choice: macOS, kept readable).",
+  "colors_comment": "macOS's own colours (2026-12-21), from the NSColor catalogue as macOS 14.4 resolves it: the view is controlBackgroundColor, the window windowBackgroundColor (and the header, as macOS's toolbars take the window's), the bar's opaque tone underPageBackgroundColor; fg, muted and faint are labelColor, secondaryLabelColor and tertiaryLabelColor, the border separatorColor, laid over the window; selection_inactive is unemphasizedSelectedContentBackgroundColor. Derived where macOS has no colour of its own: bg3 (a lift of the window), raised (menus and popups, under their glass), fg_soft. The status colours are Apple's system green, yellow and red, lifted in the dark variant until the red reads as text on popups (4.5:1) and the three stay apart for colour-blind readers (2026-12-21); in the light variant they are darkened in their own hue until they read as text (4.5:1 on the window, the view and popups; KDE writes text in them, Dolphin's git states for one: the green at 3:1 read 3.58 on the view, 2026-12-21) and stay apart in lightness for colour-blind readers, which leaves the yellow a dark ochre and the red a dark crimson, and the light muted until it reads at 4.5:1 (the user's choice: macOS, kept readable).",
 
   "ansi": {
     "normal": ["#1e1e1e", "#ff6b6b", "#3fcf8e", "#f2b84b", "#4c9aff", "#c58cff", "#45d0e0", "#cccccc"],
     "bright": ["#767676", "#ff8f8f", "#6ee0a9", "#ffd27a", "#7db6ff", "#d8adff", "#7ee3ee", "#f2f2f2"]
   },
 
+  "roles_comment": "Controls (2026-12-21, the user, after a live check of the light variant): knob is the thumb of a switch, a slider and a dial, knob_hover the same pointed at, pressed or on; well the inside of an unchecked check box or radio, well_hover the same pointed at; track a switch that is off. Dark: light thumbs on a grey well, as before. Light: white thumbs and white wells, as macOS's, parted from the window by a soft shadow (opacity.well_shadow), never an edge line; the thumbs in the text colour read heavy, and the grey wells were 1.2 to 1.5:1 on the window.",
   "roles": {
-    "editor": "bg2"
+    "editor": "bg2",
+    "knob": "fg_soft",
+    "knob_hover": "fg",
+    "well_hover": "border_strong",
+    "track": "well"
   },
 
   "variants": {
@@ -76,6 +82,7 @@
         "header": "#ececec",
         "border": "#d5d5d5",
         "border_strong": "#b2b2b2",
+        "well": "#ffffff",
         "fg": "#242424",
         "fg_soft": "#3b3b3b",
         "muted": "#636363",
@@ -83,22 +90,28 @@
         "on_accent": "#ffffff",
         "link_visited": "#774bbf",
         "selection_inactive": "#dcdcdc",
-        "positive": "#299b45",
-        "neutral": "#8a6e00",
-        "negative": "#ad2629"
+        "positive": "#207a37",
+        "neutral": "#685200",
+        "negative": "#7d1b1e"
       },
       "ansi": {
         "normal": ["#242424", "#bf3a3a", "#17784b", "#915f13", "#2a62bc", "#894dbf", "#17737f", "#737373"],
         "bright": ["#5e5e5e", "#d24f4f", "#209862", "#b7791a", "#3a75d4", "#9a5fd0", "#2092a1", "#808080"]
       },
       "roles": {
-        "editor": "bg2"
+        "editor": "bg2",
+        "knob": "bg2",
+        "knob_hover": "bg2",
+        "well_hover": "border",
+        "track": "border_strong"
       },
       "opacity": {
-        "terminal": 0.92,
+        "light_comment": "2026-12-21, the user, after a live check: at 0.84 the light popups (KRunner, the Control Center) showed the windows behind them as red and green stains, and the light terminal at 0.92 let the near-black wallpaper smudge through it (as on 2026-12-12). Popups are frosted (0.94), the terminal opaque.",
+        "terminal": 1.0,
         "panel": 0.92,
-        "popup": 0.84,
-        "shadow": 0.16
+        "popup": 0.94,
+        "shadow": 0.16,
+        "well_shadow": 0.3
       }
     }
   },
@@ -117,7 +130,9 @@
     "popup": 0.74,
     "terminal": 0.85,
     "shadow_comment": "The darkest point of a frame's drop shadow, where one is drawn (black). Since 2026-12-16 nothing casts one: windows, popups, menus and tooltips have only their hairline (the user); kept for the frames' shadow code. Light is softer: on a light ground 0.42 read as a dark band (2026-12-14).",
-    "shadow": 0.42
+    "shadow": 0.42,
+    "well_shadow_comment": "The soft shadow round an unchecked check box, radio or switch that is off (black at this opacity, 2 px blur, 1 px spread): what parts a white well from a light window without an edge line. None in the dark variant, where the well is a grey fill.",
+    "well_shadow": 0
   },
 
   "state": {
@@ -163,7 +178,7 @@
       "paper_top": "#f4f6f8", "paper_bottom": "#d0d6de", "paper_edge": "#aeb6c2", "key_top": "#6e7786", "key_bottom": "#4b535f",
       "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#3f4651", "stone": "#8f98a6", "fold": "#aab2be",
       "text_line": "#9aa2ae", "muted_ink": "#7d8594", "metal_top": "#d5dae2", "metal_bottom": "#828b99", "rib": "#5f6774",
-      "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a"
+      "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a", "rim": "#4a525e"
     },
     "porcelain": {
       "frame": "#e6eaee", "frame_line": "#8c95a3",
@@ -171,8 +186,10 @@
       "paper_top": "#ffffff", "paper_bottom": "#dfe3e9", "paper_edge": "#aeb6c2", "key_top": "#5a626f", "key_bottom": "#3a414b",
       "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#2a2f37", "stone": "#aab2be", "fold": "#aab2be",
       "text_line": "#9aa2ae", "muted_ink": "#7d8594", "metal_top": "#a9b1bd", "metal_bottom": "#6d7583", "rib": "#5f6774",
-      "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a"
+      "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a", "rim": "#8c95a3"
     },
+    "shadow_comment": "The app frame's shadow, as macOS's icons (2026-12-21, the user: the frame read 1.02:1 on the light window and 1.06:1 on the dark bar). The canvas keeps 'margin' units round the 112-unit frame for it; 'spread' rings of one unit each, every one at the material's opacity, stacked so the shade falls off outward, 'offset' units down. A shadow cannot part a dark frame from a near-black ground, so each material's 'rim' edges the frame too: a light graphite on the dark one, as macOS's dark icons (the same day, the user's pick; it was near black and parted the frame from Dolphin's list at 1.16:1). tools/ion.py check holds every ground of both variants to 'min_separation' through the frame, its rim or its shadow, and every symbolic colour, with every accent, to 'min_glyph'.",
+    "shadow": {"margin": 6, "offset": 2, "spread": 4, "graphite": 0.11, "porcelain": 0.065, "min_separation": 1.3, "min_glyph": 3.0},
     "brands": {
       "comment": "The makers' own colours for the apps Ion redraws (src/ion/apps_third_*.py): the only colours in Ion that are not the theme's. A brand colour stands in for the ion: it is the icon's lit part. A list is a gradient, in order.",
       "firefox_yellow": "#ffbd4f", "firefox_orange": "#ff7139", "firefox_red": "#f5355d", "firefox_globe": "#7542e5",

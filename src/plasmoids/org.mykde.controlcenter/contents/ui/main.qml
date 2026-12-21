@@ -7,9 +7,9 @@
  *   Display                         brightness
  *   Sound  <output device ›>        volume
  *   Now Playing                     the player in front, previous, play/pause, next
- *   Clipboard ›, phones (KDE Connect)
+ *   Clipboard History ›, phones (KDE Connect), removable disks, apps in the background
  *
- * Wi-Fi and the output device open their list in place, so the whole popup stays one glass
+ * Wi-Fi, the output device and the clipboard's history open their list in place, so the whole popup stays one glass
  * surface. The tray's system items moved in here and the tray's arrow went with them.
  *
  * Every tile is its own file, loaded with a Loader: a tile reads one of KDE's modules (network,
@@ -49,7 +49,17 @@ PlasmoidItem {
         onNewData: (source, data) => disconnectSource(source)
     }
     function run(cmd) { exec.connectSource(cmd); }
+
+    // keeps Klipper (the clipboard's history, Meta+V) alive while the Control Center is loaded;
+    // the tray's clipboard widget did it before (Klipper.qml)
+    Loader { source: "Klipper.qml" }
     function close() { root.expanded = false; }
+
+    // the apps whose tray icon went passive: listed in the popup and kept out of the tray, so its
+    // arrow never comes back (Background.qml); runs while the popup is closed too
+    Loader { id: background; source: "Background.qml" }
+    readonly property var backgroundApps: background.item ? background.item.apps : []
+    function activateApp(app) { if (background.item) background.item.activate(app); }
 
     // ---------------------------------------------------------------- bar
     compactRepresentation: MouseArea {
@@ -137,7 +147,8 @@ PlasmoidItem {
                 anchors.right: parent.right
                 active: root.page !== ""
                 visible: active
-                source: root.page === "wifi" ? "WifiPage.qml" : root.page === "sound" ? "SoundPage.qml" : ""
+                source: root.page === "wifi" ? "WifiPage.qml" : root.page === "sound" ? "SoundPage.qml"
+                      : root.page === "clipboard" ? "ClipboardPage.qml" : ""
             }
         }
     }

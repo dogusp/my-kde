@@ -1,8 +1,13 @@
 """Ion symbolic icons: power (the battery family, power profiles, the session, night light).
 
-One case for every battery: the charge fills 10 px, one whole pixel per 10 %, in PositiveText from 30 %,
-NeutralText from 10 %, and an empty battery's case turns NegativeText. Charging sets the bolt over the
-charge, cut free of it.
+One case for every battery, as macOS's (2026-12-21, the user: the green battery on the bar looked
+amateur, "white, but professional"): a quiet outline, the charge a flat fill in the text colour, one
+whole pixel per 10 %, red only when it is nearly empty (10 % and less; the empty case too). Charging
+sets a bolt in the middle, clear of the case's ring, and the charge is cut round it by GAP (a charge
+that holds the whole bolt is only cut out in its shape, as macOS's). The cut is geometry, the bolt
+grown by GAP and clipped to the charge as an even-odd hole, so the bar shows through it, glass or
+not. Before, the charge was green and the bolt was cut free of it with a stroke in the colour
+scheme's background, which on the glass bar showed as a dark patch round the bolt.
 """
 
 import math
@@ -13,22 +18,96 @@ from sym_status_kit import arc, body, box, circle, cross, dot, ev, f, ghost, lin
 # --- the battery: case 14 x 10 on y 3..13, ring 1, the terminal detached 1 px to its right
 CASE = rr(0, 3, 14, 10, 3) + rr(1, 4, 12, 8, 2)
 NUB = "M15 6h.4a.6.6 0 0 1 .6.6v2.8a.6.6 0 0 1-.6.6H15z"
-BOLT = "M9.9 3.8 4.2 8.6h3.4l-1.5 3.6 5.7-5H8.5z"   # as tall as the case allows with its cut (3.1..12.9)
+# the bolt, centred in the case's inside (y 4..12) with 0.7 to spare at its tips
+BOLT_PTS = [(9.5, 4.7), (5.1, 8.4), (7.75, 8.4), (6.6, 11.3), (11, 7.4), (8.4, 7.4)]
+GAP = .7
 
 
-def _case(s, role="text", opacity=.6):
+def _poly(pts):
+    return "M" + "L".join("%s %s" % (f(x), f(y)) for x, y in pts) + "z"
+
+
+BOLT = _poly(BOLT_PTS)
+
+
+def _grow(pts, d, limit=2.0):
+    """the polygon pushed out by d along each edge's normal, corners mitred up to limit * d, bevelled past it"""
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n))
+    sgn = 1 if area > 0 else -1
+    def normal(a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dy)
+        return (sgn * dy / ln, -sgn * dx / ln)
+    out = []
+    for i in range(n):
+        a, b, c = pts[i - 1], pts[i], pts[(i + 1) % n]
+        n1, n2 = normal(a, b), normal(b, c)
+        mx, my = n1[0] + n2[0], n1[1] + n2[1]
+        dot = n1[0] * n2[0] + n1[1] * n2[1]
+        k = 1 + dot
+        if k > 1e-9 and 2 / math.sqrt(2 * k) <= limit:
+            out.append((b[0] + d * mx / k, b[1] + d * my / k))
+        else:
+            out += [(b[0] + d * n1[0], b[1] + d * n1[1]), (b[0] + d * n2[0], b[1] + d * n2[1])]
+    return out
+
+
+def _round_rect_pts(x, y, w, h, r, steps=6):
+    r = min(r, w / 2, h / 2)
+    pts = []
+    for cx, cy, a0 in ((x + w - r, y + r, -90), (x + w - r, y + h - r, 0), (x + r, y + h - r, 90), (x + r, y + r, 180)):
+        for k in range(steps + 1):
+            a = math.radians(a0 + 90 * k / steps)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+
+def _clip(subject, clip):
+    """Sutherland-Hodgman: subject (any polygon) cut to clip (convex, clockwise on screen)"""
+    def inside(p, a, b):
+        return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0
+    def cross_at(p, q, a, b):
+        x1, y1, x2, y2, x3, y3, x4, y4 = p[0], p[1], q[0], q[1], a[0], a[1], b[0], b[1]
+        den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4)
+        t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den
+        return (x1 + t * (x2 - x1), y1 + t * (y2 - y1))
+    out = subject
+    for i in range(len(clip)):
+        a, b = clip[i], clip[(i + 1) % len(clip)]
+        src, out = out, []
+        for j in range(len(src)):
+            p, q = src[j], src[(j + 1) % len(src)]
+            if inside(q, a, b):
+                if not inside(p, a, b):
+                    out.append(cross_at(p, q, a, b))
+                out.append(q)
+            elif inside(p, a, b):
+                out.append(cross_at(p, q, a, b))
+        if not out:
+            break
+    return out
+
+
+def _case(s, role="text", opacity=.45):
     box(s, 0, 3, 16, 13)
     ev(s, CASE + NUB, role, None if role != "text" else opacity)
 
 
 def _battery(s, level, charging=False):
     _case(s, "negative" if level == 0 else "text")
+    role = "negative" if level <= 10 else "text"
     if level:
-        role = "positive" if level >= 30 else "neutral"
-        body(s, rr(2, 5, level / 10, 6, 1.1 if level > 10 else .5), role)
+        w, r = level / 10, 1.1 if level > 10 else .5
+        charge = rr(2, 5, w, 6, r)
+        grown = _grow(BOLT_PTS, GAP)
+        whole = charging and 2 + w >= max(x for x, _ in BOLT_PTS)   # the charge holds the whole bolt
+        cut = BOLT_PTS if whole else grown
+        hole = _clip(cut, _round_rect_pts(2, 5, w, 6, r)) if charging else []
+        ev(s, charge + (_poly(hole) if len(hole) > 2 else ""), role)
+        if whole:
+            return
     if charging:
-        s.add('<path d="%s" class="ColorScheme-Background" fill="currentColor" stroke="currentColor" stroke-width="1.4" '
-              'stroke-linejoin="round"/>' % BOLT)
         ev(s, BOLT)
 
 

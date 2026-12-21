@@ -148,15 +148,19 @@ Center: Wi-Fi, Bluetooth and Airplane Mode in one tile (click Wi-Fi's name for i
 place, a password asked for in the row), Do Not Disturb, Night Light (on and off on the schedule
 System Settings sets), Dark (switches to the light theme and back, every component along), the
 display's brightness (Settings › opens Display Configuration), the volume and the output (click its
-name for the list), what is playing, the clipboard's history, the phones KDE Connect pairs with
-and removable disks while one is plugged in. The tray's arrow is gone with it: Plasma shows the
-arrow only while the tray hides something, so the system items moved into the Control Center and
-the tray's passive extras (vault, weather, printers, input method, one-layout keyboard, dwell
-click) are off. The tray keeps the bell, the battery, the camera and Caps Lock (Plasma shows those
-two only while in use) and the apps' own icons. Xwayland Video Bridge's icon is off: it is idle
-whenever no X11 app shares the screen, and the KDE portal shows its own indicator while one does.
-An app whose tray icon goes idle (passive) brings the arrow back for as long as it stays so;
-its icon can be turned off in the tray's settings (Entries).
+name for the list), what is playing, the clipboard's history (in place, searchable; Meta+V still
+opens it at the pointer), the phones KDE Connect pairs with and removable disks while one is plugged
+in. The tray's arrow is gone with it: Plasma shows the arrow only while the tray hides something, so
+the system items moved into the Control Center and the tray's passive extras (vault, weather,
+printers, input method, one-layout keyboard, dwell click) are off. The tray keeps the bell, the
+battery, the camera and Caps Lock (Plasma shows those two only while in use) and the apps' own
+icons. Xwayland Video Bridge's icon is off: it is idle whenever no X11 app shares the screen, and
+the KDE portal shows its own indicator while one does. An app whose tray icon goes idle (passive)
+moves into the Control Center's **In the Background** list, as macOS keeps such apps out of the
+menu bar: a click brings the app up, or its menu, and the arrow never comes back for it. As soon as
+it asks for attention again it is back on the bar. An app that answers neither (Cloudflare WARP
+offers only a menu that Plasma's tray draws) is put on the bar for good on its first click; the
+tray's settings (Entries) take it off again.
 
 ## Components
 
@@ -168,6 +172,7 @@ its icon can be turned off in the tray's settings (Entries).
 | decoration (Aurorae: square, no outline, frame or shadow, Yaru's window glyphs) | generated | `~/.local/share/aurorae/themes/my-kde/` |
 | appstyle (application style, CSS for Union) | `src/union/` | `~/.local/share/union/styles/my-kde/`, and `~/.var/app/<id>/data/union/styles/` for KDE Flatpaks |
 | icons (Ion, our own set, in both variants; under it Ubuntu's Yaru 26.04, its accent themes and the `my-kde-symbolic` layer; one index theme per variant) | `src/ion/`, `tools/ion.py`, `src/yaru/` | `~/.local/share/icons/` |
+| cursors (macOS's pointer: ful1e5's "macOS" cursors, GPL-3.0, as released; chosen once) | `src/cursors/` | `~/.icons/my-kde-macos/` (Plasma's cursor settings look in `~/.icons`, not `~/.local/share/icons`) |
 | gtk (GTK apps: the theme's corners, hover, focus, tabs and title buttons over Breeze GTK) | `src/gtk/` | `~/.local/share/my-kde/gtk/`, a marked block in `~/.config/gtk-{3,4}.0/gtk.css`, a read-only grant of both folders in `~/.local/share/flatpak/overrides/global` |
 | konsole | generated | `~/.local/share/konsole/` |
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
@@ -281,8 +286,10 @@ Commander style:
 Git state needs KDE's `dolphin-plugins`, which Fedora's KDE edition installs. Restart Dolphin after an
 install to see the changes; `--uninstall` puts back each setting and shortcut it changed.
 
-The mouse pointer stays Breeze's own: a pointer is read by habit, all day, and the familiar one
-works best. An install of an earlier version that shipped its own cursors is put back to it.
+The mouse pointer is macOS's: ful1e5's "macOS" cursors, the KDE Store's nearest, black, kept in the
+repository as released (`src/cursors/SOURCE.md`) and chosen once at install; a pointer picked later
+in System Settings stays, and `--uninstall` puts the previous one back. An install of an earlier
+version that shipped its own cursors is put back to Breeze's.
 
 ## Login screen
 

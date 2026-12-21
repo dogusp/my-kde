@@ -6,6 +6,59 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-21
+
+### Added
+
+- An icon standard for both variants: `tools/ion.py check` measures every app frame and every
+  colour a symbolic icon takes, with every accent, against the bar, the window, a view and a popup
+  of each variant and fails below its thresholds; `tools/ion.py grounds` draws every icon on those
+  grounds at 16, 24 and 32 px, and `tools/release.sh prepare` makes the sheets to look at.
+- macOS's mouse pointer, a new component (`./install.sh cursors`): ful1e5's "macOS" cursors, the
+  KDE Store's nearest to macOS's, kept in the repository as released (GPL-3.0, sha256 checked) and
+  installed as `my-kde-macos` in `~/.icons`, where Plasma's cursor settings look. It is chosen once:
+  a pointer picked later stays. `--system` takes it to the login screen; `--uninstall` puts the
+  previous pointer back.
+- "In the Background" in the Control Center: apps that sit in the tray without asking for
+  attention (Plasma calls them passive) are listed there, and a click brings the app up (or
+  its menu). They are kept off the bar while they are passive, so the tray's arrow never comes
+  back; one that asks for attention shows on the bar again by itself. An app that answers neither
+  (only a menu Plasma's tray can draw) is put on the bar for good on its first click.
+
+### Fixed
+
+- `tools/release.sh prepare` draws the icon ground sheets after the static checks: their clean
+  build emptied `build/`, and the sheets were gone before anyone could look at them.
+- The app menus on the bar (File, Edit, View…) take the theme's one hover, a soft rounded fill
+  inside the bar, instead of Breeze's block in the highlight colour as tall as the bar.
+- KRunner draws no line between its groups of results, as nothing else in the theme does.
+- The clipboard's history works again: Plasma runs Klipper only inside the tray's clipboard widget,
+  and when that widget moved into the Control Center the history stopped recording, Meta+V did
+  nothing and Clipboard History in the Control Center opened nothing. The Control Center now keeps
+  Klipper running; `--doctor` checks that it is.
+- The light variant, checked live surface by surface: switches, sliders and dials have white thumbs
+  as macOS's (they were dark, the dark variant turned inside out); unchecked check boxes and radios
+  are white with a soft shadow instead of a grey fill that nearly vanished on the window; KRunner
+  and the Control Center are frosted (0.94) so the windows behind them no longer show through as
+  coloured stains; the light terminal is opaque again, without the wallpaper's smudge; a disabled
+  button no longer stands out brighter than the live ones.
+- The tick and the dot on a checked box or radio are white in both variants; on the light one
+  they were dark on the blue.
+- The status colours read as text (4.5:1) in both variants: Dolphin's git states in green were
+  3.58:1 on the light variant. The light yellow and red are darker, the dark red lighter, and the
+  three still part for colour-blind readers.
+- App icons part from every ground in both variants: a soft shadow under the frame, as macOS's
+  icons (the canvas keeps a small margin for it), and a light graphite rim on the dark frame. The
+  frame read 1.02:1 on the light window and 1.16:1 on the dark variant's lists.
+- The battery on the bar, redrawn as macOS's: a quiet outline and a charge in the text colour (red
+  only at 10 % and below) instead of a green fill; while charging, a bolt clear of the case with
+  the charge cut round it as geometry (a full charge only in its shape), where a patch in the
+  colour scheme's background showed dark round the bolt on the glass bar.
+- The CPU and memory captions on the bar read (they were 1.7:1 on the light bar).
+- Clipboard History opens in place inside the Control Center, as the Wi-Fi and output lists do,
+  with Plasma's own list (search, starred items, edit, QR code, clear); Klipper's own popup came up
+  at the pointer and closed at once. Meta+V still opens Klipper's popup at the pointer.
+
 ## [2.5.0] - 2026-12-21
 
 ### Added

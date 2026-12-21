@@ -6,8 +6,10 @@ Two kinds of icon, two rule sets (docs/DESIGN.md, Icons):
 App icons, 128 canvas
   - ONE frame for every app, KDE's and everyone else's: a rounded square, corner 22, graphite in the
     dark variant, porcelain in the light one. Only the inside changes.
-  - NO MARGIN (the user, 2026-12-16: "zero to zero"): the frame is the whole icon. It is drawn at
-    8..120 on the 128 canvas and the file's viewBox is "8 8 112 112", so its edge is the image's edge.
+  - The frame is drawn at 8..120 on the 128 canvas. Round it the file keeps palette.icons.shadow's
+    margin (6) for a soft shadow, as macOS's icons (2026-12-21, the user, after the frame read 1.02:1
+    on the light window and 1.06:1 on the dark bar); from 2026-12-16 it had no margin at all, "zero to
+    zero", and only its glass edge parted it from the ground.
   - Light comes from the top left, where the wallpaper's glow is. Every object gets the same
     volume layer (vol): light along the top, a little shade at the foot.
   - One ion: each icon has exactly one lit part (halo + lit), in one of palette.icons.ions.
@@ -45,6 +47,10 @@ TOK = PALETTE["icons"]
 WHITE, BLACK = TOK["white"], TOK["black"]
 ION = TOK["ions"]
 LIVE = 16.0
+SHADOW = TOK["shadow"]
+_M = SHADOW["margin"]
+RIM_OPACITY = {"graphite": .7, "porcelain": .45}   # the rim's stroke over the frame (tools/ion.py check measures it)
+APP_VIEWBOX = "%g %g %g %g" % (8 - _M, 8 - _M, 112 + 2 * _M, 112 + 2 * _M)
 BOUNDS_FILE = os.path.join(HERE, "bounds.json")
 
 APPS = {}       # key -> dict(names, draw, group)
@@ -151,11 +157,14 @@ class AppDoc(Doc):
         over it glass (the same day, option D, "belirgin cam"): a reflection on the upper part that
         ends in a soft curve, and a light edge brighter at the top; neither darkens the foot"""
         m = self.m
+        sh, a = SHADOW, SHADOW[self.material]
+        for k in range(sh["spread"], 0, -1):          # outermost first; each ring adds to the ones inside it
+            self.add('<path d="%s" fill="%s" fill-opacity="%s"/>' % (rr(8 - k, 8 - k + sh["offset"], 112 + 2 * k, 112 + 2 * k, 22 + k), BLACK, a))
         T = rr(8, 8, 112, 112, 22)
         line = rr(8.5, 8.5, 111, 111, 21.5)
         edge = rr(9.5, 9.5, 109, 109, 20.5)
         self.path(T, m["frame"])
-        self.add('<path d="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="1"/>' % (line, m["frame_line"], ".45" if self.porc else ".7"))
+        self.add('<path d="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="1"/>' % (line, m["rim"], RIM_OPACITY[self.material]))
         self.add('<path d="%s" fill="none" stroke="%s" stroke-opacity="%s" stroke-width="1"/>' % (edge, WHITE, ".6" if self.porc else ".1"))
         k = .6 if self.porc else 1                       # white on porcelain needs less to read the same
         self.path("M8 30a22 22 0 0 1 22-22h68a22 22 0 0 1 22 22v18c-18 8-38 11-56 11s-38-3-56-11z",
@@ -213,8 +222,8 @@ class AppDoc(Doc):
         self.add('<path d="%s" fill="none" stroke="%s" stroke-width="1"/>' % (d, self.m["well_line"]))
 
     def svg(self, size=128):
-        return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="8 8 112 112"><defs>%s</defs>%s</svg>\n'
-                % (size, size, "".join(self.defs), "".join(self.body)))
+        return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%s"><defs>%s</defs>%s</svg>\n'
+                % (size, size, APP_VIEWBOX, "".join(self.defs), "".join(self.body)))
 
 
 SYM_CLASSES = {"text": "ColorScheme-Text", "highlight": "ColorScheme-ActiveText", "positive": "ColorScheme-PositiveText",
@@ -305,7 +314,7 @@ def item_svg(key, material, small=False, size=128):
     """an item on the 128 canvas; its drawing is expected to fill 0..128 on its long side"""
     d = AppDoc(material)
     ITEMS[key]["draw"](d, small)
-    return d.svg(size).replace('viewBox="8 8 112 112"', 'viewBox="0 0 128 128"', 1)
+    return d.svg(size).replace('viewBox="%s"' % APP_VIEWBOX, 'viewBox="0 0 128 128"', 1)
 
 
 def load_all():

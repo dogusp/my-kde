@@ -6,3 +6,4 @@
 *.ttf binary
 *.otf binary
 *.deb binary
+*.tar.xz binary

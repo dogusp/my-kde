@@ -10,6 +10,10 @@
                                           16 px up, rendered by ksvgtopng (needs ImageMagick's magick)
     python3 tools/ion.py preview [OUT]    development: the README's pictures, one per family and variant
                                           (default docs/ion/)
+    python3 tools/ion.py grounds [OUT]    development: every icon of both variants on each ground it
+                                          stands on (bar, window, view, popup), apps and items at 32 px,
+                                          symbolic at 16 and 24 px (default build/ion-grounds/); looked
+                                          at in every round and before every release (docs/DESIGN.md §9)
 
 The drawings are in src/ion/*.py; src/ion/core.py says how they are drawn and the rules.
 """
@@ -135,8 +139,47 @@ def all_svgs():
             yield "item %s (%s, small)" % (key, m), core.item_svg(key, m, small=True)
 
 
-def check():
+# where icons stand: the bar, a window, a view (Dolphin's list), a popup or menu
+GROUNDS = (("bg0", "the bar"), ("bg1", "the window"), ("bg2", "a view"), ("raised", "a popup"))
+# what a symbolic icon is drawn in: KDE's Text, ActiveText (our accent) and the three status colours
+GLYPH_ROLES = (("fg", "text"), ("accent", "the accent"), ("positive", "positive"), ("neutral", "neutral"), ("negative", "negative"))
+
+
+def grounds_check():
+    """the standard for both variants (2026-12-21, the user: icons are judged in light and dark alike):
+    every app frame parts from every ground by palette.icons.shadow.min_separation through its own
+    tone, its rim or its shadow's foot, and every colour a symbolic icon takes, with every accent,
+    reads at min_glyph on every ground"""
+    import build
+    from check import contrast
     errors = []
+    sh = core.SHADOW
+    for material in ("graphite", "porcelain"):
+        variant = "light" if material == "porcelain" else "dark"
+        c = build.load_palette(variant)["colors"]
+        m = core.TOK[material]
+        foot = 1 - (1 - sh[material]) ** sh["spread"]   # just under the frame every ring is stacked
+        for g, where in GROUNDS:
+            parts = {"its tone": m["frame"], "its rim": build.mix(m["frame"], m["rim"], core.RIM_OPACITY[material]),
+                     "its shadow": build.mix(c[g], core.BLACK, foot)}
+            best = max(parts, key=lambda k: contrast(parts[k], c[g]))
+            r = contrast(parts[best], c[g])
+            if r < sh["min_separation"]:
+                errors.append("%s: the app frame parts from %s (%s) at %.2f:1 at best (%s), below %s"
+                              % (variant, where, c[g], r, best, sh["min_separation"]))
+        for accent in core.PALETTE["accents"]["colors"]:
+            ca = build.load_palette("%s-%s" % (variant, accent))["colors"]
+            for role, name in GLYPH_ROLES:
+                for g, where in GROUNDS:
+                    r = contrast(ca[role], ca[g])
+                    if r < sh["min_glyph"]:
+                        errors.append("%s %s: a symbolic icon in %s (%s) reads %.2f:1 on %s (%s), below %s"
+                                      % (variant, accent, name, ca[role], r, where, ca[g], sh["min_glyph"]))
+    return errors
+
+
+def check():
+    errors = grounds_check()
     seen = {}
     for table, kind in ((core.APPS, "app"), (core.SYMBOLIC, "symbolic"), (core.ITEMS, "item")):
         for key, v in table.items():
@@ -353,6 +396,56 @@ def preview(out):
     preview_tested(out, grounds)
 
 
+def _glyph(key, c, ground, size):
+    """a symbolic glyph as KDE draws it on one ground: its roles in the variant's colours (the accent
+    worked out as the colour scheme has it), the Background role in the ground's own colour"""
+    svg = core.sym_svg(key, size=size)
+    for role, col in (("text", c["fg"]), ("highlight", c["accent"]), ("positive", c["positive"]),
+                      ("neutral", c["neutral"]), ("negative", c["negative"]), ("background", ground)):
+        svg = re.sub(r"\.%s \{ color: #[0-9a-f]{6}; \}" % core.SYM_CLASSES[role], ".%s { color: %s; }" % (core.SYM_CLASSES[role], col), svg)
+    return svg
+
+
+def grounds(out):
+    """OUT/<kind>-<variant>.png: one band per ground, every icon of the kind in it"""
+    import build
+    from concurrent.futures import ThreadPoolExecutor
+    os.makedirs(out, exist_ok=True)
+    with tempfile.TemporaryDirectory() as t, ThreadPoolExecutor(os.cpu_count() or 4) as pool:
+        for material in ("graphite", "porcelain"):
+            variant = "light" if material == "porcelain" else "dark"
+            c = build.load_palette(variant)["colors"]
+            kinds = (
+                ("apps", 32, 32, [(k, lambda g, k=k: core.app_svg(k, material, small=True), False) for k in sorted(core.APPS)]),
+                ("items", 32, 32, [(k, lambda g, k=k: core.item_svg(k, material, small=True), False) for k in sorted(core.ITEMS)]),
+            ) + tuple(
+                ("symbolic-%d" % px, px, 48, [(k, lambda g, k=k, px=px: _glyph(k, c, g, px),
+                                              "ColorScheme-Background" in core.sym_svg(k).split("</style>", 1)[1])
+                                             for k in sorted(core.SYMBOLIC)])
+                for px in (16, 24))
+            for kind, px, cols, icons in kinds:
+                # one picture per icon, or per icon and ground where the ground shows through it
+                jobs = {}
+                for i, (key, svg, per_ground) in enumerate(icons):
+                    for g, _ in (GROUNDS if per_ground else (("any", ""),)):
+                        path = os.path.join(t, "%s-%s-%04d-%s.png" % (variant, kind, i, g))
+                        jobs[(i, g)] = (path, pool.submit(render, svg(c[g] if g != "any" else c["bg1"]), px, path))
+                for path, f in jobs.values():
+                    f.result()
+                bands = []
+                for g, where in GROUNDS:
+                    cells = [jobs.get((i, g), jobs.get((i, "any")))[0] for i in range(len(icons))]
+                    band = os.path.join(t, "%s-%s-%s.png" % (variant, kind, g))
+                    subprocess.run(["magick", "montage"] + cells + [
+                        "-tile", "%dx" % cols, "-geometry", "+%d+%d" % (px // 3, px // 3), "-background", c[g],
+                        "-title", "%s, %s (%s)" % (variant, where, c[g]), "-fill", c["fg"], "-font", "Ubuntu-Sans-Regular",
+                        "-pointsize", "14", band], check=True)
+                    bands.append(band)
+                dst = os.path.join(out, "%s-%s.png" % (kind, variant))
+                subprocess.run(["magick"] + bands + ["-append", "-strip", dst], check=True)
+                print("%s  %d icons on %d grounds" % (dst, len(icons), len(GROUNDS)))
+
+
 def main():
     a = sys.argv[1:]
     if not a:
@@ -370,6 +463,8 @@ def main():
         measure(a[1:])
     elif a[0] == "sheet":
         sheet(a[1], a[2:])
+    elif a[0] == "grounds":
+        grounds(a[1] if len(a) > 1 else os.path.join(ROOT, "build", "ion-grounds"))
     elif a[0] == "preview":
         preview(a[1] if len(a) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "ion"))
     else:

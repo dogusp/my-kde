@@ -38,8 +38,10 @@ toolbutton.raised {
         outline: var(--focus-outline);
     }
 
+    /* quieter than an enabled button, halfway to the window: the view colour was white in the
+       light variant, so a disabled button stood out brighter than the live ones (2026-12-21) */
     &:disabled {
-        background-color: var(--mk-bg2);
+        background-color: mix({{bg3}}, {{bg1}}, 0.5);
         border-color: transparent;
         color: var(--mk-faint);
     }
@@ -428,13 +430,13 @@ rangeslider {
     & > handle {
         width: 16px;
         height: 16px;
-        background-color: var(--mk-fg-soft);
+        background-color: var(--mk-knob);
         border: none;
         border-radius: 8px;
         box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.45);
 
         &:hovered {
-            background-color: var(--mk-fg);
+            background-color: var(--mk-knob-hover);
         }
     }
 }
@@ -446,7 +448,7 @@ rangeslider > handle:active-focus {
 
 slider:pressed > handle,
 rangeslider > handle:pressed {
-    background-color: var(--mk-fg);
+    background-color: var(--mk-knob-hover);
 }
 
 /* ---- menus, popups, tooltips ------------------------------------------ */
@@ -543,7 +545,9 @@ groupbox {
 }
 
 /* ---- check boxes, radio buttons, switches ------------------------------ */
-/* A dark well with a clear edge; checked fills with the control blue and carries a light mark. */
+/* A well with no edge line: a grey fill in the dark variant, white with a soft shadow in the light
+   one (palette roles.well, opacity.well_shadow); checked fills with the control blue and carries
+   a light mark. */
 
 checkbox,
 checkdelegate,
@@ -552,20 +556,22 @@ radiodelegate {
     & > indicator {
         width: 16px;
         height: 16px;
-        background-color: mix({{border}}, {{border_strong}}, 0.5);
+        background-color: var(--mk-well);
         border: 1px solid transparent;
         border-radius: var(--mk-radius-tiny);
+        box-shadow: var(--mk-well-shadow);
     }
 
     &:hovered > indicator {
         border-color: transparent;
-        background-color: var(--mk-border-strong);
+        background-color: var(--mk-well-hover);
     }
 
     &:checked > indicator,
     &.indeterminate > indicator {
         background-color: {{control_fill}};
         border-color: transparent;
+        box-shadow: none;
     }
 
     &:checked:hovered > indicator {
@@ -593,14 +599,16 @@ radiodelegate {
     }
 }
 
+/* the mark on the control blue is white in both variants, as macOS's (the text colour made it a
+   dark mark on blue in the light variant, 2026-12-21); a mark in a menu, with no box, stays text */
 checkbox,
 checkdelegate {
     &:checked > indicator {
-        background-image: url("../images/checkmark.svg") mask var(--mk-fg);
+        background-image: url("../images/checkmark.svg") mask var(--mk-on-accent);
     }
 
     &.indeterminate > indicator {
-        background-image: url("../images/indeterminate.svg") mask var(--mk-fg);
+        background-image: url("../images/indeterminate.svg") mask var(--mk-on-accent);
     }
 }
 
@@ -611,7 +619,7 @@ radiodelegate {
     }
 
     &:checked > indicator {
-        background-image: url("../images/radio.svg") mask var(--mk-fg);
+        background-image: url("../images/radio.svg") mask var(--mk-on-accent);
     }
 }
 
@@ -645,7 +653,7 @@ switchdelegate {
         width: 32px;
         height: 18px;
         border-radius: 9px;
-        background-color: mix({{border}}, {{border_strong}}, 0.5);
+        background-color: var(--mk-track);
         border: 1px solid transparent;
 
         & > handle {
@@ -653,7 +661,7 @@ switchdelegate {
             height: 12px;
             margin: 2px;
             border-radius: 6px;
-            background-color: var(--mk-fg-soft);
+            background-color: var(--mk-knob);
             border: none;
             box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.4);
         }
@@ -661,11 +669,11 @@ switchdelegate {
 
     &:hovered > indicator {
         border-color: transparent;
-        background-color: var(--mk-border-strong);
+        background-color: mix(var(--mk-track), {{fg}}, 0.12);
 
         & > handle {
             border: none;
-            background-color: var(--mk-fg);
+            background-color: var(--mk-knob-hover);
         }
     }
 
@@ -674,7 +682,7 @@ switchdelegate {
         border-color: transparent;
 
         & > handle {
-            background-color: var(--mk-fg);
+            background-color: var(--mk-knob-hover);
         }
     }
 
@@ -986,10 +994,11 @@ dial {
         width: 14px;
         height: 14px;
         border-radius: 7px;
-        background-color: var(--mk-fg-soft);
+        background-color: var(--mk-knob);
         border: none;
+        box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.45);
 
-        &:hovered { background-color: var(--mk-fg); }
+        &:hovered { background-color: var(--mk-knob-hover); }
         &:pressed { background-color: var(--mk-accent); }
     }
 }

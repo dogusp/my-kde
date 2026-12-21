@@ -120,7 +120,8 @@ PlasmoidItem {
         id: cell
         property string upper
         property string lower
-        property color upperColor: root.pal("faint")
+        // the caption in the secondary text colour: faint read 1.7:1 on the light bar (2026-12-21)
+        property color upperColor: root.pal("muted")
         property color lowerColor: root.pal("fg_soft")
         property string widest: "100%"
         spacing: -2

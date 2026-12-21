@@ -34,7 +34,7 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}/$NAME"
 MANIFEST="$STATE/manifest"
 BACKUP="$STATE/backup"
 
-ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons gtk konsole kate vscode jetbrains apps wallpaper plasmoids switcher dolphin lookandfeel settings follow)
+ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons cursors gtk konsole kate vscode jetbrains apps wallpaper plasmoids switcher dolphin lookandfeel settings follow)
 
 DRY_RUN=0
 APPLY=1
@@ -827,6 +827,21 @@ c_apps() {
     (( n )) || step "unchanged  (Freelens, Teams, KeePassXC: where installed)"
 }
 
+# The mouse pointer: macOS's (ful1e5's "macOS" cursors from src/cursors/, built under our own name).
+# ~/.icons, not ~/.local/share/icons: Plasma 6.8's cursor settings look only there and in the system
+# folders (KWin and GTK find it there too). Chosen once; a pointer the user picks later stays.
+c_cursors() {
+    local theme
+    theme="$(basename "$(ls -d "$BUILD"/cursors/*/ | head -1)")"
+    install_tree "$BUILD/cursors/$theme" "$HOME/.icons/$theme"
+    (( APPLY )) || return 0
+    [[ "$(cat "$STATE/cursor" 2>/dev/null)" == "$theme" ]] && return 0
+    setcfg kcminputrc Mouse cursorTheme "$theme" breeze_cursors
+    run plasma-apply-cursortheme "$theme" >/dev/null 2>&1 || warn "plasma-apply-cursortheme did not take $theme"
+    (( DRY_RUN )) || printf '%s\n' "$theme" > "$STATE/cursor"
+    ok "applied"
+}
+
 c_wallpaper() {
     install_tree "$BUILD/wallpaper/$NAME" "$DATA/wallpapers/$NAME"
     (( APPLY )) || return 0
@@ -1271,6 +1286,12 @@ uninstall() {
             [[ "$sni" == 1 ]] && js+="w.writeConfig(\"disabledStatusNotifiers\",l(\"disabledStatusNotifiers\").filter(function(x){return x!==\"Xwayland Video Bridge\";}));"
             js+="});});"
         done < "$STATE/control-center"
+        # the apps' passive icons the Control Center kept out of every tray (Background.qml) go back
+        js+="panels().forEach(function(p){p.widgets(\"org.kde.plasma.systemtray\").forEach(function(w){w.currentConfigGroup=[\"General\"];"
+        js+="function l(k){var v=w.readConfig(k,[]);return typeof v===\"string\"?(v?v.split(\",\"):[]):v;}"
+        js+="var ours=l(\"myKdeHiddenPassive\");if(!ours.length)return;"
+        js+="w.writeConfig(\"disabledStatusNotifiers\",l(\"disabledStatusNotifiers\").filter(function(x){return ours.indexOf(x)<0;}));"
+        js+="w.writeConfig(\"myKdeHiddenPassive\",[]);});});"
         [[ -n "$js" ]] && run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
     fi
     # the desktop's selection markers, where we turned them off
@@ -1456,6 +1477,14 @@ system_install() {
         cp -r "$DATA/$f" "$stage/share/$f"
         printf '%s\n' "$f" >> "$stage/files"
     done
+    # the pointer the desktop uses, when it is ours: the greeter's KWin finds /usr/local/share/icons
+    local cursor
+    cursor="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
+    if [[ -f "$HOME/.icons/$cursor/cursors/left_ptr" ]] && [[ -d "$BUILD/cursors/$cursor" ]]; then
+        mkdir -p "$stage/share/icons"
+        cp -r "$HOME/.icons/$cursor" "$stage/share/icons/$cursor"
+        printf '%s\n' "icons/$cursor" >> "$stage/files"
+    fi
     cp "$DATA/wallpapers/$NAME/contents/images/3840x2160.jpg" "$stage/wallpaper.jpg"
     # the settings "Apply Plasma Settings" would copy: colours, fonts, styles, icons
     python3 - "$DATA/color-schemes/$PKG.colors" > "$stage/settings" <<'EOF'
@@ -1676,6 +1705,15 @@ doctor() {
             if [[ -n "$missing" ]]; then doc_bad "Control Center: modules gone:$missing (that tile stays empty)"
             else ok "the Control Center's modules are all installed (types not checked: no qml-qt6)"; fi
         fi
+        # Klipper lives only while something in plasmashell holds it, the Control Center since the
+        # tray's clipboard widget left (Klipper.qml): with it gone the history stops and Meta+V is dead
+        local owner
+        if grep -q '^done:[^:]*:[0-9]' "$STATE/control-center" 2>/dev/null && pgrep -x plasmashell >/dev/null; then
+            owner="$(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+                     --method org.freedesktop.DBus.NameHasOwner org.kde.klipper 2>/dev/null || true)"
+            if [[ "$owner" == "(true,)" ]]; then ok "the clipboard's history runs (Klipper is on the bus)"
+            else doc_bad "Klipper is not running: no clipboard history, Meta+V does nothing (the Control Center keeps it, Klipper.qml)"; fi
+        fi
     fi
 
     CURRENT="settings"
@@ -1799,6 +1837,17 @@ PY
     done
     [[ -e "$DATA/icons/$PKG/index.theme" ]] || { doc_bad "icon theme $PKG is missing: ./install.sh icons"; off=1; }
     (( off )) || ok "Yaru and its symbolic layer are in place"
+
+    CURRENT="cursors"
+    # the pointer: ours, where install chose it once; a pointer the user picked later is theirs
+    local ctheme cnow
+    ctheme="$(cat "$STATE/cursor" 2>/dev/null || true)"
+    if [[ -n "$ctheme" ]]; then
+        cnow="$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme --default breeze_cursors)"
+        if [[ ! -f "$HOME/.icons/$ctheme/cursors/left_ptr" ]]; then doc_bad "the pointer $ctheme is missing: ./install.sh cursors"
+        elif [[ "$cnow" == "$ctheme" ]]; then ok "the pointer is macOS's ($ctheme)"
+        else ok "the pointer is $cnow (picked after install; ours, $ctheme, stays installed)"; fi
+    fi
 
     CURRENT="fonts"
     local fam fams; fams="$(fc-list : family 2>/dev/null)"

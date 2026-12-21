@@ -261,15 +261,23 @@ confirmed on the target machine yet; confirm them there and drop the marker.
 
 ## 6. Cursors
 
-- Path: `~/.local/share/icons/<Name>-cursors/` with `index.theme` (`[Icon Theme] Name=, Inherits=breeze_cursors`)
+- Where Plasma looks (verified on 6.8, 2026-12-21): the cursor settings module and
+  `plasma-apply-cursortheme` search only `~/.icons`, `/usr/share/icons`, `/usr/share/pixmaps` and
+  `/usr/X11R6/lib/X11/icons` (or `$XCURSOR_PATH`; `kcms/cursortheme/xcursor/thememodel.cpp`), not
+  `~/.local/share/icons`, though KWin and libXcursor also read the XDG data folders. A user cursor
+  theme therefore goes to `~/.icons/<dir>/`; the directory's name is the theme id
+  (`kcminputrc [Mouse] cursorTheme`, GTK's `gtk-cursor-theme-name`, which kded's gtkconfig rewrites
+  a moment after the change). This repo ships ful1e5's "macOS" cursors as released
+  (`src/cursors/`), Xcursor files and links, as `~/.icons/my-kde-macos`.
+- Path (older note): `~/.local/share/icons/<Name>-cursors/` with `index.theme` (`[Icon Theme] Name=, Inherits=breeze_cursors`)
   and `cursors/` (XCursor binaries built with `xcursorgen` from PNGs - `xcursorgen` is in the distro's
   x11 utils package; document it as a build-time tool).
 - Plasma 6.2+ SVG cursors (verified on 6.8.1, 2026-12-11): `cursors_scalable/<cursor>/` holds the
   frames and a `metadata.json`, a list with one object per frame: `filename`, `hotspot_x`, `hotspot_y`
   (in SVG units), `nominal_size` (Breeze: 32x32 SVGs, nominal 24) and, for animations, `delay` (ms).
   KWin draws the cursor for Wayland clients, so a theme with only `cursors_scalable/` works; X11 apps
-  under XWayland need `cursors/` and otherwise take the `Inherits` theme. This repo ships no cursors
-  (2026-12-11: the user keeps Breeze's; own SVG cursors were built, tried and dropped).
+  under XWayland need `cursors/` and otherwise take the `Inherits` theme. Own SVG cursors were
+  built, tried and dropped (2026-12-11); since 2026-12-21 the repo ships macOS's from the store.
 - Cursor names follow freedesktop + aliases (`default`/`left_ptr`, `pointer`/`hand2`, `text`/`xterm`,
   ...); Breeze links its aliases (`ls -l /usr/share/icons/breeze_cursors/cursors_scalable`); a theme
   built on Windows has to copy them instead (no symlinks).
@@ -335,6 +343,19 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `disabledStatusNotifiers` (both in the tray applet's `General` group, writable from a script) keeps
   it out of the list. There is no setting for "passive means nowhere". Discover's notifier removes
   its icon when there is nothing to say; Xwayland Video Bridge is Passive whenever it is idle.
+- The tray's items from QML (verified on 6.8, 2026-12-21): `StatusNotifierModel` from
+  `org.kde.plasma.private.systemtray` is creatable without the tray's settings, unfiltered (disabled
+  items too) and fills asynchronously; read it through an `Instantiator` whose delegate is
+  `QtObject { required property var model }` (`model.Id`, `model.Status` as `PlasmaCore.Types`
+  `PassiveStatus` 1 / `ActiveStatus` 2, `Title`, `ToolTipTitle`, `IconName`, `Icon`, `ItemIsMenu`,
+  `DataEngineSource` = D-Bus service + object path). The tray's own activate and menu are C++
+  methods of its `Plasmoid`, not reachable from another widget: call the item itself,
+  `gdbus call --session --dest <service> --object-path <path> --method
+  org.kde.StatusNotifierItem.Activate 0 0` (or `ContextMenu`). Ayatana items (libappindicator, e.g.
+  Cloudflare WARP) implement neither, only a `com.canonical.dbusmenu` menu. A tray's
+  `disabledStatusNotifiers` written through `org.kde.PlasmaShell.evaluateScript` (`w.currentConfigGroup
+  = ["General"]; w.writeConfig(...)`) takes effect at once: the item leaves the hidden list and the
+  arrow goes. The plasma5support `statusnotifieritem` data engine is gone in 6.8.
 - Quick settings from QML, as Plasma's own widgets do it: Wi-Fi and airplane mode through
   `org.kde.plasma.networkmanagement` (`Handler.enableWireless`, `Handler.enableAirplaneMode` plus
   `Configuration.airplaneModeEnabled`; `NetworkModel` + `AppletProxyModel` for the list, roles
@@ -353,6 +374,12 @@ confirmed on the target machine yet; confirm them there and drop the marker.
   `PulseObjectFilterModel`) and media (`Mpris2Model.currentPlayer`) exist only as Plasma's private
   modules (`org.kde.plasma.private.volume`, `.mpris`): check them after every Plasma update. The
   Plasma 5 support `executable` engine runs its source through the shell (`$(…)` expands).
+- Klipper (clipboard history, Meta+V, the `org.kde.klipper` D-Bus service) is no program in Plasma 6:
+  `libklipper` runs inside plasmashell as a weak singleton (`Klipper::self()`), alive only while an
+  object of `org.kde.plasma.private.clipboard` (`KlipperInterface`, `HistoryModel`) holds it, which
+  normally is the tray's clipboard widget. Taking that widget out of the tray stops the history
+  silently; whatever replaces it must hold a `KlipperInterface`. Its shortcuts are in the
+  `plasmashell` kglobalaccel component (`show-on-mouse-pos` = Meta+V), not a `klipper` one.
 - KWin script: `"KPackageStructure": "KWin/Script"`, `contents/code/main.js` (or QML). Enable:
   `kwriteconfig6 --file kwinrc --group Plugins --key <id>Enabled true`, then
   `qdbus6 org.kde.KWin /KWin reconfigure`.

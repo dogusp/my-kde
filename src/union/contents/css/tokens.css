@@ -32,6 +32,13 @@
     --mk-selection: {{selection}};
     --mk-selection-inactive: {{selection_inactive}};
     --mk-on-accent: {{on_accent}};
+    --mk-knob: {{knob}};
+    --mk-knob-hover: {{knob_hover}};
+    --mk-well: {{well}};
+    --mk-well-hover: {{well_hover}};
+    --mk-track: {{track}};
+    /* parts a white well from a light window without an edge line (none in the dark variant) */
+    --mk-well-shadow: 0px 0px 2px 1px rgba(0, 0, 0, {{opacity_well_shadow}});
     --mk-tint: {{tint}};
 
     --mk-hover: modify-color({{fg}} set-alpha {{state_hover}});
@@ -80,10 +87,10 @@
     --bar-active-background-color: var(--mk-bg3);
     --bar-track-active-background-color: var(--mk-accent);
     --bar-track-active-border-color: var(--mk-accent);
-    --bar-handle-active-background-color: var(--mk-fg-soft);
-    --bar-handle-active-border-color: var(--mk-fg-soft);
-    --bar-handle-active-highlight-color: var(--mk-fg);
-    --bar-handle-active-highlight-border-color: var(--mk-fg);
+    --bar-handle-active-background-color: var(--mk-knob);
+    --bar-handle-active-border-color: var(--mk-knob);
+    --bar-handle-active-highlight-color: var(--mk-knob-hover);
+    --bar-handle-active-highlight-border-color: var(--mk-knob-hover);
 
     --tab-background-color: transparent;
     --tab-text-color: var(--mk-muted);

@@ -115,6 +115,11 @@ EOF
             || say "doctor reported findings on this machine (./install.sh --doctor); not part of the repository"
     fi
 
+    # after check.py: its whole build starts from an empty build/, which took the sheets with it
+    say "ion: every icon on every ground of both variants, to look at (docs/DESIGN.md §9, Icons)"
+    python3 tools/ion.py grounds >/dev/null
+    say "      look at build/ion-grounds/*.png, and at the bar and the Control Center live in both variants"
+
     git add -A
     private_scan
     say "staged:"

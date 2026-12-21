@@ -240,7 +240,7 @@
    16.0,
    10.0
   ],
-  "digest": "ae812899d7216fc1"
+  "digest": "fa0f9d5250f4363c"
  },
  "battery-010": {
   "box": [
@@ -249,7 +249,7 @@
    16.0,
    10.0
   ],
-  "digest": "a9783d7fb29c915f"
+  "digest": "0a8583c0d4171dcb"
  },
  "battery-010-charging": {
   "box": [
@@ -258,7 +258,7 @@
    16.0,
    10.0
   ],
-  "digest": "bfcd3a8f25b0aca4"
+  "digest": "d85ef7cf47825378"
  },
  "battery-020": {
   "box": [
@@ -267,7 +267,7 @@
    16.0,
    10.0
   ],
-  "digest": "a03b6f8169f34360"
+  "digest": "9c13a217b34ef491"
  },
  "battery-020-charging": {
   "box": [
@@ -276,7 +276,7 @@
    16.0,
    10.0
   ],
-  "digest": "17de086c56825904"
+  "digest": "a4e3df2ed3b03337"
  },
  "battery-030": {
   "box": [
@@ -285,7 +285,7 @@
    16.0,
    10.0
   ],
-  "digest": "9454d14e542ea2a0"
+  "digest": "47d3c07bc9f28d8b"
  },
  "battery-030-charging": {
   "box": [
@@ -294,7 +294,7 @@
    16.0,
    10.0
   ],
-  "digest": "382021e530b5ed41"
+  "digest": "40860277de5eaff1"
  },
  "battery-040": {
   "box": [
@@ -303,7 +303,7 @@
    16.0,
    10.0
   ],
-  "digest": "a74f6f472b0edfac"
+  "digest": "519e705c3ba2d9a7"
  },
  "battery-040-charging": {
   "box": [
@@ -312,7 +312,7 @@
    16.0,
    10.0
   ],
-  "digest": "c6f3b5760b74669c"
+  "digest": "f9f35ed9fe78c898"
  },
  "battery-050": {
   "box": [
@@ -321,7 +321,7 @@
    16.0,
    10.0
   ],
-  "digest": "cc8dedd205e495a7"
+  "digest": "99c9adb8ef3cf805"
  },
  "battery-050-charging": {
   "box": [
@@ -330,7 +330,7 @@
    16.0,
    10.0
   ],
-  "digest": "4b9b1a0e813656bc"
+  "digest": "514cdf3aec38df0f"
  },
  "battery-060": {
   "box": [
@@ -339,7 +339,7 @@
    16.0,
    10.0
   ],
-  "digest": "39d741e219bb090b"
+  "digest": "b058c7f1ef83d023"
  },
  "battery-060-charging": {
   "box": [
@@ -348,7 +348,7 @@
    16.0,
    10.0
   ],
-  "digest": "58fac535614c2531"
+  "digest": "83757ab108d0adb0"
  },
  "battery-070": {
   "box": [
@@ -357,7 +357,7 @@
    16.0,
    10.0
   ],
-  "digest": "ea43506689c49f2b"
+  "digest": "cf4bf0728b4e0635"
  },
  "battery-070-charging": {
   "box": [
@@ -366,7 +366,7 @@
    16.0,
    10.0
   ],
-  "digest": "460bbf8b8f9e7b48"
+  "digest": "a91be78e224d8bc2"
  },
  "battery-080": {
   "box": [
@@ -375,7 +375,7 @@
    16.0,
    10.0
   ],
-  "digest": "69ecd32db5f757b0"
+  "digest": "bace23d31bd2bf4f"
  },
  "battery-080-charging": {
   "box": [
@@ -384,7 +384,7 @@
    16.0,
    10.0
   ],
-  "digest": "ad90befc90a7ecc5"
+  "digest": "5154bd6e9f1b2bd5"
  },
  "battery-090": {
   "box": [
@@ -393,7 +393,7 @@
    16.0,
    10.0
   ],
-  "digest": "f240d46fcab1695f"
+  "digest": "7ee37d600cc64a94"
  },
  "battery-090-charging": {
   "box": [
@@ -402,7 +402,7 @@
    16.0,
    10.0
   ],
-  "digest": "7da2dbcd79a1ace4"
+  "digest": "3f17f05b905e6f80"
  },
  "battery-100": {
   "box": [
@@ -411,7 +411,7 @@
    16.0,
    10.0
   ],
-  "digest": "5013a605456684ba"
+  "digest": "8de0e8c0cf86e4df"
  },
  "battery-100-charging": {
   "box": [
@@ -420,7 +420,7 @@
    16.0,
    10.0
   ],
-  "digest": "20e330e2df9b41cd"
+  "digest": "48e3495dab1e0fbf"
  },
  "battery-missing": {
   "box": [
@@ -429,7 +429,7 @@
    16.0,
    10.0
   ],
-  "digest": "9f15552363295445"
+  "digest": "46c670cf8c4b232c"
  },
  "battery-profile-balanced": {
   "box": [

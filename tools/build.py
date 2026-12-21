@@ -10,11 +10,13 @@ always give byte-identical files, so install.sh can skip unchanged ones.
 """
 
 import hashlib
+import io
 import json
 import re
 import math
 import os
 import shutil
+import tarfile
 import sys
 import zipfile
 
@@ -179,7 +181,8 @@ def load_palette(variant="dark"):
     p["description"] = "%s Accent: %s." % (p["description"], p["accent_label"])
     p["colors"].update(accent_tokens(a["colors"][accent][lightness], p["colors"], lightness, a["derive"][lightness]))
     for role, token in p["roles"].items():
-        p["colors"][role] = p["colors"][token]
+        if not role.endswith("comment"):
+            p["colors"][role] = p["colors"][token]
     return p
 
 
@@ -352,7 +355,8 @@ def build_konsole(p):
         sections.append(("Color%dFaint" % i, [("Color", csv(mix(a["normal"][i], c["editor"], 0.35)))]))
         sections.append(("Color%dIntense" % i, [("Color", csv(a["bright"][i]))]))
     sections.append(("General", [
-        ("Anchor", "0.5,0.5"), ("Blur", "true"), ("ColorRandomization", "false"),
+        # an opaque terminal (the light one) asks KWin for no blur it would never show
+        ("Anchor", "0.5,0.5"), ("Blur", "true" if opacity < 1 else "false"), ("ColorRandomization", "false"),
         ("Description", p["display_name"]), ("FillStyle", "Tile"),
         ("Opacity", "%.2f" % opacity), ("Wallpaper", ""), ("WallpaperFlipType", "NoFlip"),
         ("WallpaperOpacity", "1"),
@@ -768,21 +772,21 @@ def tabbar_svg(r, press):
             % (4 * (2 * h + E + 16), STYLESHEET % _SHEET, "\n".join(parts)))
 
 
-def line_svg(panel):
+def line_svg():
     """widgets/line: Plasma's 1 px line. It stands between a panel and the popup it opened
     (CompactApplet.qml, "a line between the applet dialog and the panel") and between groups in a
     few lists (KRunner's sections, the tray's expandable rows, list section headers).
 
-    In the panel colour (2026-12-16, the user: a light line at the dock's edge beside every popup
-    and under the bar beside the calendar, "weren't we removing these everywhere"). Without this
-    file Plasma fell back to Breeze's line in the frame colour. Beside a panel it is the panel's own
-    tone, so it reads as the panel's edge and the step in tone alone parts the two, as it does for
-    windows; inside a list it is a quiet groove a step darker than the popup.
+    Drawn as nothing (2026-12-21). From 2026-12-16 it was in the panel colour, so beside a panel it
+    read as the panel's edge; with the bar and its popups both glass since 2026-12-21 there is no
+    tone left for it to match, and inside lists it showed as a dark groove in KRunner between its
+    groups (a light one on the light variant), against "no lines anywhere". Groups are parted by
+    their room. The elements stay, transparent: without them Plasma falls back to Breeze's line.
     """
-    rect = '<rect x="%d" y="0" width="1" height="1" fill="%s"/>'
+    rect = '<rect x="%d" y="0" width="1" height="1" fill="#000" fill-opacity="0"/>'
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="3" height="1">\n'
             '<g id="vertical-line">%s</g>\n<g id="horizontal-line">%s</g>\n</svg>\n'
-            % (rect % (0, panel), rect % (2, panel)))
+            % (rect % 0, rect % 2))
 
 
 def _track_parts(rest, filled):
@@ -834,14 +838,16 @@ def switch_svg(c, focus):
     parts = []
     # no edge line (2026-12-16, the user: "no lines anywhere"): the off pill is a fill of its own,
     # in the tone its edge had
-    for row, (prefix, fill) in enumerate((("inactive", mix(c["border"], c["border_strong"], 0.5)), ("active", c["control_fill"]))):
+    # the pill and knob take the palette's control roles (2026-12-21): grey pill and light knob in
+    # the dark variant, as before; a mid-grey pill and a white knob in the light one, as macOS's
+    for row, (prefix, fill) in enumerate((("inactive", c["track"]), ("active", c["control_fill"]))):
         y = row * 30
         pill = '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="%s"/>' % (0, y, W, H, r, fill)
         parts.append('<g id="%s-center">%s%s</g>' % (prefix, _pin(0, y, W, H), pill))
     parts.append('<rect id="hint-bar-size" x="0" y="60" width="%d" height="%d" fill="#000" fill-opacity="0"/>' % (W, H))
-    knobs = {"handle": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["fg_soft"]),
-             "handle-hover": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["fg"]),
-             "handle-pressed": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["fg"]),
+    knobs = {"handle": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["knob"]),
+             "handle-hover": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["knob_hover"]),
+             "handle-pressed": '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D, c["knob_hover"]),
              "handle-focus": '<circle cx="%%g" cy="%%g" r="%g" fill="none" stroke="%s" stroke-opacity="%g" stroke-width="1.5"/>'
                              % (D + 1.75, c["accent"], focus),
              "handle-shadow": ""}
@@ -930,15 +936,17 @@ def checkmarks_svg(c, r):
     filling the box, fading in with the check; so the element is Union's checked box whole: the
     control blue, the corner of the button frame under it, a light tick."""
     S = 16
-    tick = '<path d="M4.2 8.3l2.5 2.4 5.1-5.3" fill="none" stroke="%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' % c["fg"]
+    # white on the control blue in both variants (the text colour was a dark tick in the light one)
+    tick = '<path d="M4.2 8.3l2.5 2.4 5.1-5.3" fill="none" stroke="%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' % c["on_accent"]
     box = '<rect x="0" y="0" width="%d" height="%d" rx="%g" fill="%s"/>' % (S, S, r, c["control_fill"])
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n<g id="checkbox">%s%s%s</g>\n</svg>\n'
             % (S, S, _pin(0, 0, S, S), box, tick))
 
 
-def radiobutton_svg(c, focus):
-    """widgets/radiobutton: Plasma's radio buttons, as Union draws them: a dark well with a clear edge,
-    filled with the control blue when chosen, a light dot in it; focus is the accent ring."""
+def radiobutton_svg(c, focus, well_shadow):
+    """widgets/radiobutton: Plasma's radio buttons, as Union draws them: the palette's well (grey in
+    the dark variant; white in the light one, inside a soft shadow of `well_shadow` instead of an
+    edge line), filled with the control blue when chosen, a white dot in it; focus is the accent ring."""
     S, F = 16, 22
     items = []
     x = 0
@@ -949,28 +957,35 @@ def radiobutton_svg(c, focus):
         items.append('<g id="%s">%s%s</g>' % (name, _pin(x, 0, size, size), body.replace("CX", "%g" % cx).replace("CY", "%g" % (size / 2))))
         x += size + 4
     # a filled well, no edge line (2026-12-16, the user: "no lines anywhere"); lighter under the pointer
-    add("normal", S, '<circle cx="CX" cy="CY" r="8" fill="%s"/>' % mix(c["border"], c["border_strong"], 0.5))
-    add("hover", S, '<circle cx="CX" cy="CY" r="8" fill="%s"/>' % c["border_strong"])
+    # with a shadow the well gives up 0.8 px of its radius to it, so the whole stays in its 16 px cell
+    rw = 7.2 if well_shadow else 8
+    halo = ('<circle cx="CX" cy="CY" r="8" fill="#000" fill-opacity="%g"/>'
+            '<circle cx="CX" cy="CY" r="7.6" fill="#000" fill-opacity="%g"/>' % (well_shadow * 0.5, well_shadow * 0.7)
+            if well_shadow else "")
+    add("normal", S, halo + '<circle cx="CX" cy="CY" r="%g" fill="%s"/>' % (rw, c["well"]))
+    add("hover", S, halo + '<circle cx="CX" cy="CY" r="%g" fill="%s"/>' % (rw, c["well_hover"]))
     add("checked", S, '<circle cx="CX" cy="CY" r="8" fill="%s"/>' % c["control_fill"])
-    add("symbol", S, '<circle cx="CX" cy="CY" r="3" fill="%s"/>' % c["fg"])
+    add("symbol", S, '<circle cx="CX" cy="CY" r="3" fill="%s"/>' % c["on_accent"])
     add("focus", F, '<circle cx="CX" cy="CY" r="9.75" fill="none" stroke="%s" stroke-opacity="%g" stroke-width="1.5"/>' % (c["accent"], focus))
     add("shadow", S, "")
     items.append('<rect id="hint-size" x="%d" y="0" width="%d" height="%d" fill="#000" fill-opacity="0"/>' % (x, S, S))
     return '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d">\n%s\n</svg>\n' % (x + S, F, "\n".join(items))
 
 
-def slider_svg():
+def slider_svg(c):
     """widgets/slider: groove, the filled part of it, and the handle.
 
     Breeze's slider paints the filled part with Highlight, which in this palette is the quiet selection
     tint and barely shows against the groove. The filled part is a value, so it carries the accent.
+    The handle is the palette's knob (2026-12-21): light grey on the dark variant, white on the light
+    one as macOS's (in the text colour it read heavy there), over a soft shadow either way.
     """
     parts = _track_parts("groove", "groove-highlight")
     D = 20                                  # handle diameter
-    # the handle in the text's soft tone, no edge line (2026-12-16, the user: "no lines anywhere");
-    # under the pointer it lightens, and only keyboard focus keeps the accent ring
-    handle = '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.78"/>' % (D / 2 - 1)
-    lift = '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-Text" fill="currentColor" fill-opacity="0.22"/>' % (D / 2 - 1)
+    # no edge line (2026-12-16, the user: "no lines anywhere"); under the pointer it takes the
+    # knob's hover tone, and only keyboard focus keeps the accent ring
+    handle = '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D / 2 - 1, c["knob"])
+    lift = '<circle cx="%%g" cy="%%g" r="%g" fill="%s"/>' % (D / 2 - 1, c["knob_hover"])
     ring = '<circle cx="%%g" cy="%%g" r="%g" class="ColorScheme-ButtonFocus" fill="none" stroke="currentColor" stroke-width="1.5"/>' % (D / 2 - 1.75)
     shadow = '<circle cx="%%g" cy="%%g" r="%g" fill="#000" fill-opacity="0.35"/>' % (D / 2 - 0.5)
     for col, orient in enumerate(("horizontal", "vertical")):
@@ -1047,6 +1062,50 @@ def button_frames_svg(r, hover, press):
     parts.append('<rect id="hint-stretch-borders" x="320" y="0" width="1" height="1" fill="#000" fill-opacity="0"/>')
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="340" height="%d">\n%s\n%s\n</svg>\n'
             % (len(rows) * (2 * r + E + 10), STYLESHEET % _SHEET, "\n".join(parts)))
+
+
+def menubaritem_svg(r, hover, press, inset):
+    """widgets/menubaritem: the titles of Plasma's Global Menu on the bar (File, Edit, View...).
+
+    Without it Plasma fell back to Breeze's, a block in the highlight colour as tall as the bar (the
+    user found it coarse, 2026-12-21). The theme's one hover instead: the text colour at the palette's
+    hover strength, at press strength while its menu is open, in a rounded rectangle `inset` px in
+    from the bar's top and bottom, as the bar's other buttons (the system menu, the Control Center).
+    The title's text turns to the Plasma style's highlighted text, which is the text colour itself.
+    Breeze's content margins (8 px round the title) are kept, so the titles stand where they did.
+    """
+    E, M = 8, 8
+    rows = [("normal", None),
+            ("hover", 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % hover),
+            ("pressed", 'class="ColorScheme-Text" fill="currentColor" fill-opacity="%.2f"' % press)]
+    T = r + inset                      # a top or bottom piece: the inset, then the rounded corner
+    H = 2 * T + E + 10
+    parts = []
+    for row, (prefix, fill) in enumerate(rows):
+        ox, oy = 0, row * H
+        pos = {
+            "topleft": (ox, oy, r, T), "top": (ox + r + 2, oy, E, T), "topright": (ox + r + E + 4, oy, r, T),
+            "left": (ox, oy + T + 2, r, E), "center": (ox + r + 2, oy + T + 2, E, E), "right": (ox + r + E + 4, oy + T + 2, r, E),
+            "bottomleft": (ox, oy + T + E + 4, r, T), "bottom": (ox + r + 2, oy + T + E + 4, E, T),
+            "bottomright": (ox + r + E + 4, oy + T + E + 4, r, T),
+        }
+        for name, (x, y, w, h) in pos.items():
+            body = _pin(x, y, w, h)
+            if fill:
+                # the fill starts `inset` below a top piece's edge and ends `inset` above a bottom one's
+                fy = y + inset if name.startswith("top") else y
+                fh = h - inset if name.startswith(("top", "bottom")) else h
+                if name in ("topleft", "topright", "bottomleft", "bottomright"):
+                    body += '<path d="%s" %s/>' % (_corner_path(name, x, fy, r), fill)
+                else:
+                    body += '<rect x="%g" y="%g" width="%g" height="%g" %s/>' % (x, fy, w, fh, fill)
+            parts.append('<g id="%s-%s">%s</g>' % (prefix, name, body))
+        for i, m in enumerate(("top", "left", "right", "bottom")):
+            parts.append('<rect id="%s-hint-%s-margin" x="300" y="%d" width="%d" height="%d" fill="#000" fill-opacity="0"/>'
+                         % (prefix, m, oy + 10 * i, M, M))
+    parts.append('<rect id="hint-stretch-borders" x="320" y="0" width="1" height="1" fill="#000" fill-opacity="0"/>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="340" height="%d">\n%s\n%s\n</svg>\n'
+            % (len(rows) * H, STYLESHEET % _SHEET, "\n".join(parts)))
 
 
 def viewitem_svg(r):
@@ -1210,18 +1269,21 @@ def build_plasma_style(p):
         ("widgets/background.svg", rad["popup"], op["popup"], 0, (14, 14, 14, 14), "all", 0, p["colors"]["raised"]),
     ]
     write(os.path.join(out, "widgets", "tabbar.svg"), tabbar_svg(rad["control"], p["state"]["press"]))
-    write(os.path.join(out, "widgets", "slider.svg"), slider_svg())
+    write(os.path.join(out, "widgets", "slider.svg"), slider_svg(p["colors"]))
     write(os.path.join(out, "widgets", "switch.svg"), switch_svg(p["colors"], p["state"]["focus"]))
     write(os.path.join(out, "widgets", "lineedit.svg"), lineedit_svg(p["colors"], rad["control"], p["state"]["focus"]))
     write(os.path.join(out, "widgets", "scrollbar.svg"), scrollbar_svg(p["colors"]))
     write(os.path.join(out, "widgets", "checkmarks.svg"), checkmarks_svg(p["colors"], rad["control"]))
-    write(os.path.join(out, "widgets", "radiobutton.svg"), radiobutton_svg(p["colors"], p["state"]["focus"]))
+    write(os.path.join(out, "widgets", "radiobutton.svg"), radiobutton_svg(p["colors"], p["state"]["focus"], p["opacity"]["well_shadow"]))
     for orient in ("horizontal", "vertical"):
         write(os.path.join(out, "widgets", "bar_meter_%s.svg" % orient), bar_meter_svg())
     write(os.path.join(out, "widgets", "button.svg"),
           button_frames_svg(rad["control"], p["state"]["hover"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "viewitem.svg"), viewitem_svg(rad["control"]))
-    write(os.path.join(out, "widgets", "line.svg"), line_svg(p["colors"]["bg0"]))
+    # 3 px in from the bar's edges, as the bar's own buttons (their hover is the slot less 6 px)
+    write(os.path.join(out, "widgets", "menubaritem.svg"),
+          menubaritem_svg(rad["control"], p["state"]["hover"], p["state"]["press"], 3))
+    write(os.path.join(out, "widgets", "line.svg"), line_svg())
     write(os.path.join(out, "widgets", "tasks.svg"), tasks_svg(rad["control"], p["state"]["hover"]))
 
     for rel, r, alpha, border, margins, borders, shadow, fc in frames:
@@ -1336,12 +1398,13 @@ def _tokens(p):
     tokens = {"{{%s}}" % k: v for k, v in c.items()}
     tokens.update({"{{name}}": p["name"], "{{display_name}}": p["display_name"], "{{family_name}}": p["family_name"], "{{family_id}}": p["family_id"], "{{version}}": p["version"],
                    "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"], "{{accent_name}}": p["accent_name"],
-                   "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"],
+                   "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"], "{{cursor_theme}}": CURSOR_THEME,
                    "{{panel_height}}": str(p["panel"]["height"]),
                    "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
     tokens.update({"{{space_%s}}" % k: str(v) for k, v in p["space"].items() if k != "comment"})
     tokens.update({"{{state_%s}}" % k: str(v) for k, v in p["state"].items() if not k.endswith("comment")})
+    tokens.update({"{{opacity_%s}}" % k: str(v) for k, v in p["opacity"].items() if not k.endswith("comment")})
     return tokens
 
 
@@ -2665,6 +2728,51 @@ def build_follow(p):
     shutil.copyfile(os.path.join(SRC, "vscode", "vscode.py"), os.path.join(out, "vscode.py"))
 
 
+# ---------------------------------------------------------------- cursors
+# macOS's pointer (2026-12-21, the user: "use the closest one from the KDE store"): ful1e5's
+# "macOS" cursors, the KDE Store's macOS cursor theme, kept in src/cursors/ unchanged (SOURCE.md).
+# Built under our own name, so it never collides with a copy the user took from the store, and
+# installed to ~/.icons: Plasma 6.8's cursor settings look only there and in the system folders.
+CURSOR_ARCHIVE = "apple_cursor-2.0.1-macOS.tar.xz"
+CURSOR_SHA256 = "9c6e5e13b068ce51a9e90a9abd6ce232ec7d25d4ceb05aa8ac76efbb99c76762"
+CURSOR_THEME = "my-kde-macos"
+
+
+def build_cursors(p):
+    src = os.path.join(SRC, "cursors", CURSOR_ARCHIVE)
+    data = open(src, "rb").read()
+    if hashlib.sha256(data).hexdigest() != CURSOR_SHA256:
+        raise SystemExit("build: src/cursors/%s is not the release SOURCE.md names (sha256)" % CURSOR_ARCHIVE)
+    out = os.path.join(BUILD, "cursors", CURSOR_THEME)
+    if os.path.isdir(out):
+        shutil.rmtree(out)
+    os.makedirs(os.path.join(out, "cursors"))
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:xz") as tar:
+        for m in tar.getmembers():
+            parts = m.name.split("/")
+            if parts[0] == ".":
+                parts = parts[1:]
+            if parts == ["LICENSE"] and m.isfile():
+                write_bytes(os.path.join(out, "LICENSE"), tar.extractfile(m).read())
+                continue
+            if len(parts) != 3 or parts[0] != "macOS" or parts[1] != "cursors":
+                continue
+            dst = os.path.join(out, "cursors", parts[2])
+            if m.issym():
+                # every link names a sibling in the same folder (checked here, not trusted)
+                if "/" in m.linkname or m.linkname in ("", ".", ".."):
+                    raise SystemExit("build: %s: a cursor link leaves its folder (%s)" % (CURSOR_ARCHIVE, m.linkname))
+                os.symlink(m.linkname, dst)
+            elif m.isfile():
+                write_bytes(dst, tar.extractfile(m).read())
+    if not os.path.isfile(os.path.join(out, "cursors", "left_ptr")):
+        raise SystemExit("build: %s holds no macOS/cursors/left_ptr" % CURSOR_ARCHIVE)
+    # our own index (the release's cursor.theme only points a theme at itself, so it is left out)
+    comment = "macOS cursors by ful1e5 (apple_cursor 2.0.1, GPL-3.0), as My KDE installs them"
+    write(os.path.join(out, "index.theme"), ini([("Icon Theme", [("Name", "macOS"), ("Comment", comment),
+                                                                ("Inherits", "breeze_cursors")])]))
+
+
 COMPONENTS = {
     "aurorae": build_aurorae,
     "union": build_union,
@@ -2674,6 +2782,7 @@ COMPONENTS = {
     "plasma": build_plasma_style,
     "wallpaper": build_wallpaper,
     "icons": build_icons,
+    "cursors": build_cursors,
     "plasmoids": build_plasmoids,
     "switcher": build_switcher,
     "dolphin": build_dolphin,

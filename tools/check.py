@@ -112,6 +112,47 @@ def check_wallpaper():
         fail("src/wallpaper/obsidian.jpg is out of date with the palette: run tools/render-wallpaper.sh")
 
 
+def check_cursors():
+    # the pointer ships as its maker released it: the archive is the one SOURCE.md names, and the
+    # build took a whole theme out of it, every link pointing at a cursor beside it
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import build as b
+    arc = os.path.join(ROOT, "src", "cursors", b.CURSOR_ARCHIVE)
+    with open(os.path.join(ROOT, "src", "cursors", "SOURCE.md"), encoding="utf-8") as f:
+        named = re.search(r"sha256: `([0-9a-f]{64})`", f.read())
+    if not os.path.isfile(arc):
+        fail("src/cursors/%s is missing" % b.CURSOR_ARCHIVE)
+        return
+    with open(arc, "rb") as f:
+        have = hashlib.sha256(f.read()).hexdigest()
+    if not named or have != named.group(1) or have != b.CURSOR_SHA256:
+        fail("src/cursors/%s is not the release SOURCE.md and build.py name (sha256 %s)" % (b.CURSOR_ARCHIVE, have))
+
+
+def check_cursor_output():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import build as b
+    out = os.path.join(BUILD, "cursors", b.CURSOR_THEME)
+    cur = os.path.join(out, "cursors")
+    if not os.path.isfile(os.path.join(out, "index.theme")) or not os.path.isdir(cur):
+        fail("build/cursors/%s: no index.theme or cursors/" % b.CURSOR_THEME)
+        return
+    names = os.listdir(cur)
+    # the shapes Plasma, Qt and GTK ask for most; a theme without one falls back to Breeze's there
+    for need in ("left_ptr", "default", "pointer", "text", "wait", "progress", "crosshair", "not-allowed",
+                 "grab", "grabbing", "col-resize", "row-resize", "nwse-resize", "nesw-resize"):
+        if need not in names:
+            fail("build/cursors/%s has no %s cursor" % (b.CURSOR_THEME, need))
+    for n in names:
+        p = os.path.join(cur, n)
+        if os.path.islink(p) and not os.path.isfile(os.path.join(cur, os.readlink(p))):
+            fail("build/cursors/%s: %s links to %s, which is not beside it" % (b.CURSOR_THEME, n, os.readlink(p)))
+        elif not os.path.islink(p):
+            with open(p, "rb") as f:
+                if f.read(4) != b"Xcur":
+                    fail("build/cursors/%s: %s is not an Xcursor file" % (b.CURSOR_THEME, n))
+
+
 # (foreground, grounds, minimum ratio, maximum ratio or None). WCAG 2: 4.5 for body text, 7 for
 # AAA, 3 for large text and status glyphs. The maximum keeps the 10-hour-day rule: text a little
 # softer than pure white on black (that would be about 18.5 on bg0) or pure black on pure white.
@@ -126,9 +167,11 @@ CONTRAST = [
     ("accent", ("bg1", "bg2"), 4.5, None),
     ("accent_soft", ("bg1", "bg2"), 4.5, None),
     ("link_visited", ("bg1", "bg2"), 4.5, None),
-    ("positive", ("bg1", "bg2"), 3.0, None),
-    ("neutral", ("bg1", "bg2"), 3.0, None),
-    ("negative", ("bg1", "bg2"), 3.0, None),
+    # KDE writes text in the status colours (Dolphin's git states, messages, KRunner), so text's 4.5
+    # (3:1 left the light green at 3.58 on the view, 2026-12-21)
+    ("positive", ("bg1", "bg2", "raised"), 4.5, None),
+    ("neutral", ("bg1", "bg2", "raised"), 4.5, None),
+    ("negative", ("bg1", "bg2", "raised"), 4.5, None),
 ]
 
 
@@ -311,6 +354,63 @@ def check_output():
             fail("%s: does not parse: %s" % (name, e))
 
 
+def check_plasma_widgets():
+    """Plasma falls back to Breeze for any widget SVG a style does not ship, and Breeze's draw in the
+    highlight colour or with lines. Two that slipped through: the Global Menu's titles on the bar
+    (widgets/menubaritem, Breeze's full-height highlight block) and KRunner's group separator
+    (widgets/line, a visible groove). Each style must ship both, the menu titles with every state
+    Plasma asks for and no highlight colour, the line with nothing visible."""
+    pieces = ("topleft", "top", "topright", "left", "center", "right", "bottomleft", "bottom", "bottomright")
+    top = os.path.join(BUILD, "plasma-style")
+    for style in sorted(os.listdir(top)) if os.path.isdir(top) else []:
+        widgets = os.path.join(top, style, "widgets")
+        menu = os.path.join(widgets, "menubaritem.svg")
+        if not os.path.exists(menu):
+            fail("plasma-style/%s: no widgets/menubaritem.svg, the bar's app menus fall back to Breeze" % style)
+        else:
+            doc = xml.dom.minidom.parse(menu)
+            ids = {e.getAttribute("id") for tag in ("g", "rect") for e in doc.getElementsByTagName(tag)}
+            for prefix in ("normal", "hover", "pressed"):
+                missing = [p for p in pieces if "%s-%s" % (prefix, p) not in ids]
+                missing += ["hint-%s-margin" % m for m in ("top", "left", "right", "bottom")
+                            if "%s-hint-%s-margin" % (prefix, m) not in ids]
+                if missing:
+                    fail("plasma-style/%s/widgets/menubaritem.svg: %s lacks %s" % (style, prefix, ", ".join(missing)))
+            if any(e.getAttribute("class") == "ColorScheme-Highlight"
+                   for tag in ("rect", "path") for e in doc.getElementsByTagName(tag)):
+                fail("plasma-style/%s/widgets/menubaritem.svg: uses the highlight colour, not the one hover" % style)
+        line = os.path.join(widgets, "line.svg")
+        if not os.path.exists(line):
+            fail("plasma-style/%s: no widgets/line.svg, Plasma draws Breeze's separator" % style)
+        else:
+            for e in xml.dom.minidom.parse(line).getElementsByTagName("rect"):
+                if e.getAttribute("fill-opacity") != "0":
+                    fail("plasma-style/%s/widgets/line.svg: draws a visible line" % style)
+
+
+def check_klipper_held():
+    """Klipper (the clipboard's history, Meta+V) runs only while an object of its QML module holds it
+    in plasmashell. The tray's clipboard widget did, and the Control Center took its place: if the
+    Control Center stops loading its KlipperInterface, the history stops recording with no error."""
+    ui = os.path.join(BUILD, "plasmoids", "org.mykde.controlcenter", "contents", "ui")
+    if not os.path.isdir(ui):
+        return
+    holder = os.path.join(ui, "Klipper.qml")
+    main = open(os.path.join(ui, "main.qml"), encoding="utf-8").read()
+    if not os.path.exists(holder) or "KlipperInterface" not in open(holder, encoding="utf-8").read():
+        fail("Control Center: Klipper.qml no longer holds a KlipperInterface, the clipboard's history stops")
+    elif not re.search(r'Loader\s*{\s*source:\s*"Klipper\.qml"', main):
+        fail("Control Center: main.qml no longer loads Klipper.qml at its root, the clipboard's history stops")
+    # the apps in the background: listed, and kept out of the tray so its arrow never comes back; it
+    # must run at the root (while the popup is closed) and only ever take back what it put there
+    bg = os.path.join(ui, "Background.qml")
+    src = open(bg, encoding="utf-8").read() if os.path.exists(bg) else ""
+    if not re.search(r'Loader\s*{\s*id:\s*background;\s*source:\s*"Background\.qml"', main):
+        fail("Control Center: main.qml no longer loads Background.qml at its root, the tray's arrow comes back")
+    elif "StatusNotifierModel" not in src or "myKdeHiddenPassive" not in src:
+        fail("Control Center: Background.qml no longer reads the tray's items or notes what it hid (myKdeHiddenPassive)")
+
+
 def check_ion():
     # Ion's own rules (tools/ion.py check): names drawn once, only what QtSvg draws, symbolic icons
     # coloured only through the colour scheme, every glyph measured into its box
@@ -367,6 +467,7 @@ def main():
     check_contrast()
     check_sources()
     check_wallpaper()
+    check_cursors()
     check_ion()
     check_place_glyphs()
     first = build()
@@ -376,6 +477,9 @@ def main():
             changed = sorted(k for k in set(first) | set(second) if first.get(k) != second.get(k))
             fail("build is not deterministic, these differ between two runs: " + ", ".join(changed[:10]))
         check_output()
+        check_plasma_widgets()
+        check_klipper_held()
+        check_cursor_output()
         check_no_leftovers()
     if problems:
         print("check: %d problem(s)" % len(problems))
