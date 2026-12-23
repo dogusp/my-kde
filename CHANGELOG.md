@@ -6,6 +6,8 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-23
+
 ### Added
 
 - A task bar at the bottom: the open windows side by side, each a pill with its icon and title, on a
