@@ -48,6 +48,9 @@ HEX = re.compile(r"#[0-9a-fA-F]{6}\b")
 STROKE = re.compile(r'stroke="(?!none")[^"]*"')
 
 
+CONTEXTS = {"places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "categories": "Categories"}
+
+
 def index_theme(name, material):
     title = "My KDE Ion" + (" Light" if material == "porcelain" else "")
     # the tray's 22 px slot first: KDE takes the first folder that fits a size
@@ -59,7 +62,7 @@ def index_theme(name, material):
     dirs = [("symbolic/22", 22, None, None, "Status", 1), ("symbolic/22@2x", 22, None, None, "Status", 2),
             ("symbolic/22@3x", 22, None, None, "Status", 3), ("apps/32", 32, 8, 32, "Applications", 1),
             ("apps/scalable", 128, 33, 512, "Applications", 1), ("symbolic", 16, 8, 512, "Status", 1)]
-    for ctx, title in (("places", "Places"), ("mimetypes", "MimeTypes"), ("devices", "Devices"), ("categories", "Categories")):
+    for ctx, title in CONTEXTS.items():
         dirs[-1:-1] = [("%s/32" % ctx, 32, 8, 32, title, 1), ("%s/scalable" % ctx, 128, 33, 512, title, 1)]
     out = ["[Icon Theme]", "Name=%s" % title, "Comment=Ion, the icons of My KDE", "Inherits=hicolor",
            "Directories=%s" % ",".join(d[0] for d in dirs), ""]
@@ -151,6 +154,56 @@ def build_accent(out, accent, variant="dark"):
                 f.write(slot)
         n += 1
     return n
+
+
+def build_folders(out, material, accent):
+    """write the folders (every item that changes with the accent) into OUT/places and its siblings, in
+    ACCENT; returns the contexts written"""
+    ctxs = set()
+    for key, it in sorted(core.ITEMS.items()):
+        big = core.item_svg(key, material, accent=accent)
+        if big == core.item_svg(key, material, accent=core.WHITE):
+            continue
+        small = core.item_svg(key, material, small=True, accent=accent)
+        ctxs.add(it["context"])
+        for d, svg in (("scalable", big), ("32", small)):
+            os.makedirs(os.path.join(out, it["context"], d), exist_ok=True)
+            for n in it["names"]:
+                with open(os.path.join(out, it["context"], d, n + ".svg"), "w") as f:
+                    f.write(svg)
+    return sorted(ctxs)
+
+
+def shorter_names(name):
+    """the names KDE tries in the same theme when NAME is not there: folder-red-x, folder-red, folder"""
+    while "-" in name:
+        name = name.rsplit("-", 1)[0]
+        yield name
+
+
+def copy_longer_names(ion_dir, out):
+    """KDE shortens a name it does not find in a theme before it looks in the theme's parents: with only
+    the accent's folders in a variant's theme, user-home-symbolic (the sidebar's glyph) came out as the
+    folder user-home, and folder-red as the plain folder (2026-12-23). So every name of Ion that would
+    be shortened to one OUT holds is copied beside it. Returns the contexts that got files."""
+    def names(base):
+        found = {}
+        for sub in ["symbolic", "symbolic/22"] + ["%s/%s" % (c, d) for c in ["apps"] + sorted(CONTEXTS) for d in ("32", "scalable")]:
+            folder = os.path.join(base, sub)
+            for f in (os.listdir(folder) if os.path.isdir(folder) else ()):
+                if f.endswith(".svg"):
+                    found.setdefault(f[:-4], []).append(sub)
+        return found
+    ours, ctxs = names(out), set()
+    for name, subs in sorted(names(ion_dir).items()):
+        if name in ours or not any(n in ours for n in shorter_names(name)):
+            continue
+        for sub in subs:
+            os.makedirs(os.path.join(out, sub), exist_ok=True)
+            shutil.copyfile(os.path.join(ion_dir, sub, name + ".svg"), os.path.join(out, sub, name + ".svg"))
+            if not sub.startswith("symbolic"):
+                ctxs.add(sub.split("/")[0])
+    return ctxs
 
 
 def all_svgs():

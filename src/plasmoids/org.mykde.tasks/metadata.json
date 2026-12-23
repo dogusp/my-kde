@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "org.mykde.tasks",
+    "Name": "Open Windows",
+    "Description": "The open windows side by side, each with its icon and title.",
+    "Icon": "preferences-system-windows",
+    "Category": "Windows and Tasks",
+    "Authors": [{ "Name": "Dogus Peynirci" }],
+    "License": "GPL-3.0-or-later",
+    "Version": "{{version}}",
+    "Website": "https://github.com/dogusp/my-kde"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

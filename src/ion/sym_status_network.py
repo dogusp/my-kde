@@ -8,7 +8,7 @@ ghost of the same shape (the approved Wi-Fi, 2026-12-16).
 import math
 
 from core import symbolic
-from sym_status_kit import arc, body, box, ev, f, ghost, line, rr, sector
+from sym_status_kit import arc, body, box, circle, ev, f, ghost, line, rr, sector
 
 # --- Wi-Fi: a fan with its point at (8, 14), radius 12, as wide as the box; frame 16 x 12 on y 2..14
 AX, AY, R = 8, 14, 12
@@ -32,7 +32,7 @@ def _wifi(s, level, locked=False):
     box(s, 0, 2, 16, 14)
     ghost(s, fan(R))
     if LEVELS[level]:
-        ev(s, fan(R * LEVELS[level]), "highlight")
+        ev(s, fan(R * LEVELS[level]), "text")
     if locked:
         _lock(s, 11, 10.6)
 
@@ -63,8 +63,8 @@ def wifi_off(s):
 def wifi_acquiring(s):
     box(s, 0, 2, 16, 14)
     ghost(s, fan(R))
-    ev(s, fan(R * LEVELS[20]), "highlight")
-    line(s, arc(AX, AY, R * .72, -HALF + 9, HALF - 9), "highlight")
+    ev(s, fan(R * LEVELS[20]), "text")
+    line(s, arc(AX, AY, R * .72, -HALF + 9, HALF - 9), "text")
 
 
 # --- wired: an Ethernet socket; its contacts lit when connected; frame 16 x 14 on y 1..15
@@ -86,7 +86,7 @@ def wired(s):
 
 @symbolic("network-wired-activated", ["network-wired-activated", "network-connect"], group="network")
 def wired_on(s):
-    _wired(s, "highlight")
+    _wired(s, "text")
 
 
 @symbolic("network-wired-disconnected", ["network-wired-disconnected", "network-wired-unavailable", "network-disconnect"], group="network")
@@ -126,9 +126,9 @@ def _mobile(s, level, locked=False):
     ghost(s, "M0 14H14.6c.8 0 1.4-.6 1.4-1.4V2z")
     x = MOBILE[level]
     if x == 16:
-        ev(s, "M0 14H14.6c.8 0 1.4-.6 1.4-1.4V2z", "highlight")
+        ev(s, "M0 14H14.6c.8 0 1.4-.6 1.4-1.4V2z", "text")
     elif x:
-        ev(s, wedge(x), "highlight")
+        ev(s, wedge(x), "text")
     if locked:
         _lock(s, 0, 5.2, cut=False)
 
@@ -153,7 +153,7 @@ PLANE = ("M8 0c.6 0 1 .6 1 1.4V5.6l6.4 3.8c.4.2.6.5.6.9v.9L9 9.4v3.2l2.4 1.6c.2.
 @symbolic("network-flightmode-on", ["network-flightmode-on", "flightmode-on", "airplane-mode", "airplane-mode-on"], group="network")
 def flight_on(s):
     box(s, 0, 0, 16, 16)
-    body(s, PLANE, "highlight")
+    body(s, PLANE, "text")
 
 
 @symbolic("network-flightmode-off", ["network-flightmode-off", "flightmode-off", "airplane-mode-off", "airplane-mode-disabled"], group="network")
@@ -179,7 +179,11 @@ def _bluetooth(s, role, opacity=None):
 @symbolic("bluetooth-active", ["network-bluetooth-activated", "preferences-system-bluetooth-activated", "bluetooth-active",
                                "bluetooth-paired", "network-bluetooth-activated-locked"], group="network")
 def bluetooth_active(s):
-    _bluetooth(s, "highlight")
+    # a device is connected: two dots beside the capsule, now that no status glyph has a colour of its
+    # own (2026-12-23, the user: the bar's icons in one colour)
+    _bluetooth(s, "text")
+    box(s, 0, 0, 16, 16)
+    body(s, circle(1.2, 8, 1.2) + circle(14.8, 8, 1.2))
 
 
 @symbolic("bluetooth-online", ["network-bluetooth", "preferences-system-bluetooth-symbolic", "bluetooth-online", "bluetooth",

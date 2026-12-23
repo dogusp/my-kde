@@ -249,6 +249,45 @@ def copy_tree(src, dst):
 # --------------------------------------------------------------------------
 # color scheme (.colors), also used as the Plasma style "colors" file
 
+# Where the application style (Union) finds each palette colour in the KDE colour scheme: (state, set,
+# kind, role), Union's custom-color() arguments. Union keeps every widget on the style it was first
+# drawn with, so a colour written in the style stays when the variant changes; one read from the scheme
+# changes with it (2026-12-23). The first group stands where KDE has the same meaning; the rest have
+# none in KDE and stand in roles nothing draws: the unfocused states of tooltips and of the dark
+# surface (Complementary), whose background, text and muted text stay what KDE expects.
+_SPARE = [(s, kind, role) for s in ("tooltip", "complementary") for kind, role in (
+    ("background", "alternate"), ("foreground", "active"), ("foreground", "link"), ("foreground", "visited"),
+    ("foreground", "negative"), ("foreground", "neutral"), ("foreground", "positive"),
+    ("decoration", "focus"), ("decoration", "hover"))]
+UNION_SLOTS = {
+    "bg1": ("active", "window", "background", "normal"), "bg2": ("active", "view", "background", "normal"),
+    "bg3": ("active", "button", "background", "normal"), "raised": ("active", "tooltip", "background", "normal"),
+    "fg": ("active", "window", "foreground", "text"), "muted": ("active", "window", "foreground", "inactive"),
+    "accent": ("active", "view", "decoration", "focus"),
+    "selection": ("active", "selection", "background", "normal"),
+    "selection_inactive": ("inactive", "selection", "background", "normal"),
+    "on_accent": ("active", "selection", "foreground", "text"),
+    "positive": ("active", "view", "foreground", "positive"), "neutral": ("active", "view", "foreground", "neutral"),
+    "negative": ("active", "view", "foreground", "negative"),
+}
+UNION_SPARE = ("tint", "control_fill", "field", "well", "well_hover", "track", "knob", "knob_hover", "border",
+               "border_strong", "fg_soft", "faint", "bg0", "well_shadow")
+UNION_SLOTS.update((t, ("inactive",) + slot) for t, slot in zip(UNION_SPARE, _SPARE))
+
+
+def scheme_key(slot):
+    """(state, set, kind, role) -> the scheme's group and key."""
+    state, cset, kind, role = slot
+    group = "Colors:%s%s" % (cset.capitalize(), "][Inactive" if state == "inactive" else "")
+    return group, kind.capitalize() + {"text": "Normal"}.get(role, role.capitalize())
+
+
+def _union_value(p, token):
+    # a shadow is black at the variant's strength; every other token is a palette colour
+    if token == "well_shadow":
+        return "0,0,0,%d" % round(255 * p["opacity"]["well_shadow"])
+    return csv(p["colors"][token])
+
 def color_scheme(p, plasma=False):
     """The KDE colour scheme. plasma=True gives the Plasma style's own "colors" file: Plasma marks the
     row under the pointer in its lists (KRunner, the tray's popups, notifications) with Highlight and
@@ -303,6 +342,15 @@ def color_scheme(p, plasma=False):
         ("ForegroundNeutral", "neutral"), ("ForegroundPositive", "positive"),
         ("DecorationFocus", "accent"), ("DecorationHover", "accent"))]
 
+    # the unfocused tooltip and dark surface: as in focus, and Union's own colours in the roles no one draws
+    spare = {"Colors:Tooltip][Inactive": group(c["raised"], c["bg2"]), "Colors:Complementary][Inactive": list(complementary)}
+    for token in UNION_SPARE:
+        g, key = scheme_key(UNION_SLOTS[token])
+        i = [k for k, _ in spare[g]].index(key)
+        spare[g][i] = (key, _union_value(p, token))
+    if plasma:
+        spare = {}
+
     return ini([
         ("General", [
             ("ColorScheme", name),
@@ -340,6 +388,7 @@ def color_scheme(p, plasma=False):
         ("Colors:Tooltip", group(c["raised"], c["bg2"])),
         ("Colors:View", group(c["bg2"], mix(c["bg2"], c["bg3"], 0.5))),
         ("Colors:Window", group(c["bg1"], c["bg2"])),
+        *spare.items(),
         ("WM", [
             ("activeBackground", csv(c["header"])),
             ("activeBlend", csv(c["fg"])),
@@ -404,68 +453,17 @@ def build_konsole(p):
     ])
     write(os.path.join(BUILD, "konsole", name + ".profile"), profile)
 
-    # Konsole's tab bar takes a Qt style sheet of its own (konsolerc [TabBar]). Option A of the Konsole tabs
-    # canvas (2026-12-14, the user: the outlined chip hung between two lines and read as a hovered
-    # button): the open tab is filled with the selection tint, with no outline (state.press was tried
-    # first: beside a hovered tab, 0.07 against 0.11, the two read the same); the bar has no bottom
-    # line, the terminal's own colour is the edge; the close x sits in a faint circle (2026-12-21). The border
-    # stays, transparent, so a tab does not move when it opens. Since 2026-12-16 (option A of the Konsole
-    # layout canvas) the bar is in the header tone: with the toolbars gone it sits under the title bar
-    # as one header, the terminal below it parted by its darker ground.
-    fg = c["fg"].lstrip("#")
-    rgb = (int(fg[0:2], 16), int(fg[2:4], 16), int(fg[4:6], 16))
-    hover = "rgba(%d, %d, %d, %s)" % (rgb + (p["state"]["hover"],))
+    # The tab bar is the application style's (Union), as Dolphin's. Until 2026-12-23 it had a Qt style
+    # sheet of its own; Konsole reads that only at start or from its own settings dialog, so a
+    # dark/light switch left the tab bar of every open window in the other variant.
     shutil.copyfile(os.path.join(SRC, "konsole", "konsole_ui.py"), os.path.join(BUILD, "konsole", "konsole_ui.py"))
     copy_safe_write(os.path.join(BUILD, "konsole"))
-    write(os.path.join(BUILD, "konsole", name + "-tabs.css"), """\
-/* generated by tools/build.py from the palette */
-QTabBar {
-    background: %(header)s;
-}
-QTabBar::tab {
-    background: transparent;
-    color: %(muted)s;
-    border: 1px solid transparent;
-    border-radius: %(radius)spx;
-    padding: 4px 8px;
-    margin: 4px -4px 4px 8px;
-    min-width: 6em;
-}
-/* the first title starts on the content line with the toolbar and the terminal text (3 + 1 + 8 px) */
-QTabBar::tab:first {
-    margin-left: 3px;
-}
-/* The close button is as big as the application style says (Union: 16 px, as in Dolphin); Qt takes
-   no size from here and places it 4 px in from the tab's own rectangle. A margin here only shrank the
-   picture (to 12 px, 2026-12-21), so the room round it comes from the tab instead: its background
-   reaches 4 px past its rectangle on the right (the negative margin) and the 8 px on the left keep
-   tabs 4 px apart, as before. */
-QTabBar::close-button {
-    image: url(%(close)s);
-    subcontrol-position: right;
-}
-QTabBar::close-button:hover {
-    image: url(%(close_hover)s);
-}
-QTabBar::tab:hover {
-    color: %(fg)s;
-    background: %(hover)s;
-}
-QTabBar::tab:selected {
-    color: %(fg)s;
-    background: %(tint)s;
-}
-""" % dict(c, hover=hover, radius=p["radius"]["control"],
-           close="@KONSOLE_DIR@/%s-tab-close.svg" % name,
-           close_hover="@KONSOLE_DIR@/%s-tab-close-hover.svg" % name))
-    for suffix, svg in (("", tab_close_svg(p, "rest")), ("-hover", tab_close_svg(p, "hover"))):
-        write(os.path.join(BUILD, "konsole", "%s-tab-close%s.svg" % (name, suffix)), svg)
 
 
 # A tab's close button in the window buttons' language (2026-12-21, the user: one standard in every
 # tab bar): a 16 px circle in the text colour at state.title_button, there at rest too, hover or press
 # on top, and a small x inside it: Ion's my-kde-button-close, the one drawing (Union's tabs show that
-# icon). Drawn here where the theme draws the button itself: Konsole, JetBrains.
+# icon). Drawn here where the theme draws the button itself: JetBrains.
 def _button_close():
     sys.path.insert(0, os.path.join(ROOT, "src", "ion"))
     import sym_status_kit    # helpers only: importing it registers no drawing
@@ -835,14 +833,14 @@ def line_svg():
             % (rect % 0, rect % 2))
 
 
-def _track_parts(rest, filled):
+def _track_parts(rest, filled, colour):
     """A 6 px track with fully rounded ends, as 9-slice frames: `rest` the empty part (the text colour,
-    faint), `filled` the value (the accent). Shared by the slider and the bar meters."""
+    faint), `filled` the value (the control blue, as the switches', 2026-12-23). Shared by the slider and the bar meters."""
     R = 3
     E = 4
     parts = []
     styles = {rest: 'class="ColorScheme-Text" fill="currentColor" fill-opacity="0.16"',
-              filled: 'class="ColorScheme-ButtonFocus" fill="currentColor"'}
+              filled: 'fill="%s"' % colour}
     for row, (prefix, style) in enumerate(styles.items()):
         oy = row * 20
         cells = {"topleft": (0, oy, R, R), "top": (R + 1, oy, E, R), "topright": (R + E + 2, oy, R, R),
@@ -858,12 +856,12 @@ def _track_parts(rest, filled):
     return parts
 
 
-def bar_meter_svg():
+def bar_meter_svg(c):
     """widgets/bar_meter_horizontal and _vertical: progress bars (the volume and brightness OSD,
     the battery and disk meters). Breeze fills them with Highlight, our quiet selection tint, which
     nearly vanished on its track (seen in the volume OSD); the filled part is a value, like the
     slider's, so it carries the accent."""
-    parts = _track_parts("bar-inactive", "bar-active")
+    parts = _track_parts("bar-inactive", "bar-active", c["control_fill"])
     parts.append('<rect id="hint-bar-size" x="40" y="0" width="6" height="6" fill="#000" fill-opacity="0"/>')
     parts.append('<rect id="hint-tile-center" x="40" y="10" width="4" height="4" fill="#000" fill-opacity="0"/>')
     return ('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40">\n%s\n%s\n</svg>\n'
@@ -941,9 +939,9 @@ def _hints(prefix, kind, oy, sizes):
 def lineedit_svg(c, r, focus):
     """widgets/lineedit: Plasma's text fields (the clipboard's and the launcher's search, KRunner's
     settings). Breeze's is a raised field with a highlight glow; this is Union's text field: a dark
-    well (`bg0`) with a hairline edge that firms up under the pointer and turns accent with focus."""
+    well (`field`) with a hairline edge that firms up under the pointer and turns accent with focus."""
     step = 2 * r + 20
-    parts = _nine("base", 0, r, 'fill="%s"' % c["bg0"], 'fill="%s"' % c["border"])
+    parts = _nine("base", 0, r, 'fill="%s"' % c["field"], 'fill="%s"' % c["border"])
     parts += _hints("base", "margin", 0, (("top", 1, 4), ("left", 6, 1), ("right", 6, 1), ("bottom", 1, 4)))
     for row, (prefix, ring) in enumerate((("hover", 'fill="%s"' % c["border_strong"]),
                                           ("focus", 'fill="%s"' % c["accent"]),
@@ -1026,7 +1024,7 @@ def slider_svg(c):
     The handle is the palette's knob (2026-12-21): light grey on the dark variant, white on the light
     one as macOS's (in the text colour it read heavy there), over a soft shadow either way.
     """
-    parts = _track_parts("groove", "groove-highlight")
+    parts = _track_parts("groove", "groove-highlight", c["control_fill"])
     D = 20                                  # handle diameter
     # no edge line (2026-12-16, the user: "no lines anywhere"); under the pointer it takes the
     # knob's hover tone, and only keyboard focus keeps the accent ring
@@ -1322,7 +1320,7 @@ def build_plasma_style(p):
     write(os.path.join(out, "widgets", "checkmarks.svg"), checkmarks_svg(p["colors"], rad["control"]))
     write(os.path.join(out, "widgets", "radiobutton.svg"), radiobutton_svg(p["colors"], p["state"]["focus"], p["opacity"]["well_shadow"]))
     for orient in ("horizontal", "vertical"):
-        write(os.path.join(out, "widgets", "bar_meter_%s.svg" % orient), bar_meter_svg())
+        write(os.path.join(out, "widgets", "bar_meter_%s.svg" % orient), bar_meter_svg(p["colors"]))
     write(os.path.join(out, "widgets", "button.svg"),
           button_frames_svg(rad["control"], p["state"]["hover"], p["state"]["press"]))
     write(os.path.join(out, "widgets", "viewitem.svg"), viewitem_svg(rad["control"]))
@@ -1415,19 +1413,28 @@ def build_icons(p):
     if os.path.isdir(out):
         shutil.rmtree(out)
     breeze = ["breeze-dark", "breeze"] if p["variant"] == "dark" else ["breeze"]
+    # folders in this variant's accent (2026-12-23, the user); Ion's own hold the default accent's
+    ctxs = ion.build_folders(out, "graphite" if p["variant"] == "dark" else "porcelain",
+                             p["accents"]["colors"][p["accent_name"]][p["variant"]])
+    # Ion's glyphs that carry the accent, with this variant's accent in
+    ion.build_accent(out, p["colors"]["accent"], p["key"])
+    titles = dict(ion.CONTEXTS, apps="Applications")
+    ctxs = sorted(set(ctxs) | ion.copy_longer_names(
+        os.path.join(BUILD, "icons", "my-kde-ion" if p["variant"] == "dark" else "my-kde-ion-light"), out))
+    folders = [s for x in ctxs for s in (
+        ("%s/32" % x, [("Size", "32"), ("MinSize", "8"), ("MaxSize", "32"), ("Type", "Scalable"), ("Context", titles[x])]),
+        ("%s/scalable" % x, [("Size", "128"), ("MinSize", "33"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", titles[x])]))]
     write(os.path.join(out, "index.theme"), ini([("Icon Theme", [
         ("Name", p["display_name"]), ("Comment", p["description"]),
         ("Inherits", ",".join(["my-kde-ion" if p["variant"] == "dark" else "my-kde-ion-light", "my-kde-symbolic"] + p["yaru"] + breeze + ["hicolor"])),
-        ("Directories", "symbolic/22,symbolic/22@2x,symbolic/22@3x,scalable/apps,symbolic"), ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
+        ("Directories", "symbolic/22,symbolic/22@2x,symbolic/22@3x," + "".join("%s/32,%s/scalable," % (x, x) for x in ctxs) + "scalable/apps,symbolic"), ("FollowsColorScheme", "true"), ("DesktopDefault", "48"), ("PanelDefault", "22"),
     ]), ("scalable/apps", [("Size", "48"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"),
                            ("Context", "Applications")]),
         ("symbolic", [("Size", "16"), ("MinSize", "8"), ("MaxSize", "512"), ("Type", "Scalable"), ("Context", "Status")]),
         # the tray's slot is Fixed, exactly 22, as Ion's (tools/ion.py index_theme says why)
         ("symbolic/22", [("Size", "22"), ("Scale", "1"), ("Type", "Fixed"), ("Context", "Status")]),
         ("symbolic/22@2x", [("Size", "22"), ("Scale", "2"), ("Type", "Fixed"), ("Context", "Status")]),
-        ("symbolic/22@3x", [("Size", "22"), ("Scale", "3"), ("Type", "Fixed"), ("Context", "Status")])]))
-    # Ion's glyphs that carry the accent (Wi-Fi strength, Bluetooth on), with this variant's accent in
-    ion.build_accent(out, p["colors"]["accent"], p["key"])
+        ("symbolic/22@3x", [("Size", "22"), ("Scale", "3"), ("Type", "Fixed"), ("Context", "Status")])] + folders))
     # KIconTheme takes a theme with no directory on disk for an invalid one and never reads its
     # Inherits (every icon went blank): one empty folder keeps it valid
     os.makedirs(os.path.join(out, "scalable", "apps"), exist_ok=True)
@@ -1447,6 +1454,7 @@ def _tokens(p):
                    "{{lnf_id}}": p["lnf_id"], "{{description}}": p["description"], "{{accent_name}}": p["accent_name"],
                    "{{ui_font}}": p["fonts"]["ui"], "{{mono_font}}": p["fonts"]["mono"], "{{cursor_theme}}": CURSOR_THEME,
                    "{{panel_height}}": str(p["panel"]["height"]),
+                   "{{task_width}}": str(p["panel"]["task_width"]),
                    "{{author}}": p["author"]})
     tokens.update({"{{radius_%s}}" % k: str(v) for k, v in p["radius"].items() if k != "comment"})
     tokens.update({"{{space_%s}}" % k: str(v) for k, v in p["space"].items() if k != "comment"})
@@ -1459,14 +1467,20 @@ def _tokens(p):
     return tokens
 
 
+def task_bar_js(p):
+    """src/bar/task-bar.js with its height: install.sh --task-bar runs it, and the layout carries it"""
+    with open(os.path.join(SRC, "bar", "task-bar.js"), encoding="utf-8") as f:
+        return f.read().replace("{{panel_height}}", str(p["panel"]["height"]))
+
+
 def _subst(text, p):
     for k, v in _tokens(p).items():
         text = text.replace(k, v)
     return text
 
 
-def _subst_tree(src, dst, p):
-    tokens = _tokens(p)
+def _subst_tree(src, dst, p, extra=None):
+    tokens = dict(_tokens(p), **(extra or {}))
     if os.path.isdir(dst):
         shutil.rmtree(dst)
     for root, _, files in os.walk(src):
@@ -1506,18 +1520,24 @@ def palette_js():
     # macOS's selected row (the accent, white on it) for whichever accent and variant is active. In
     # the shell Kirigami's highlight is the Plasma style's quiet tint, one per accent and variant, so
     # the tint names the row colour that goes with it (selected(), below)
-    sel = {}
+    sel, ctl = {}, {}
     for key in VARIANTS:
         c = load_palette(key)["colors"]
         sel[c["tint"]] = c["selection"]
+        ctl[c["tint"]] = c["control_fill"]
     lines.append("var selectionByTint = %s;" % json.dumps(sel, sort_keys=True))
+    lines.append("var controlByTint = %s;" % json.dumps(ctl, sort_keys=True))
     lines += ["", "function c(name, background) {",
               "    return (background && background.hslLightness > 0.5 ? light : dark)[name];", "}", "",
               "// the accent's selected row that goes with the shell's highlight (the tint); the tint itself",
               "// for one this build does not know",
               "function selected(tint) {",
               "    var k = String(tint).toLowerCase();",
-              "    return selectionByTint[k] || tint;", "}", ""]
+              "    return selectionByTint[k] || tint;", "}", "",
+              "// the same for the control blue: a switch, a slider, a round toggle that is on",
+              "function control(tint) {",
+              "    var k = String(tint).toLowerCase();",
+              "    return controlByTint[k] || tint;", "}", ""]
     return "\n".join(lines)
 
 
@@ -1611,13 +1631,20 @@ def build_switcher(p):
 
 def build_union(p):
     # application style for Union (Plasma's CSS style engine): a layer over Breeze (Union)
-    _subst_tree(os.path.join(SRC, "union"), os.path.join(BUILD, "union", p["name"]), p)
+    # colours come from the KDE colour scheme, not as values (UNION_SLOTS)
+    extra = {"{{%s}}" % t: 'custom-color("kcolorscheme", %s)' % ", ".join('"%s"' % a for a in slot)
+             for t, slot in UNION_SLOTS.items()}
+    _subst_tree(os.path.join(SRC, "union"), os.path.join(BUILD, "union", p["name"]), p, extra)
 
 
 def build_lookandfeel(p):
     """One global theme per variant (the Dock editions went with the dock, 2026-12-21)."""
     out = os.path.join(BUILD, "look-and-feel", p["lnf_id"])
     _subst_tree(os.path.join(SRC, "look-and-feel"), out, p)
+    layout = os.path.join(out, "contents", "layouts", "org.kde.plasma.desktop-layout.js")
+    with open(layout, encoding="utf-8") as f:
+        text = f.read()
+    write(layout, text.replace("// {{task_bar_js}}\n", task_bar_js(p)))
     # System Settings shows these on the Global Theme page; without them it shows Breeze's. They
     # are the README's screenshots (docs/screenshots), taken on the machine: one picture, two uses.
     shots = os.path.join(ROOT, "docs", "screenshots")
@@ -1671,9 +1698,10 @@ DECO = {
     # rounded square), 3 px apart: 12 apart they read as three loose tiles (the user: "silly and
     # apart"), 24 px ("a notch smaller" than the first 26). It was a 36 x 26 hover box, 2 px apart.
     "button_w": 24, "button_h": 24, "button_gap": 3,
-    # the close glyph's right edge from the window's right edge, on the content line with the
-    # toolbar's last icon (docs/DESIGN.md, Alignment)
-    "glyph_edge": 14,
+    # the close button's circle is as far from the window's right edge as from its top (2026-12-23, the
+    # user: "should this not go a little to the right?"): 5 of the 34 px title bar over a 24 px button.
+    # It was 10, which put the bare glyph on the content line; a circle is read by its own edge
+    "edge": 5,
     # side and bottom frame, in the window colour. The client area is square; inset by this much its
     # corner sits inside the rounded outline (needs > R(1 - 1/sqrt 2) + 1 px for the outline), so all
     # four corners read round without a compiled decoration.
@@ -1914,7 +1942,7 @@ def build_aurorae(p):
     for kind in YARU_GLYPHS:
         write(os.path.join(out, kind + ".svg"), button_svg(kind, p))
     t, bw, bh, fr = DECO["title"], DECO["button_w"], DECO["button_h"], DECO["frame"]
-    edge = DECO["glyph_edge"] - (bw - 16) // 2
+    edge = DECO["edge"]
     if fr <= p["radius"]["frame"] * (1 - 0.5 ** 0.5) + 1:
         sys.exit("aurorae: frame %d px is too thin for a %d px corner radius" % (fr, p["radius"]["frame"]))
     write(os.path.join(out, name + "rc"), ini([
@@ -1924,7 +1952,7 @@ def build_aurorae(p):
                      ("Animation", "120"), ("DecorationPosition", "0"), ("Shadow", "true")]),
         ("Layout", [("BorderLeft", str(fr)), ("BorderRight", str(fr)), ("BorderBottom", str(fr)), ("BorderTop", "0"),
                     ("TitleEdgeTop", "0"), ("TitleEdgeBottom", "0"), ("TitleEdgeLeft", "14"),
-                    # the close glyph ends on the window's content line with the toolbar's last icon
+                    # the close button stands as far from the right edge as from the top
                     # (docs/DESIGN.md, Alignment): its square is centred on the glyph
                     ("TitleEdgeRight", str(edge)),
                     ("TitleEdgeTopMaximized", "0"), ("TitleEdgeBottomMaximized", "0"),
@@ -2806,7 +2834,7 @@ def firefox_css(p):
     colour, muted in a window without focus unless pointed at, by Firefox's dark or light scheme."""
     from urllib.parse import quote
     st = p["state"]
-    edge = DECO["glyph_edge"] - (DECO["button_w"] - 16) // 2
+    edge = DECO["edge"]
     mix = lambda a: "color-mix(in srgb, currentColor %g%%, transparent) !important" % round(a * 100, 2)
 
     def glyph(kind, ink):

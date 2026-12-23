@@ -237,7 +237,7 @@ def switch_user(s):
 @symbolic("redshift-status-on", ["redshift-status-on", "night-light", "night-light-on", "redshift"], group="power")
 def night_on(s):
     box(s, 0, 0, 16, 16)
-    body(s, MOON, "highlight")
+    body(s, MOON, "text")
 
 
 @symbolic("redshift-status-off", ["redshift-status-off", "night-light-off", "night-light-disabled"], group="power")

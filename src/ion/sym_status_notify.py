@@ -35,7 +35,7 @@ def bell_unread(s):
 
 @symbolic("notification-progress-active", ["notification-progress-active"], group="notify")
 def bell_progress(s):
-    _bell(s, "highlight")
+    _bell(s, "text")
 
 
 @symbolic("notification-disabled", ["notification-disabled", "notifications-disabled", "notification-inactive-disabled"], group="notify")

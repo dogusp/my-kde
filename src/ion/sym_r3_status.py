@@ -67,7 +67,7 @@ def keyboard_battery(s):
 @symbolic("input-keyboard-virtual-on", ["input-keyboard-virtual-on"], group="r3-status")
 def virtual_on(s):
     box(s, 0, 2, 16, 14)
-    body(s, ext("input-keyboard", "KEYBOARD"), "highlight")
+    body(s, ext("input-keyboard", "KEYBOARD"))
 
 
 @symbolic("input-keyboard-virtual-off", ["input-keyboard-virtual-off"], group="r3-status")

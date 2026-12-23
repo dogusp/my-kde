@@ -42,7 +42,7 @@ PlasmoidItem {
     onExpandedChanged: () => { if (!root.expanded) page = ""; }
 
     // the accent's selected tone, white reads on it (the theme's selection, Pal.selected)
-    readonly property color onColor: Pal.selected(Kirigami.Theme.highlightColor)
+    readonly property color onColor: Pal.control(Kirigami.Theme.highlightColor)
     readonly property color onText: Pal.c("on_accent", Kirigami.Theme.backgroundColor)
     readonly property real gap: {{space_gutter}}
 

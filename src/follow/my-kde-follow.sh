@@ -120,7 +120,6 @@ if [[ "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library)"
 fi
 # terminal (new windows), Kate and KWrite
 w konsolerc "Desktop Entry" DefaultProfile "$pkg.profile"
-w konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$pkg-tabs.css"
 # open terminals too, where a session still uses another of our variants' profiles
 if [[ -n "$qdbus" ]]; then
     for svc in $("$qdbus" | grep -o 'org\.kde\.konsole-[0-9]*'); do
@@ -131,7 +130,8 @@ if [[ -n "$qdbus" ]]; then
         done
     done
 fi
-# GTK apps: our layer in the user's gtk.css (they take it when they start)
+# GTK apps: our layer in the user's gtk.css (they read it at start; GTK4's holds both variants, so open
+# GTK4 windows have switched already, GTK3's switch at their next start)
 [[ -f "$DATA/$NAME/gtk/gtk.py" ]] && python3 "$DATA/$NAME/gtk/gtk.py" apply "$DATA/$NAME/gtk/$pkg.css" >/dev/null 2>&1
 for rc in katerc kwriterc; do w "$rc" "KTextEditor Renderer" "Color Theme" "$shown"; done
 # Freelens and Teams, where install.sh dressed them: their theme file holds both variants of one

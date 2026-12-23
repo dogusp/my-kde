@@ -10,6 +10,7 @@
 #   ./install.sh --accent=blue      switch to one of macOS's accent colours (blue, purple, pink, red,
 #                                   orange, yellow, green, graphite); remembered
 #   ./install.sh --layout           also replace the panel layout (backs up the old one)
+#   ./install.sh --task-bar         add a bar with the open apps at the bottom (--no-task-bar removes it)
 #   ./install.sh --system           also theme the login screen (asks for sudo once)
 #   ./install.sh --uninstall        remove what was installed, restore previous settings
 #                                   (with --system: the login screen too)
@@ -39,6 +40,7 @@ ALL_COMPONENTS=(fonts colors plasma decoration appstyle icons cursors gtk konsol
 DRY_RUN=0
 APPLY=1
 LAYOUT=0
+TASK_BAR=""
 SYSTEM=0
 UNINSTALL=0
 DOCTOR=0
@@ -130,13 +132,15 @@ trap 'exit 130' INT TERM
 
 # ------------------------------------------------------------------ args
 
-usage() { sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; }
 
 for arg in "$@"; do
     case "$arg" in
         --dry-run)   DRY_RUN=1 ;;
         --no-apply)  APPLY=0 ;;
         --layout)    LAYOUT=1 ;;
+        --task-bar)    TASK_BAR=add ;;
+        --no-task-bar) TASK_BAR=remove ;;
         --dock|--no-dock) die "the dock is gone from my-kde (2026-12-21); ./install.sh removes an old one by itself" ;;
         --system)    SYSTEM=1 ;;
         --uninstall) UNINSTALL=1 ;;
@@ -532,6 +536,10 @@ c_decoration() {
     # Our own Aurorae (SVG) decoration, generated from the palette: square window, no outline, no frame,
     # no shadow (2026-12-16), Yaru's glyph buttons. Aurorae ships with Plasma (Fedora: package aurorae).
     local v
+    # KWin 6.8 keeps a theme's sizes (its rc file) by name for the whole session, through the step to
+    # Breeze below too (measured 2026-12-23: the same files under a new name were drawn right)
+    local sizes=0
+    if [[ -f "$DATA/aurorae/themes/$PKG/${PKG}rc" ]] && ! cmp -s "$BUILD/aurorae/$PKG/${PKG}rc" "$DATA/aurorae/themes/$PKG/${PKG}rc"; then sizes=1; fi
     for v in "${PKGS[@]}"; do install_tree "$BUILD/aurorae/$v" "$DATA/aurorae/themes/$v"; done
     (( APPLY )) || return 0
     setcfg kwinrc org.kde.kdecoration2 library "$(aurorae_lib)" org.kde.breeze
@@ -558,6 +566,7 @@ c_decoration() {
         run kwriteconfig6 --notify --file kwinrc --group org.kde.kdecoration2 --key theme "__aurorae__svg__$PKG"
         kwin_reconfigure
         ok "applied"
+        if (( sizes )); then warn "the title bar's new sizes show after you log in again: KWin keeps the old ones until then"; fi
     fi
 }
 
@@ -756,21 +765,18 @@ app_icon_names() {
 }
 
 c_konsole() {
-    local v f tmp; tmp="$(mktemp -d)"
+    local v f
     for v in "${PKGS[@]}"; do
-        for f in "$v.colorscheme" "$v.profile" "$v-tab-close.svg" "$v-tab-close-hover.svg"; do
+        for f in "$v.colorscheme" "$v.profile"; do
             install_tree "$BUILD/konsole/$f" "$DATA/konsole/$f"
         done
-        # the style sheet names its images by absolute path
-        sed "s|@KONSOLE_DIR@|$DATA/konsole|g" "$BUILD/konsole/$v-tabs.css" > "$tmp/$v-tabs.css"
-        install_tree "$tmp/$v-tabs.css" "$DATA/konsole/$v-tabs.css"
     done
-    rm -rf "$tmp"
     (( APPLY )) || return 0
     setcfg konsolerc "Desktop Entry" DefaultProfile "$PKG.profile"
-    # tabs: the open one takes the terminal's colour (new windows pick this up)
-    setcfg konsolerc TabBar TabBarUseUserStyleSheet "true" "false"
-    setcfg konsolerc TabBar TabBarUserStyleSheetFile "file://$DATA/konsole/$PKG-tabs.css"
+    # tabs are the application style's, as Dolphin's: a style sheet of our own (until 2026-12-23) was
+    # read only when Konsole started, so open windows kept it through a dark/light switch
+    setcfg konsolerc TabBar TabBarUseUserStyleSheet "false" "false"
+    delcfg konsolerc TabBar TabBarUserStyleSheetFile
     # option A of the Konsole layout canvas (2026-12-16): one slim toolbar, New Tab and Split View as
     # icons (src/konsole/konsole_ui.py),
     # the tabs only with two or more (Konsole's default), each with its faint close x (taking it off
@@ -823,14 +829,14 @@ c_kate() {
 # GTK apps: Breeze GTK gets its colours from KDE (colors.css); our layer adds the theme's corners,
 # hover, focus and tabs. Both variants' files go to the data folder (the follower switches with
 # them); the active one is written into gtk-3.0 and gtk-4.0 gtk.css between markers (src/gtk/gtk.py).
-# GTK apps read it when they start.
+# GTK apps read it when they start; GTK4's file holds the other variant too, so open windows switch.
 c_gtk() {
     install_tree "$BUILD/gtk" "$DATA/$NAME/gtk"
     (( APPLY )) || return 0
     if (( DRY_RUN )); then
         step "would write the GTK layer into gtk-3.0/gtk.css and gtk-4.0/gtk.css"
     elif [[ -n "$(python3 "$DATA/$NAME/gtk/gtk.py" apply "$DATA/$NAME/gtk/$PKG.css")" ]]; then
-        step "write      ~/.config/gtk-{3,4}.0/gtk.css (our block; GTK apps take it when they start)"
+        step "write      ~/.config/gtk-{3,4}.0/gtk.css (our block; GTK3 apps take it when they start)"
         CHANGED=1
     fi
     # Flatpak GTK apps see neither file from their sandbox: a read-only grant lets them (gtk.py)
@@ -1182,6 +1188,24 @@ c_settings() {
     fi
 }
 
+# The task bar: the open apps on the bottom edge (src/bar/task-bar.js). Panels are only changed when
+# asked for (--task-bar); --layout and the Global Theme page's layout bring it with the top bar.
+TASK_BAR_REMOVE='var n=0;panels().forEach(function(p){p.currentConfigGroup=["General"];if(p.readConfig("myKdeTaskBar","")==="true"){p.remove();n++;}});print("removed:"+n);'
+task_bar() {
+    CURRENT="task bar"
+    local js="$TASK_BAR_REMOVE" out
+    [[ "$1" == add ]] && js="$(sed "s/{{panel_height}}/$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["panel"]["height"])' "$REPO/palette/my-kde.json")/" "$REPO/src/bar/task-bar.js")"
+    if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<$1 the task bar>"; return 0; fi
+    out="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" 2>&1)" || { warn "Plasma refused: $out"; return 0; }
+    case "$out" in
+        *added:*)    ok "the open apps are on a bar at the bottom" ;;
+        *have*)      ok "the task bar is already there" ;;
+        *removed:0*) ok "there was no task bar" ;;
+        *removed:*)  ok "the task bar is gone" ;;
+        *)           warn "Plasma's answer was not expected: ${out:-none}" ;;
+    esac
+}
+
 apply_layout() {
     CURRENT="layout"
     local js="$BUILD/look-and-feel/$LNF_ID/contents/layouts/org.kde.plasma.desktop-layout.js"
@@ -1398,6 +1422,10 @@ uninstall() {
         done
         (( DRY_RUN )) || sleep 2
         run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$js" >/dev/null 2>&1 || true
+    fi
+    # the task bar, wherever it came from (the marker is ours)
+    if grep -q '^myKdeTaskBar=true' "$CONF/plasma-org.kde.plasma.desktop-appletsrc" 2>/dev/null; then
+        run "$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$TASK_BAR_REMOVE" >/dev/null 2>&1 || true
     fi
     # the battery we put in the trays' shown items
     if [[ -s "$STATE/tray-battery" ]]; then
@@ -1717,9 +1745,12 @@ system_uninstall() {
 #   theme stays while a current accent stands on it (pink on Yaru-magenta, green on Yaru-olive,
 #   graphite on Yaru-sage);
 # - the dock (removed 2026-12-21, the user): its panel, its Dock editions of the global themes and
-#   its two widgets (the Downloads stack and the trash).
+#   its two widgets (the Downloads stack and the trash);
+# - Konsole's own tab style sheets and their close buttons (2026-12-23), once no Konsole is open.
 retire_old() {
-    local f n=0 rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc" out
+    local f n=0 rc="$CONF/plasma-org.kde.plasma.desktop-appletsrc" out konsole_open=0
+    # a Konsole still open draws its tabs' close button from the old files; they go once none is
+    pgrep -u "$UID" -x konsole >/dev/null 2>&1 && konsole_open=1
     if (( APPLY )) && grep -q '^myKdeDock=true' "$rc" 2>/dev/null; then
         if (( DRY_RUN )); then run "$QDBUS" org.kde.plasmashell /PlasmaShell evaluateScript "<remove the old dock>"
         else
@@ -1734,11 +1765,13 @@ retire_old() {
         [[ -n "$f" ]] || continue
         if [[ -e "$f" ]]; then run rm -rf "$f"; n=$((n + 1)); fi
         (( DRY_RUN )) || { grep -vxF "$f" "$MANIFEST" > "$MANIFEST.tmp" || true; mv "$MANIFEST.tmp" "$MANIFEST"; }
-    done < <(python3 - "$REPO/palette/my-kde.json" "$MANIFEST" <<'PY'
+    done < <(python3 - "$REPO/palette/my-kde.json" "$MANIFEST" "$konsole_open" <<'PY'
 import json, os, re, sys
 a = json.load(open(sys.argv[1], encoding="utf-8"))["accents"]
 kept_yaru = set(a["yaru"].values())
 pats = [r"org\.mykde\.desktop(\.[a-z]+)*\.dock", r"org\.mykde\.(stack|trash)"]
+if sys.argv[3] == "0":
+    pats.append(r"my-kde(-[a-z]+)*-(tabs\.css|tab-close(-hover)?\.svg)")
 for x in a.get("retired", []):
     x = re.escape(x)
     pats.append(r"my-kde(-light)?-%s(\.colors|\.colorscheme|\.profile|\.theme|-tabs\.css|-tab-close(-hover)?\.svg)?" % x)
@@ -1753,7 +1786,7 @@ for line in open(sys.argv[2], encoding="utf-8"):
 PY
 )
     (( DRY_RUN )) || rm -f "$STATE/edition" "$STATE/bar-elbow"
-    (( n )) && ok "removed $n files of what this release no longer has (Ubuntu's accents, the dock)"
+    (( n )) && ok "removed $n files of what this release no longer has (Ubuntu's accents, the dock, Konsole's tab style)"
     return 0
 }
 
@@ -2169,9 +2202,15 @@ if (( LAYOUT )); then apply_layout
 elif [[ ! -f "$STATE/layout-applied" ]] && (( ! DRY_RUN )); then
     CURRENT="layout"; step "your panels were left as they are: ./install.sh --layout puts in the top bar (backs them up first)"
 fi
+if [[ -n "$TASK_BAR" ]]; then task_bar "$TASK_BAR"; fi
 if (( SYSTEM )); then system_install
 elif [[ -d "$SYS_STATE" ]] && (( ! DRY_RUN )); then
     CURRENT="system"; step "the login screen keeps its own copy: ./install.sh --system brings it up to date"
+    # KDE reads a theme's icons from every folder of its name, so an icon this release no longer writes
+    # still comes from that copy (2026-12-23: the sound's blue wave after it went)
+    if [[ -d "/usr/local/share/icons/$PKG" && -n "$(comm -13 <(cd "$DATA/icons/$PKG" && find . -type f | sort) <(cd "/usr/local/share/icons/$PKG" && find . -type f | sort))" ]]; then
+        warn "old icons of that copy show on your desktop until then"
+    fi
 fi
 
 CURRENT="done"

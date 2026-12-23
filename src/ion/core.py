@@ -344,9 +344,12 @@ def app_svg(key, material, small=False, size=128):
     return d.svg(size)
 
 
-def item_svg(key, material, small=False, size=128):
-    """an item on the 128 canvas; its drawing is expected to fill 0..128 on its long side"""
+def item_svg(key, material, small=False, size=128, accent=None):
+    """an item on the 128 canvas; its drawing is expected to fill 0..128 on its long side. accent: what
+    a folder is drawn in, the default accent's when None"""
     d = AppDoc(material)
+    a = PALETTE["accents"]
+    d.accent = accent or a["colors"][a["default"]]["light" if d.porc else "dark"]
     ITEMS[key]["draw"](d, small)
     return d.svg(size).replace('viewBox="%s"' % APP_VIEWBOX, 'viewBox="0 0 128 128"', 1)
 

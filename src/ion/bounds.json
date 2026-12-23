@@ -177,7 +177,7 @@
    16.0,
    12.0
   ],
-  "digest": "300eb51531e9c200"
+  "digest": "e260e9a9c0ad4ccc"
  },
  "audio-volume-high-danger": {
   "box": [
@@ -186,7 +186,7 @@
    16.0,
    12.0
   ],
-  "digest": "b08153b4c9e8b260"
+  "digest": "9a1d095a23f5e2ea"
  },
  "audio-volume-high-warning": {
   "box": [
@@ -195,7 +195,7 @@
    16.0,
    12.0
   ],
-  "digest": "242f26416c8f691c"
+  "digest": "88fff63e6584110d"
  },
  "audio-volume-low": {
   "box": [
@@ -204,7 +204,7 @@
    16.0,
    12.0
   ],
-  "digest": "c6142bbe29918706"
+  "digest": "35ee310270e5ece6"
  },
  "audio-volume-medium": {
   "box": [
@@ -213,7 +213,7 @@
    16.0,
    12.0
   ],
-  "digest": "ea89bc7b7c0dbd97"
+  "digest": "4875de637b9e5fcc"
  },
  "audio-volume-muted": {
   "box": [
@@ -469,12 +469,12 @@
  },
  "bluetooth-active": {
   "box": [
-   3.0,
    0.0,
-   10.0,
+   0.0,
+   16.0,
    16.0
   ],
-  "digest": "9c253183fdef088e"
+  "digest": "ac903f7de642d7d6"
  },
  "bluetooth-inactive": {
   "box": [
@@ -600,7 +600,7 @@
    12.8,
    16.0
   ],
-  "digest": "e4897bd21303096e"
+  "digest": "60b2ff2a4be6ef90"
  },
  "camera-photo": {
   "box": [
@@ -2067,7 +2067,7 @@
    16.0,
    16.0
   ],
-  "digest": "f86b6d780b733c10"
+  "digest": "36e6f03882386a53"
  },
  "input-keyboard-virtual-hide": {
   "box": [
@@ -2094,7 +2094,7 @@
    16.0,
    12.0
   ],
-  "digest": "8eddda97baec5620"
+  "digest": "fc845385eef23201"
  },
  "input-keyboard-virtual-show": {
   "box": [
@@ -2229,7 +2229,7 @@
    10.0,
    16.0
   ],
-  "digest": "ffe1895016be53c4"
+  "digest": "0a3e84e221d5eeeb"
  },
  "keyboard-layout": {
   "box": [
@@ -2652,7 +2652,7 @@
    12.0,
    16.0
   ],
-  "digest": "5c210daac47ae689"
+  "digest": "74cd19c47405e3d1"
  },
  "microphone-sensitivity-low": {
   "box": [
@@ -2661,7 +2661,7 @@
    12.0,
    16.0
   ],
-  "digest": "8f2f473e7e394a3e"
+  "digest": "96cada33c2b6373b"
  },
  "microphone-sensitivity-medium": {
   "box": [
@@ -2670,7 +2670,7 @@
    12.0,
    16.0
   ],
-  "digest": "9d74eba43a2a2a08"
+  "digest": "f1b815bcf692d037"
  },
  "microphone-sensitivity-muted": {
   "box": [
@@ -2706,7 +2706,7 @@
    16.0,
    16.0
   ],
-  "digest": "62d2a5bf2c8bab20"
+  "digest": "440226b61984c38c"
  },
  "network-mobile-0": {
   "box": [
@@ -2733,7 +2733,7 @@
    16.0,
    12.0
   ],
-  "digest": "8532902760b8f04a"
+  "digest": "6761653e1162ff16"
  },
  "network-mobile-100-locked": {
   "box": [
@@ -2742,7 +2742,7 @@
    16.0,
    12.0
   ],
-  "digest": "47a5c4b1f6789ebf"
+  "digest": "09c46967b801afde"
  },
  "network-mobile-20": {
   "box": [
@@ -2751,7 +2751,7 @@
    16.0,
    12.0
   ],
-  "digest": "26bca1dcbbd439dc"
+  "digest": "39864e18f5dc6812"
  },
  "network-mobile-20-locked": {
   "box": [
@@ -2760,7 +2760,7 @@
    16.0,
    12.0
   ],
-  "digest": "642ea92a32a8981d"
+  "digest": "79fdebc44c528f20"
  },
  "network-mobile-40": {
   "box": [
@@ -2769,7 +2769,7 @@
    16.0,
    12.0
   ],
-  "digest": "6abab6feb02ae35f"
+  "digest": "5b68243d3f77f9f2"
  },
  "network-mobile-40-locked": {
   "box": [
@@ -2778,7 +2778,7 @@
    16.0,
    12.0
   ],
-  "digest": "48327cc61b802f42"
+  "digest": "209eecd2e8d08630"
  },
  "network-mobile-60": {
   "box": [
@@ -2787,7 +2787,7 @@
    16.0,
    12.0
   ],
-  "digest": "7449bcc35eff2341"
+  "digest": "4efc1374674b58ad"
  },
  "network-mobile-60-locked": {
   "box": [
@@ -2796,7 +2796,7 @@
    16.0,
    12.0
   ],
-  "digest": "0482b0a7e58a1a77"
+  "digest": "ec3f1fb6b678a8d5"
  },
  "network-mobile-80": {
   "box": [
@@ -2805,7 +2805,7 @@
    16.0,
    12.0
   ],
-  "digest": "286bb1b14eaf1184"
+  "digest": "8c4cf232898ed203"
  },
  "network-mobile-80-locked": {
   "box": [
@@ -2814,7 +2814,7 @@
    16.0,
    12.0
   ],
-  "digest": "caede25f790d30d8"
+  "digest": "90ed731c5d733ad6"
  },
  "network-mobile-off": {
   "box": [
@@ -2850,7 +2850,7 @@
    16.0,
    14.0
   ],
-  "digest": "a887a49c877a9323"
+  "digest": "14c77e274acb2406"
  },
  "network-wired-activated-limited": {
   "box": [
@@ -2868,7 +2868,7 @@
    16.0,
    14.0
   ],
-  "digest": "8151e37237976582"
+  "digest": "921bf0603b38d7df"
  },
  "network-wired-disconnected": {
   "box": [
@@ -2913,7 +2913,7 @@
    16.0,
    12.0
   ],
-  "digest": "3de63aecb97cd751"
+  "digest": "3f434a09e413eaa7"
  },
  "network-wireless-100-limited": {
   "box": [
@@ -2931,7 +2931,7 @@
    16.0,
    12.0
   ],
-  "digest": "042d6cd6abb482ca"
+  "digest": "16419763b891e926"
  },
  "network-wireless-20": {
   "box": [
@@ -2940,7 +2940,7 @@
    16.0,
    12.0
   ],
-  "digest": "b1c3d39177eaeacc"
+  "digest": "410ae07bedf4dd3c"
  },
  "network-wireless-20-limited": {
   "box": [
@@ -2958,7 +2958,7 @@
    16.0,
    12.0
   ],
-  "digest": "cc47f0c8a7f4ade7"
+  "digest": "51ae798c07c772fe"
  },
  "network-wireless-40": {
   "box": [
@@ -2967,7 +2967,7 @@
    16.0,
    12.0
   ],
-  "digest": "496bd43f12f85171"
+  "digest": "229f0b5a44eb925f"
  },
  "network-wireless-40-limited": {
   "box": [
@@ -2985,7 +2985,7 @@
    16.0,
    12.0
   ],
-  "digest": "6feb4c0b1bc28dc2"
+  "digest": "e575155d8cdbed33"
  },
  "network-wireless-60": {
   "box": [
@@ -2994,7 +2994,7 @@
    16.0,
    12.0
   ],
-  "digest": "a701bcf51f0f31ac"
+  "digest": "9385f90aa191bba6"
  },
  "network-wireless-60-limited": {
   "box": [
@@ -3012,7 +3012,7 @@
    16.0,
    12.0
   ],
-  "digest": "406fef3793e0d1a5"
+  "digest": "5c6daeeeb0ba0a23"
  },
  "network-wireless-80": {
   "box": [
@@ -3021,7 +3021,7 @@
    16.0,
    12.0
   ],
-  "digest": "ae5fd4a79a15c764"
+  "digest": "1539ab9e130eb4fc"
  },
  "network-wireless-80-limited": {
   "box": [
@@ -3039,7 +3039,7 @@
    16.0,
    12.0
   ],
-  "digest": "e3c4f5a97015ebc9"
+  "digest": "2a91617b688e65a9"
  },
  "network-wireless-acquiring": {
   "box": [
@@ -3048,7 +3048,7 @@
    16.0,
    12.0
   ],
-  "digest": "1415630aa9ee45d5"
+  "digest": "1987602d2e600250"
  },
  "network-wireless-disconnected": {
   "box": [
@@ -3102,7 +3102,7 @@
    14.4,
    16.0
   ],
-  "digest": "ff630eeb06549c41"
+  "digest": "e60d8f1df9dcc746"
  },
  "object-flip-horizontal": {
   "box": [
@@ -3309,7 +3309,7 @@
    16.0,
    16.0
   ],
-  "digest": "6ab40cf3fa5a5151"
+  "digest": "7e33cac6c18de1b6"
  },
  "remove-link": {
   "box": [

@@ -28,6 +28,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.dom.minidom
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -338,6 +339,112 @@ def check_glass(name, p):
             if contrast(ink, ground) < 4.5:
                 fail("glass (%s): %s on a %s over %s reads %.2f:1, under 4.5 (opacity.popup %g)"
                      % (name, what, where, behind, contrast(ink, ground), a))
+
+
+def check_folders_and_status():
+    """A folder is drawn in its variant's accent, and the bar's status icons take no accent at all: one
+    colour, the text's (2026-12-23, the user)."""
+    import build as b
+    import ion
+    for key in b.VARIANTS:
+        p = b.load_palette(key)
+        base = os.path.join(BUILD, "icons", p["name"])
+        with open(os.path.join(base, "index.theme"), encoding="utf-8") as f:
+            if "places/scalable" not in f.read():
+                fail("icons %s: the index does not name its folders" % p["name"])
+        with open(os.path.join(base, "places", "scalable", "folder.svg"), encoding="utf-8") as f:
+            got = f.read()
+        want = ion.core.item_svg("folder", "graphite" if p["variant"] == "dark" else "porcelain",
+                                 accent=p["accents"]["colors"][p["accent_name"]][p["variant"]])
+        if got != want:
+            fail("icons %s: the folder is not in the %s accent" % (p["name"], p["accent_name"]))
+        for n in ("network-wireless-100", "network-bluetooth-activated", "audio-volume-high", "redshift-status-on"):
+            if os.path.exists(os.path.join(base, "symbolic", n + ".svg")):
+                fail("icons %s: %s carries the accent; the bar's status icons are one colour" % (p["name"], n))
+        # KDE shortens a missing name within a theme before it asks the parents: no name of Ion may be
+        # caught by a shorter one here (the sidebar's glyphs came out as folders, 2026-12-23)
+        def names(d):
+            return {f[:-4] for _, _, fs in os.walk(d) for f in fs if f.endswith(".svg")}
+        ours = names(base)
+        for n in sorted(names(os.path.join(BUILD, "icons", "my-kde-ion")) - ours):
+            if any(x in ours for x in ion.shorter_names(n)):
+                fail("icons %s: %s is missing, KDE would draw a shorter name's icon for it" % (p["name"], n))
+        for n in ("user-home-symbolic", "folder-red", "folder-download-symbolic"):
+            if n not in ours:
+                fail("icons %s: %s is not beside the accent's folders" % (p["name"], n))
+
+
+def check_button_corner():
+    """The close button is as far from the window's right edge as from its top (2026-12-23, the user)."""
+    import glob
+    for path in glob.glob(os.path.join(BUILD, "aurorae", "*", "*rc")):
+        with open(path, encoding="utf-8") as f:
+            v = dict(l.strip().split("=", 1) for l in f if "=" in l)
+        for m in ("", "Maximized"):
+            if v["TitleEdgeRight" + m] != v["ButtonMarginTop" + m]:
+                fail("%s: the close button is %s px from the right edge, %s from the top" % (rel(path), v["TitleEdgeRight" + m], v["ButtonMarginTop" + m]))
+
+
+def check_union_follows():
+    """An open window must follow a dark/light switch (2026-12-23, the user): Union keeps a widget on
+    the style it was first drawn with, so the style may hold no colour of a variant, only read the
+    scheme's; and the scheme must hold every palette colour the style reads."""
+    import configparser
+    import build as b
+    first = {}
+    for key in b.VARIANTS:
+        p = b.load_palette(key)
+        for name in ("tokens.css", "overrides.css"):
+            path = os.path.join(BUILD, "union", p["name"], "contents", "css", name)
+            with open(path, encoding="utf-8") as f:
+                css = f.read()
+            if re.search(r"#[0-9a-fA-F]{3,8}\b", re.sub(r"/\*.*?\*/", "", css, flags=re.S)):
+                fail("%s: a colour written as a value; read it from the scheme (UNION_SLOTS)" % rel(path))
+            if css != first.setdefault(name, css):
+                fail("%s: differs between variants; open windows would keep the old one's" % rel(path))
+        scheme = configparser.RawConfigParser(strict=True)
+        scheme.optionxform = str
+        with open(os.path.join(BUILD, "color-schemes", p["name"] + ".colors"), encoding="utf-8") as f:
+            scheme.read_string(f.read().replace("][", "/"))
+        for token, slot in b.UNION_SLOTS.items():
+            g, k = b.scheme_key(slot)
+            got = scheme[g.replace("][", "/")].get(k)
+            if got != b._union_value(p, token):
+                fail("%s.colors: %s %s is %s, not the palette's %s" % (p["name"], g, k, got, token))
+
+
+def check_gtk_follows():
+    """GTK4's file holds both variants, the inactive one under prefers-color-scheme, so an open window
+    follows a dark/light switch; GTK3 cannot parse that and gets the active one alone."""
+    gtk_py = os.path.join(BUILD, "gtk", "gtk.py")
+    for css, scheme in (("my-kde.css", "light"), ("my-kde-light.css", "dark"),
+                        ("my-kde-purple.css", "light"), ("my-kde-light-purple.css", "dark")):
+        with tempfile.TemporaryDirectory() as conf:
+            subprocess.run([sys.executable, gtk_py, "apply", os.path.join(BUILD, "gtk", css)], check=True,
+                           env=dict(os.environ, XDG_CONFIG_HOME=conf), stdout=subprocess.DEVNULL)
+            got = {}
+            for d in ("gtk-3.0", "gtk-4.0"):
+                with open(os.path.join(conf, d, "gtk.css"), encoding="utf-8") as f:
+                    got[d] = f.read()
+        other = css.replace("my-kde-light", "my-kde") if scheme == "dark" else css.replace("my-kde", "my-kde-light")
+        with open(os.path.join(BUILD, "gtk", other), encoding="utf-8") as f:
+            want = "@media (prefers-color-scheme: %s) {\n%s\n}" % (scheme, f.read().strip("\n"))
+        if want not in got["gtk-4.0"]:
+            fail("gtk: %s is written without %s under prefers-color-scheme" % (css, other))
+        if "@media" in got["gtk-3.0"]:
+            fail("gtk: gtk-3.0/gtk.css holds an @media block, which GTK3 cannot parse")
+
+
+def check_task_bar():
+    """Every layout brings the task bar, at the top bar's height, with our widget."""
+    import build as b
+    for key in b.VARIANTS:
+        p = b.load_palette(key)
+        path = os.path.join(BUILD, "look-and-feel", p["lnf_id"], "contents", "layouts", "org.kde.plasma.desktop-layout.js")
+        with open(path, encoding="utf-8") as f:
+            js = f.read()
+        if js.count("height = %d;" % p["panel"]["height"]) != 2 or 'addWidget("org.mykde.tasks")' not in js:
+            fail("%s: the task bar is missing or not as tall as the top bar" % rel(path))
 
 
 def check_tray_layout():
@@ -800,20 +907,13 @@ def check_tab_close():
         if not m or 'icon-name: "my-kde-button-close-symbolic"' not in m.group(1):
             fail("%s: a tab's close button does not use Ion's my-kde-button-close (Union draws the icon over "
                  "the whole button, so window-close fills the circle)" % os.path.relpath(f, ROOT))
-    # Konsole: Qt draws ::close-button's image inside the margin and padding, keeping its shape, so a
-    # margin shrank the 16 px circle to 12 (the room comes from the tab's own margins instead)
-    for f in glob.glob(os.path.join(BUILD, "konsole", "*-tabs.css")):
-        css = open(f).read()
-        rule = re.search(r"QTabBar::close-button\s*\{([^}]*)\}", css)
-        if not rule:
-            fail("%s: no QTabBar::close-button rule" % os.path.relpath(f, ROOT))
-        elif re.search(r"\b(margin|padding|border)[\w-]*\s*:", rule.group(1)):
-            fail("%s: QTabBar::close-button has a margin, padding or border, which shrinks its circle "
-                 "below the application style's 16 px" % os.path.relpath(f, ROOT))
-    for f in glob.glob(os.path.join(BUILD, "konsole", "*-tab-close*.svg")):
-        svg = open(f).read()
-        if 'd="%s"' % x not in svg or 'stroke-width="%g"' % width not in svg:
-            fail("%s: not Ion's my-kde-button-close x (%s, width %g)" % (os.path.relpath(f, ROOT), x, width))
+    # Konsole's tabs are Union's: a style sheet of its own is read only when Konsole starts, so a
+    # dark/light switch left open windows with the other variant's tab bar (2026-12-23, the user)
+    if glob.glob(os.path.join(BUILD, "konsole", "*.css")):
+        fail("konsole: a tab style sheet is built again; open windows would not follow a dark/light switch")
+    with open(os.path.join(ROOT, "install.sh"), encoding="utf-8") as f:
+        if 'setcfg konsolerc TabBar TabBarUseUserStyleSheet "false"' not in f.read():
+            fail("install.sh: Konsole's own tab style sheet is not turned off")
     # GTK cannot swap the icon: it scales the app's own x to the same span, from the same numbers
     xs = [float(v) for v in x.replace("M", " ").split()[0::2]]
     want = "scale(%g)" % round((max(xs) - min(xs) + width) / 16, 4)
@@ -1140,6 +1240,11 @@ def main():
         check_symbolic_sheets()
         check_close_icons()
         check_aurorae_strokes()
+        check_folders_and_status()
+        check_task_bar()
+        check_gtk_follows()
+        check_union_follows()
+        check_button_corner()
         check_firefox_theme()
         check_editor_comments()
         check_filled_buttons()

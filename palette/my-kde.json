@@ -65,6 +65,7 @@
   "roles_comment": "Controls (2026-12-21, the user, after a live check of the light variant): knob is the thumb of a switch, a slider and a dial, knob_hover the same pointed at, pressed or on; well the inside of an unchecked check box or radio, well_hover the same pointed at; track a switch that is off. Dark: light thumbs on a grey well, as before. Light: white thumbs and white wells, as macOS's, parted from the window by a soft shadow (opacity.well_shadow), never an edge line; the thumbs in the text colour read heavy, and the grey wells were 1.2 to 1.5:1 on the window.",
   "roles": {
     "editor": "bg2",
+    "field": "bg2",
     "knob": "fg_soft",
     "knob_hover": "fg",
     "well_hover": "border_strong",
@@ -102,6 +103,7 @@
       },
       "roles": {
         "editor": "bg2",
+        "field": "bg2",
         "knob": "bg2",
         "knob_hover": "bg2",
         "well_hover": "border",
@@ -144,6 +146,8 @@
     "press": 0.11,
     "tile_comment": "The Control Center's tiles: the text colour at this opacity over the popup's glass, as macOS's tiles lift off their panel; pointed at, hover is added on top.",
     "tile": 0.06,
+    "task_active_comment": "The task bar's pill of the window in use, the text colour at this opacity; the others rest at the clock's 0.05.",
+    "task_active": 0.17,
     "secondary_comment": "Secondary text on the shell's glass (a tile's second line, a list row's detail): the text colour at this opacity, held to 4.5:1 over the brightest and the darkest thing that can show through (tools/check.py).",
     "secondary": 0.85,
     "title_button_comment": "Window buttons (minimise, maximise, close) in every title bar: a circle in the text colour at this opacity, there at rest too (2026-12-21, the user); pointed at or pressed, hover or press is added on top.",
@@ -174,28 +178,31 @@
     "tolerance": 4
   },
   "panel": {
-    "height": 36
+    "height": 36,
+    "task_width_comment": "The bottom bar's pills (2026-12-23): the widest a window's gets; they narrow together when the bar fills up.",
+    "task_width": 200
   },
 
   "icons": {
-    "comment": "Ion, the theme's own icon set (2026-12-16, the user: our own icons, end to end, every app in one frame, only its inside changes). src/ion draws every icon from these tokens. graphite: the app frame and its parts in the dark variant; porcelain: the same in the light one. ions: the one lit part of an icon, by name; they are the terminal's colours. white and black only mix light and shade.",
+    "comment": "Ion, the theme's own icon set (2026-12-16, the user: our own icons, end to end, every app in one frame, only its inside changes). src/ion draws every icon from these tokens. graphite: the app frame and its parts in the dark variant; porcelain: the same in the light one. ions: the one lit part of an icon, by name; Apple's system colours (2026-12-23). white and black only mix light and shade.",
     "white": "#ffffff", "black": "#000000",
-    "ions": {"blue": "#4c9aff", "green": "#3fcf8e", "violet": "#c58cff", "cyan": "#45d0e0", "red": "#ff6b6b", "amber": "#f2b84b"},
+    "neutral_comment": "2026-12-23, the user, option B of three: the frame and every material are neutral greys of the same lightness as before (they kept the old Ion palette's blue cast on macOS's neutral surfaces), and the ions are Apple's system colours. A folder's colour is the variant's accent (accents.colors), so folders follow it; the ions' blue is for app icons, file types and drives.",
+    "ions": {"blue": "#0091ff", "green": "#30d158", "violet": "#bf5af2", "cyan": "#3cd3fe", "red": "#ff4245", "amber": "#ffb224"},
     "graphite": {
-      "frame": "#20242a", "frame_line": "#040506",
-      "ink": "#0b0d10", "well_line": "#39404a", "silver_top": "#f6f8fa", "silver_bottom": "#a7afbc",
-      "paper_top": "#f4f6f8", "paper_bottom": "#d0d6de", "paper_edge": "#aeb6c2", "key_top": "#6e7786", "key_bottom": "#4b535f",
-      "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#3f4651", "stone": "#8f98a6", "fold": "#aab2be",
-      "text_line": "#9aa2ae", "muted_ink": "#7d8594", "metal_top": "#d5dae2", "metal_bottom": "#828b99", "rib": "#5f6774",
-      "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a", "rim": "#4a525e"
+      "frame": "#242424", "frame_line": "#050505",
+      "ink": "#0d0d0d", "well_line": "#3f3f3f", "silver_top": "#f8f8f8", "silver_bottom": "#aeaeae",
+      "paper_top": "#f6f6f6", "paper_bottom": "#d5d5d5", "paper_edge": "#b5b5b5", "key_top": "#767676", "key_bottom": "#525252",
+      "screen_top": "#151515", "screen_bottom": "#080808", "screen_line": "#454545", "stone": "#979797", "fold": "#b1b1b1",
+      "text_line": "#a1a1a1", "muted_ink": "#858585", "metal_top": "#dadada", "metal_bottom": "#8a8a8a", "rib": "#666666",
+      "knob_dot": "#929292", "night": "#101010", "dusk": "#1f1f1f", "rim": "#515151"
     },
     "porcelain": {
-      "frame": "#e6eaee", "frame_line": "#8c95a3",
-      "ink": "#2a2f37", "well_line": "#b8bfca", "silver_top": "#8e97a5", "silver_bottom": "#5b6371",
-      "paper_top": "#ffffff", "paper_bottom": "#dfe3e9", "paper_edge": "#aeb6c2", "key_top": "#5a626f", "key_bottom": "#3a414b",
-      "screen_top": "#12151a", "screen_bottom": "#07080a", "screen_line": "#2a2f37", "stone": "#aab2be", "fold": "#aab2be",
-      "text_line": "#9aa2ae", "muted_ink": "#7d8594", "metal_top": "#a9b1bd", "metal_bottom": "#6d7583", "rib": "#5f6774",
-      "knob_dot": "#8a93a2", "night": "#0b1117", "dusk": "#14202a", "rim": "#8c95a3"
+      "frame": "#e9e9e9", "frame_line": "#949494",
+      "ink": "#2f2f2f", "well_line": "#bebebe", "silver_top": "#969696", "silver_bottom": "#626262",
+      "paper_top": "#ffffff", "paper_bottom": "#e3e3e3", "paper_edge": "#b5b5b5", "key_top": "#616161", "key_bottom": "#404040",
+      "screen_top": "#151515", "screen_bottom": "#080808", "screen_line": "#2f2f2f", "stone": "#b1b1b1", "fold": "#b1b1b1",
+      "text_line": "#a1a1a1", "muted_ink": "#858585", "metal_top": "#b0b0b0", "metal_bottom": "#747474", "rib": "#666666",
+      "knob_dot": "#929292", "night": "#101010", "dusk": "#1f1f1f", "rim": "#949494"
     },
     "shadow_comment": "The app frame's shadow, as macOS's icons (2026-12-21, the user: the frame read 1.02:1 on the light window and 1.06:1 on the dark bar). The canvas keeps 'margin' units round the 112-unit frame for it; 'spread' rings of one unit each, every one at the material's opacity, stacked so the shade falls off outward, 'offset' units down. A shadow cannot part a dark frame from a near-black ground, so each material's 'rim' edges the frame too: a light graphite on the dark one, as macOS's dark icons (the same day, the user's pick; it was near black and parted the frame from Dolphin's list at 1.16:1). tools/ion.py check holds every ground of both variants to 'min_separation' through the frame, its rim or its shadow, and every symbolic colour, with every accent, to 'min_glyph'.",
     "shadow": {"margin": 6, "offset": 2, "spread": 4, "graphite": 0.11, "porcelain": 0.065, "min_separation": 1.3, "min_glyph": 3.0},

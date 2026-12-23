@@ -124,7 +124,7 @@ def tint(name):
     t = {"blue": ION["blue"], "green": ION["green"], "violet": ION["violet"], "cyan": ION["cyan"], "red": ION["red"],
          "yellow": mix(ION["amber"], WHITE, .1), "amber": ION["amber"], "orange": mix(ION["amber"], ION["red"], .5),
          "brown": mix(ION["amber"], BLACK, .42), "magenta": mix(ION["violet"], ION["red"], .5),
-         "grey": mix(grey, ION["blue"], .14), "black": mix(mix(WHITE, BLACK, .78), ION["blue"], .12)}
+         "grey": grey, "black": mix(WHITE, BLACK, .78)}
     return t[name]
 
 
@@ -137,8 +137,9 @@ FOLDER_OPEN_FRONT = ("M21.4 50H122a6 6 0 0 1 5.8 7.5l-10.9 45.2A12 12 0 0 1 105.
                      "l15.3-45.1A6 6 0 0 1 21.4 50z")
 
 
-def folder(d, small, sym=None, colour="blue", opened=False):
-    c = tint(colour)
+def folder(d, small, sym=None, colour="accent", opened=False):
+    """colour: "accent" (the variant's, 2026-12-23, the user) or a colour of tint(), for the folders that name one"""
+    c = d.accent if colour == "accent" else tint(colour)
     back = d.two(d.deep(c, .3), d.deep(c, .5))
     d.path(FOLDER_OPEN_BACK if opened else FOLDER_BACK, back)
     if opened:

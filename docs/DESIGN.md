@@ -66,8 +66,9 @@ Rules that follow from the table:
   x in a faint circle (since 2026-12-21, see the window buttons below; until then `faint` until
   pointed at) (2026-12-14, option A of the Konsole tabs canvas: the outlined chip in
   the view colour hung between two lines and read as a hovered button; `state.press` was tried and
-  read the same as a hovered neighbour). Konsole's own style sheet first, then Union (Dolphin, Kate,
-  file dialogs); GTK notebooks and the IDEs still draw the outlined chip until the user asks. In Union
+  read the same as a hovered neighbour). Union draws them all (Dolphin, Kate,
+  file dialogs, and Konsole since 2026-12-23: its own style sheet did not follow a dark/light switch in
+  open windows); GTK notebooks and the IDEs still draw the outlined chip until the user asks. In Union
   the open tab keeps its room from the toolbar's line with a 2 px transparent top and bottom border:
   `margin` does nothing on Qt Widgets tabs, and `inset-top` 4 moved the icon 2 px under its text
   (measured on screenshots). Plasma's `widgets/tabbar`
@@ -105,10 +106,9 @@ Rules that follow from the table:
   inside it, Ion's `my-kde-button-close` (x from 5 to 11 on the 16 grid, 1.5 wide; its numbers are
   `BUTTON_CLOSE_*` in `src/ion/sym_status_kit.py`, the one source). Each toolkit is reached its own
   way: Union names Ion's icon (it draws the close icon over the whole button and ignores
-  `icon-size`); Konsole and JetBrains get SVGs drawn from the same numbers; GTK cannot swap an app's
+  `icon-size`), Konsole's too; JetBrains gets SVGs drawn from the same numbers; GTK cannot swap an app's
   icon from CSS, so it scales the app's own x to the same span (its line comes out thinner, about
-  1 px against 1.5). Konsole's room round the circle comes from the tab's margins: Qt sizes the
-  button from the application style and draws the picture inside its own margin. **Limits**: VS
+  1 px against 1.5). **Limits**: VS
   Code's tab close has no themeable shape or resting fill; Dolphin's "+" (new tab) cannot be reached
   in Union 6.8, whose tool buttons carry no parent context, so it stays a plain tool button.
   A notification's close takes the same circle through the icon: Plasma draws it with
@@ -166,6 +166,10 @@ Rules that follow from the table:
   0.7), each the app's own icon and name, and stay off the bar until they ask for attention.
 - **The mouse pointer** is macOS's (ful1e5's "macOS" cursors, black, the store's nearest,
   2026-12-21): not drawn from the palette, chosen once, a later pick of the user's stays.
+- **Task bar** (`org.mykde.tasks`, 2026-12-23): the top bar's twin on the bottom edge (`panel.height`, bg0
+  glass). A pill per window as the clock's: rest 0.05, hover and press on top, the window in use at
+  `state.task_active` with DemiBold text, a window that wants attention in `neutral` at 0.25, a
+  minimised one at 0.7. At most `panel.task_width` wide; under 72 px the icon alone.
 - No dock since 2026-12-21 (from 2026-12-14 an optional one at the left; its notes are in the git
   history).
 - No graphs, meters or animation in the bar itself (mini graphs were tried for usage and dropped as
@@ -199,12 +203,12 @@ section 8.
 
 | Surface | Made by | Notes |
 | --- | --- | --- |
-| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
+| Qt apps (Dolphin, Konsole, Kate, Settings) | Union CSS over Union's Breeze style | **No colour as a value**: write `var(--mk-…)`; `tokens.css` reads each from the KDE colour scheme (`UNION_SLOTS` in `tools/build.py`), because Union keeps an open window's widgets on the style they were first drawn with and only scheme colours follow a dark/light switch (2026-12-23). `src/union/contents/css/overrides.css`; a rule that does not match draws Breeze, so check it live. **Union keeps the first definition of a variable**: our values live in `tokens.css`, imported *before* Breeze; a variable set in `overrides.css` reaches only our own rules |
 | Plasma popups, tray popups, bar | Plasma style SVGs we generate (`build_plasma_style`) + `FallbackTheme=default` | any `widgets/*.svg` we do not ship falls back to **Breeze**; that is how the outlined "All apps" hover appeared. When a Plasma element looks foreign, first check whether we ship that SVG. The same holds for icons: plasmashell looks an icon up in the Plasma style's `icons/<file>.svg` before the icon theme, and a missing file falls back to Breeze's drawing. The bar's frame (`widgets/panel-background.svg`) is filled with the variant's `bg0` itself, not the colour scheme's background, and has no edge line. `widgets/line` is Plasma's separator between a panel and the popup it opened (and between groups in KRunner and tray lists): ours draws nothing (2026-12-21; the panel colour from 2026-12-16 showed as a groove in KRunner once the bar and popups were glass; Breeze's light line before that). `widgets/menubaritem` draws the Global Menu's titles on the bar in the one hover, 3 px in from the bar's edges (2026-12-21; Breeze's was a full-height block in the highlight colour). `install.sh plasma` puts an empty file in our style for each of the installed default style's, so the tray and panel take Yaru from the icon theme (2026-12-14: Breeze's update, clipboard, volume and network icons showed there). Past that file, a name Yaru lacks still falls to Breeze's thin line drawing beside Yaru's: the tray's names (bell, Bluetooth, night light, Wi-Fi strength) are mapped onto Yaru's drawings in `yaru.py`'s `KDE_NAMES` (2026-12-15). Icons apps send to the tray as pictures (Freelens, Slack, Cloudflare WARP) are theirs: no theme reaches them, and unlike macOS's template images nothing makes them one colour; Teams has a one-colour icon of its own, which `apps` selects. `widgets/switch.svg` draws Union's switch, one piece (three pieces left a seam at 1.5); `checkmarks`, `radiobutton`, `lineedit` and `scrollbar` draw Union's check box, radio, text field and thin scroll pill (2026-12-13: Breeze's unchecked radio was nearly invisible). Frames come in `translucent/`, `opaque/` and `solid/`: `solid/` is named directly by the bar when it turns opaque and by PC3 menus, combo box lists and tooltips (with an empty `shadow` frame round them). The check box's frame is `widgets/button`'s; the checkmark element is the whole filled box, since Plasma fades it in over the frame |
 | GTK apps (Firefox's dialogs, GNOME tools) | Breeze GTK, coloured by KDE's `colors.css`, plus our layer `src/gtk/gtk.css` | a marked block in the user's `gtk.css` at user priority: control corners, hover without an outline, tabs like Union's, checked buttons in the selection tint, GTK4 title buttons from KDE's renders of our decoration. **User priority beats specificity against the theme, not within our file**: a broad rule of ours (`headerbar button`) outranks our own `.linked` corners unless kept low. Flatpaks: a read-only grant of both GTK folders (checked 2026-12-13 with a GTK3 Flatpak, both variants). **libadwaita apps** (GTK4 GNOME tools, zenity) ignore Breeze GTK and KDE's `colors.css` (it names only `*_breeze` colours): the layer's GTK4-only part sets libadwaita's custom properties on `:root` from the palette (`--window-bg-color`, `--accent-bg-color`…, text on fills in the editor ground as in VS Code) and maps its corners, which it writes as numbers (18, 15, 12 px), onto our scale. `gtk.py` keeps that part out of GTK3's file, which cannot parse it |
 | Our widgets | QML under `src/plasmoids/` | colours and states only from `Palette.js` |
 | Window frame | Aurorae SVG (`decoration_svg`) | Yaru's window glyphs (`src/yaru/glyphs.json`) in the one hover (close alike), centred title, the title bar in the `header` tone; no shadow, no outline and no side or bottom frame (2026-12-16: KWin's border size `None`, its invisible resize borders stand outside the window) |
-| Terminal | Konsole scheme + tab CSS + its XMLGUI files, toolbars trimmed (`src/konsole/konsole_ui.py`) | hover from `state.hover`, the open tab in the `selection` tint; the tab bar in the `header` tone, tabs only with two or more, a faint close x on each; one toolbar, New Tab and Split View as icons, never none (Konsole crashes on right-click without a toolbar) (2026-12-16) |
+| Terminal | Konsole scheme + its XMLGUI files, tabs by Union, toolbars trimmed (`src/konsole/konsole_ui.py`) | hover from `state.hover`, the open tab in the `selection` tint; the tab bar in the `header` tone, tabs only with two or more, a faint close x on each; one toolbar, New Tab and Split View as icons, never none (Konsole crashes on right-click without a toolbar) (2026-12-16) |
 | Alt+Tab | `src/switcher` QML | the one hover; the chosen preview in a light wash of the highlight |
 | Splash | `src/look-and-feel/contents/splash/Splash.qml` | the theme's mark (Ion's `my-kde-mark-symbolic`, a mask in `fg`) on `bg0`, a 2 px progress line in the accent; no spinner |
 | Window motion | KWin's own effects (`c_settings`) | macOS-like: Scale opens and closes, Magic Lamp minimises as a genie (2026-12-15) |
@@ -241,9 +245,10 @@ Accept these unless the user asks otherwise. Each was probed.
   22.0 and menu button 16.7; the page's title 18.0 / 15.3, search field 5.3 / 8.0, footer buttons
   8.0 / 22.7. All of these are Kirigami's page, header and footer paddings, constants in its QML that
   Union's CSS does not reach, so they stay as KDE has them.
-- **Alignment, window frame** (2026-12-14): the close glyph ends 2 px inside the content line
-  (Aurorae `TitleEdgeRight` 4): at 2 it sat on the line but its hover box touched the window's
-  rounded outline; at 4 the box ends on the frame's inner edge. The title is centred, so the left
+- **Alignment, window frame** (2026-12-23, the user): the close button's circle stands 5 px from the
+  window's right edge, as from its top (Aurorae `TitleEdgeRight`, Firefox's end spacing; GTK's header
+  bars keep 6). Until then its bare glyph was put on the content line, which left the circle 10 px in.
+  The title is centred, so the left
   side has nothing to line up.
 - **Alignment, Plasma's popups** (measured 2026-12-14, the tray's "Status and Notifications",
   logical px from the popup's edge): items 16, the heading 20. The heading's offset is the tray's
@@ -265,7 +270,7 @@ Accept these unless the user asks otherwise. Each was probed.
   KDE's (the portal), lined up with the rest.
 - **Alignment, Konsole** (2026-12-14): the toolbar's first icon, the first tab's title and the
   terminal text all start 12 px in. The terminal's is the profile's `TerminalMargin` (9) plus the
-  view's frame; the tab bar is our style sheet (first tab 3 + 1 + 8). The right side has no text of
+  view's frame; the tab bar is Union's, as Dolphin's (its first title stands 2 px further left, 10 px). The right side has no text of
   its own to line up: the terminal wraps where its columns end.
 - System Settings › Colors: the scheme cards draw their button and list rows with the *active*
   scheme, not the card's, so a light card under a dark theme shows a dark button and near-invisible

@@ -133,7 +133,7 @@ PlasmoidItem {
             text: cell.upper
             color: cell.upperColor
             font.family: "{{mono_font}}"
-            font.pixelSize: Math.round(Kirigami.Theme.smallFont.pixelSize * 0.9)
+            font.pixelSize: Kirigami.Theme.smallFont.pixelSize
             Layout.alignment: Qt.AlignRight
         }
         Text {
@@ -141,7 +141,7 @@ PlasmoidItem {
             text: cell.lower
             color: cell.lowerColor
             font.family: "{{mono_font}}"
-            font.pixelSize: Math.round(Kirigami.Theme.smallFont.pixelSize * 0.9)
+            font.pixelSize: Kirigami.Theme.smallFont.pixelSize
             Layout.alignment: Qt.AlignRight
         }
     }

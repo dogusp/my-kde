@@ -41,7 +41,7 @@ toolbutton.raised {
     /* quieter than an enabled button, halfway to the window: the view colour was white in the
        light variant, so a disabled button stood out brighter than the live ones (2026-12-21) */
     &:disabled {
-        background-color: mix({{bg3}}, {{bg1}}, 0.5);
+        background-color: mix(var(--mk-bg3), var(--mk-bg1), 0.5);
         border-color: transparent;
         color: var(--mk-faint);
     }
@@ -112,13 +112,17 @@ roundbutton.flat {
 
 /* ---- text input ------------------------------------------------------- */
 
+/* a field reads as a field (2026-12-23, the user): the view's colour, white in the light variant as
+   macOS's, inside a soft shadow that is not a line. In the bar's tone it was 1.1:1 from the window and
+   the same as a button */
 textfield,
 textarea,
 spinbox,
 searchfield,
 combobox.editable,
 combobox.flat.editable {
-    background-color: var(--mk-bg0);
+    background-color: var(--mk-field);
+    box-shadow: 0px 0px 2px 0px rgba(0, 0, 0, 0.35);
     border: 1px solid transparent;
 
     &:hovered {
@@ -134,7 +138,8 @@ combobox.flat.editable {
     }
 
     &:disabled {
-        background-color: var(--mk-bg1);
+        background-color: mix(var(--mk-bg1), var(--mk-fg), 0.04);
+        box-shadow: none;
         border: 1px solid transparent;
         color: var(--mk-faint);
     }
@@ -232,7 +237,7 @@ focusframe {
 }
 
 /* ---- tabs ------------------------------------------------------------- */
-/* Document tabs (Dolphin, Kate; Konsole's own bar is in konsole/*-tabs.css) float in the tab bar:
+/* Document tabs (Dolphin, Kate, Konsole) float in the tab bar:
    the open one filled with the selection tint, no frame, the others bare muted text that lift like
    any control under the pointer; no line along the bar, the close x faint until pointed at
    (2026-12-14, option A of the Konsole tabs canvas, after Konsole; before it the open tab was an
@@ -429,22 +434,22 @@ scrollbar {
     }
 
     & > handle {
-        background-color: modify-color({{fg}} set-alpha 0.16);
+        background-color: modify-color(var(--mk-fg) set-alpha 0.16);
         border: none;
         border-radius: 6px;
 
         &:hovered {
-            background-color: modify-color({{fg}} set-alpha 0.3);
+            background-color: modify-color(var(--mk-fg) set-alpha 0.3);
             border: none;
         }
 
         &:pressed {
-            background-color: modify-color({{fg}} set-alpha 0.4);
+            background-color: modify-color(var(--mk-fg) set-alpha 0.4);
             border: none;
         }
 
         &:disabled {
-            background-color: modify-color({{fg}} set-alpha 0.06);
+            background-color: modify-color(var(--mk-fg) set-alpha 0.06);
             border: none;
         }
     }
@@ -455,12 +460,13 @@ scrollbar {
         padding: 2px;
 
         & > handle {
-            background-color: modify-color({{fg}} set-alpha 0.16);
+            background-color: modify-color(var(--mk-fg) set-alpha 0.16);
             border: none;
         }
     }
 }
 
+/* filled in the control blue, as the switches and check boxes beside them (2026-12-23) */
 /* ---- progress and sliders --------------------------------------------- */
 
 progressbar {
@@ -470,7 +476,7 @@ progressbar {
 
     & > track,
     & > chunk {
-        background-color: var(--mk-accent);
+        background-color: var(--mk-control-fill);
         border: none;
         border-radius: 3px;
     }
@@ -483,7 +489,7 @@ rangeslider {
     border-radius: 3px;
 
     & > fill {
-        background-color: var(--mk-accent);
+        background-color: var(--mk-control-fill);
         border: none;
         border-radius: 3px;
     }
@@ -630,13 +636,13 @@ radiodelegate {
 
     &:checked > indicator,
     &.indeterminate > indicator {
-        background-color: {{control_fill}};
+        background-color: var(--mk-control-fill);
         border-color: transparent;
         box-shadow: none;
     }
 
     &:checked:hovered > indicator {
-        background-color: mix({{control_fill}}, {{fg}}, 0.1);
+        background-color: mix(var(--mk-control-fill), var(--mk-fg), 0.1);
         border-color: transparent;
     }
 
@@ -648,14 +654,14 @@ radiodelegate {
         color: var(--mk-faint);
 
         & > indicator {
-            background-color: mix({{bg1}}, {{fg}}, 0.08);
+            background-color: mix(var(--mk-bg1), var(--mk-fg), 0.08);
             border: 1px solid transparent;
             box-shadow: none;
         }
     }
 
     &:checked:disabled > indicator {
-        background-color: mix({{bg1}}, {{fg}}, 0.12);
+        background-color: mix(var(--mk-bg1), var(--mk-fg), 0.12);
         border-color: transparent;
         background-image-mask-color: var(--mk-faint);
     }
@@ -731,7 +737,7 @@ switchdelegate {
 
     &:hovered > indicator {
         border-color: transparent;
-        background-color: mix(var(--mk-track), {{fg}}, 0.12);
+        background-color: mix(var(--mk-track), var(--mk-fg), 0.12);
 
         & > handle {
             border: none;
@@ -740,7 +746,7 @@ switchdelegate {
     }
 
     &:checked > indicator {
-        background-color: {{control_fill}};
+        background-color: var(--mk-control-fill);
         border-color: transparent;
 
         & > handle {
@@ -761,7 +767,7 @@ switchdelegate {
 
         /* the pill stays: in the window's own colour only the knob was left (2026-12-23) */
         & > indicator {
-            background-color: mix({{bg1}}, {{fg}}, 0.1);
+            background-color: mix(var(--mk-bg1), var(--mk-fg), 0.1);
             border-color: transparent;
 
             & > handle {
@@ -773,7 +779,7 @@ switchdelegate {
     }
 
     &:checked:disabled > indicator {
-        background-color: mix({{bg1}}, {{control_fill}}, 0.35);
+        background-color: mix(var(--mk-bg1), var(--mk-control-fill), 0.35);
     }
 }
 
@@ -867,7 +873,7 @@ tableviewdelegate {
     background-color: transparent;
 
     &.alternating-colors {
-        background-color: modify-color({{fg}} set-alpha 0.025);
+        background-color: modify-color(var(--mk-fg) set-alpha 0.025);
     }
 
     &:hovered,
@@ -877,7 +883,7 @@ tableviewdelegate {
     }
 
     &:visual-focus {
-        outline: 1px solid modify-color({{accent}} set-alpha 0.45);
+        outline: 1px solid modify-color(var(--mk-accent) set-alpha 0.45);
     }
 
     &:highlighted,
@@ -932,7 +938,7 @@ headerviewdelegate {
 selectionrectangle {
     color: var(--mk-tint);
     border: 1px solid var(--mk-accent);
-    background-color: modify-color({{accent}} set-alpha 0.18);
+    background-color: modify-color(var(--mk-accent) set-alpha 0.18);
     border-radius: var(--mk-radius-small);
 }
 
@@ -1050,7 +1056,7 @@ dial {
     border: 1px solid transparent;
 
     &:hovered {
-        background-color: mix({{bg3}}, {{fg}}, 0.06);
+        background-color: mix(var(--mk-bg3), var(--mk-fg), 0.06);
         border-color: transparent;
     }
 
@@ -1098,24 +1104,35 @@ chip {
     }
 }
 
+/* a chip's remove button: the small x in a faint circle, as every tab's close (2026-12-23) */
+chip > .indicator,
+chip > .indicator:hovered,
+chip > .indicator:pressed {
+    icon-name: "window-close";
+    icon-width: 16px;
+    icon-height: 16px;
+    background: none;
+    border: none;
+}
+
 /* messages: a tint of their meaning, never a loud frame */
 inlinemessage {
     border-radius: var(--mk-radius-control);
-    background-color: mix({{bg2}}, {{accent}}, 0.14);
+    background-color: mix(var(--mk-bg2), var(--mk-accent), 0.14);
     border: 1px solid transparent;
 
     &[type="positive"] {
-        background-color: mix({{bg2}}, {{positive}}, 0.13);
+        background-color: mix(var(--mk-bg2), var(--mk-positive), 0.13);
         border: 1px solid transparent;
     }
 
     &[type="warning"] {
-        background-color: mix({{bg2}}, {{neutral}}, 0.13);
+        background-color: mix(var(--mk-bg2), var(--mk-neutral), 0.13);
         border: 1px solid transparent;
     }
 
     &[type="error"] {
-        background-color: mix({{bg2}}, {{negative}}, 0.13);
+        background-color: mix(var(--mk-bg2), var(--mk-negative), 0.13);
         border: 1px solid transparent;
     }
 }

@@ -103,7 +103,8 @@ cd my-kde
 | `./install.sh --no-apply` | install files only, keep the active theme |
 | `./install.sh --accent=blue` | switch accent (one of the eight above); remembered like the variant |
 | `./install.sh --light` / `--dark` | switch variant; remembered, so a plain `./install.sh` keeps it. Every variant is installed, so System Settings › Global Theme (or Plasma's light/dark switch) switches everything too: the follower applies what that page cannot (application style, Konsole, Kate, VS Code); JetBrains IDEs follow by themselves |
-| `./install.sh --layout` | also apply the top bar layout |
+| `./install.sh --layout` | also apply the panel layout (the top bar and the task bar) |
+| `./install.sh --task-bar` | add the task bar at the bottom to the panels you have (`--no-task-bar` removes it) |
 | `./install.sh --system` | also theme the login screen (asks for `sudo`; see below) |
 | `./install.sh --doctor` | after a Fedora or Plasma update: what of the theme still holds, and what to run; changes nothing |
 | `./install.sh --uninstall` | remove everything installed, restore previous settings and panels |
@@ -146,6 +147,10 @@ is behind it shows through, blurred, as through macOS's menu bar (so do Plasma's
   network rate down and up, as a menu bar stats app does; a value turns amber above 80 % and red above
   95 %. Click it for graphs of the last three minutes, memory in bytes and a button into System
   Monitor. The numbers come from Plasma's own sensors.
+- **Task bar**: a second bar at the bottom, as tall as the top one, with a pill for every open window of
+  every desktop. Click goes to a window or minimises the one in use, middle click closes it, right click
+  has minimise, maximise and close. New layouts bring it; `./install.sh --task-bar` adds it to the
+  panels you have, `--no-task-bar` removes it.
 
 **Control Center.** The two switches before the clock open one glass popup, as macOS's Control
 Center: Wi-Fi, Bluetooth and Airplane Mode in one tile (click Wi-Fi's name for its networks, in
@@ -182,13 +187,13 @@ tray's settings (Entries) take it off again.
 | kate | generated | `~/.local/share/org.kde.syntax-highlighting/themes/` |
 | vscode (VS Code, Insiders or VSCodium, if present) | generated | an extension, `mykde.my-kde-theme`, through the editor's own `--install-extension` |
 | wallpaper (Obsidian: desktop and lock screen) | `src/wallpaper/` | `~/.local/share/wallpapers/my-kde/` |
-| plasmoids (top bar widgets, the system menu and Force Quit) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
+| plasmoids (the top bar's widgets, the task bar, the system menu and Force Quit) | `src/plasmoids/` | `~/.local/share/plasma/plasmoids/` |
 | switcher (Alt+Tab: window previews in a row) | `src/switcher/` | `~/.local/share/kwin/tabbox/my-kde/` |
 | dolphin (a developer's commander, settings only) | `src/dolphin/` | `~/.config/dolphinrc`, Dolphin's view, toolbar/shortcut, places and window state files; the sidebar's style sheet (`~/.local/share/my-kde/dolphin/`), Dolphin's menu entry with it and a drop-in for `plasma-dolphin.service` |
 | jetbrains (JetBrains IDEs, if any has run) | generated | a theme plugin, `my-kde-theme.jar`, in each IDE's plugins folder |
 | apps (Freelens, Teams for Linux, KeePassXC, Firefox, Chrome, if present) | generated | `~/.local/share/my-kde/apps/`, Freelens' `themes/my-kde.yaml`, Teams' `themes/my-kde/`, Firefox's `chrome/userChrome.css` and `user.js` (a marked block each), one setting each in the others' own config |
 | follow (a theme switch in System Settings reaches every component) | `src/follow/` | `~/.local/share/my-kde/follow/`, `~/.config/systemd/user/my-kde-follow.{path,service}` |
-| lookandfeel (defaults, top bar layout, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.mykde.desktop/` |
+| lookandfeel (defaults, the layout of both bars, splash) | `src/look-and-feel/` | `~/.local/share/plasma/look-and-feel/org.mykde.desktop/` |
 
 Panel applets look an icon up in the Plasma style's `icons/*.svg` before the icon theme, and would
 fall back to Breeze's there: the Plasma style carries an empty file for each, so the tray takes

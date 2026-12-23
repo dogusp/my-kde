@@ -1,4 +1,5 @@
-// my-kde panel layout: one top bar, as macOS's menu bar (2026-12-21).
+// my-kde panel layout: a top bar, as macOS's menu bar (2026-12-21), and the open apps at the bottom
+// (2026-12-23).
 //   left:   system menu | desktop dots | active app | its menus (Plasma's Global Menu)
 //   middle: empty
 //   right:  usage (CPU, memory, network) | system tray | Control Center | clock (a month calendar on click)
@@ -45,3 +46,5 @@ panel.addWidget("org.mykde.controlcenter");      // Wi-Fi, sound, Do Not Disturb
 
 var drawer = panel.addWidget("org.mykde.clockdrawer");   // at the right end, as macOS's clock
 drawer.globalShortcut = "Meta+Space";
+
+// {{task_bar_js}}

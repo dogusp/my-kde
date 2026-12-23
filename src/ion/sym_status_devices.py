@@ -22,7 +22,7 @@ def keyboard(s):
 def keyboard_brightness(s):
     box(s, 0, 0, 16, 16)
     body(s, rr(0, 6, 16, 10, 2) + "".join(rr(x, 8, 2, 2, .5) for x in (2, 5, 9, 12)) + rr(4, 11, 8, 2, .8))
-    line(s, "M8 1v2.2M3.6 1.8l1 1.4M12.4 1.8l-1 1.4", "highlight")
+    line(s, "M8 1v2.2M3.6 1.8l1 1.4M12.4 1.8l-1 1.4", "text")
 
 
 MOUSE = rr(3, 0, 10, 16, 5) + rr(7, 3, 2, 4, 1)
@@ -138,7 +138,7 @@ def webcam(s):
 
 @symbolic("camera-on", ["camera-on"], group="devices")
 def webcam_on(s):
-    _webcam(s, "highlight")
+    _webcam(s, "text")
 
 
 @symbolic("camera-off", ["camera-off", "camera-disabled", "video-off"], group="devices")
@@ -160,4 +160,4 @@ def phone(s):
 def phone_connected(s):
     box(s, 3, 0, 13, 16)
     body(s, PHONE)
-    ev(s, rr(6, 3, 4, 8, .4), "highlight")
+    ev(s, rr(6, 3, 4, 8, .4), "text")

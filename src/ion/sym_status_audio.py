@@ -19,10 +19,10 @@ def _speaker(s):
     body(s, SPEAKER)
 
 
-def _waves(s, lit, outer="highlight"):
+def _waves(s, lit, outer="text"):
     """lit: 0, 1 or 2 waves in the highlight; the absent outer wave is a ghost when the inner one is lit"""
     if lit >= 1:
-        line(s, WAVE1, "highlight")
+        line(s, WAVE1, "text")
     if lit == 2:
         line(s, WAVE2, outer)
     elif lit == 1 and outer == "ghost":
@@ -88,10 +88,10 @@ def _sensitivity(s, top):
     """the capsule fills in the highlight from the foot up to y = top (0 full)"""
     _mic(s, capsule=False)
     if top <= 0:
-        body(s, CAPSULE, "highlight")
+        body(s, CAPSULE, "text")
         return
     ghost(s, "M5 3a3 3 0 0 1 6 0V%gH5z" % top)
-    body(s, "M5 %gH11V7a3 3 0 0 1-6 0z" % top, "highlight")
+    body(s, "M5 %gH11V7a3 3 0 0 1-6 0z" % top, "text")
 
 
 @symbolic("microphone-sensitivity-high", ["microphone-sensitivity-high"], group="audio")

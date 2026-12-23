@@ -9,14 +9,14 @@ from core import WHITE, item, mix, rr
 from items_parts import FOLDER_BACK, FOLDER_FRONT, folder, press, tint
 
 
-def _folder(key, names, sym=None, colour="blue", opened=False):
+def _folder(key, names, sym=None, colour="accent", opened=False):
     @item(key, names, "places")
     def draw(d, small):
         folder(d, small, sym, colour, opened)
     return draw
 
 
-_folder("folder", ["folder", "stock_folder", "folder-blue", "folder-activities"])
+_folder("folder", ["folder", "stock_folder", "folder-activities"])
 _folder("folder-open", ["folder-open", "folder-drag-accept", "folder-visiting"], opened=True)
 
 SPECIAL = [
@@ -71,7 +71,7 @@ for key, sym, names in SPECIAL:
     _folder(key, names, sym)
 
 # Dolphin's "Assign folder colour": the plain folder in another colour
-for c in ("brown", "cyan", "green", "grey", "magenta", "orange", "red", "violet", "yellow"):
+for c in ("blue", "brown", "cyan", "green", "grey", "magenta", "orange", "red", "violet", "yellow"):
     _folder("folder-" + c, ["folder-" + c], colour=c)
 
 

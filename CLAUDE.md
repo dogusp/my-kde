@@ -101,6 +101,7 @@ GTK and our layer over it (`src/gtk/gtk.css`: corners, hover, focus, tabs, GTK4 
 ./install.sh --dry-run          show what would be written and which commands would run, touch nothing
 ./install.sh --no-apply         install files, do not change the active theme
 ./install.sh --light            switch to the light variant (--dark back); remembered
+./install.sh --task-bar         add the task bar at the bottom (--no-task-bar removes it)
 ./install.sh --system           login screen (asks for sudo)
 ./install.sh --layout           also apply the panel layout (with a warning and a backup)
 ./install.sh --uninstall        remove manifest entries, restore backed-up settings
@@ -250,6 +251,30 @@ visible change of direction.
   launcher icon are gone; `--dock` stops with a message. Install takes an existing dock away once
   (`src/retired/dock-remove.js`) and removes its files from the manifest. Everything about the
   dock below is history.
+- **A task bar at the bottom** (2026-12-23, the user: "a tray at the bottom where I see the open programs
+  and click them", then "as tall as the top bar and exactly its design, not icons but wide, side by
+  side"; option A of three designs, a box each; every window its own box). `org.mykde.tasks`, our own
+  widget over Plasma's task model: the clock's pill per window, the one in use stronger, at most
+  200 px wide. Always shown, as long as the screen. Not the dock back: no pins, no launcher, no
+  Downloads or trash. Layouts bring it; existing panels only get it with `--task-bar`.
+- **Icons on the neutral palette** (2026-12-23, the user, option B of three): frames and materials lost
+  the Ion palette's blue cast (same lightness), the ions are Apple's system colours, and **folders
+  follow the accent** (each variant's icon theme holds its folders, and every longer name of Ion beside
+  them: KDE shortens a missing name inside a theme before it asks the parents, so `user-home-symbolic`
+  had become the folder and `folder-red` the plain one). **Status icons are one colour**
+  (the user: "single colour, white"); the Control Center's blue circles stay, blue means on.
+- **Fields, one control blue, chips** (2026-12-23, the user, all four offered): text fields are white in
+  the light variant and darker in the dark one, in a soft shadow (not a line); sliders, progress and
+  the Control Center's toggles take `control_fill`, as switches; a chip's x is a tab's close; the
+  bar's usage text is 9 pt. A tinted default button in Qt Quick alone is not possible: Union reads
+  one style for both toolkits, and Qt Widgets marks Cancel as default too.
+- **A dark/light switch reaches open windows** (2026-12-23, the user: after the Control Center's Dark
+  toggle "not everything changes, I have to apply it again"). Union keeps each widget on the style it
+  was first drawn with, so the application style holds no colour of a variant: it reads all of them
+  from the KDE colour scheme (`UNION_SLOTS`; colours KDE has no role for stand in the unfocused tooltip
+  and Complementary roles). GTK4's `gtk.css` holds both variants. Limits: the text area of an open
+  Kate or KWrite (its automatic theme goes by background and selection colour, and cannot find ours)
+  and GTK3 apps change at their next start.
 - **Dark and light** (2026-12-10 dark only; 2026-12-12 the user asked for a light one too and picked
   option B, "Ion Mist" (its colours superseded by macOS's, 2026-12-21): a soft light grey, `bg0 #d8dce3` … `bg2 #e9ecf0`, `fg #232831`, accent `#2a62bc`;
   never pure white). The light colours live in `palette/my-kde.json` under `variants.light`; every
@@ -385,8 +410,8 @@ visible change of direction.
   no setting for it. Declined on the same canvas: no title bar at all (Konsole's own option), which
   loses the window buttons.
 - **Document tabs: no outline** (2026-12-14, option A of the Konsole tabs canvas): the open tab in
-  the selection tint, no line under the bar, a faint close x. Konsole and Union (Dolphin, Kate, file
-  dialogs) so far; GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).
+  the selection tint, no line under the bar, a faint close x. Union (Dolphin, Kate, file dialogs, and
+  Konsole since 2026-12-23: its own style sheet stayed in the old variant after a dark/light switch) so far; GTK and the IDEs keep the outlined chip until the user asks (docs/DESIGN.md, tabs).
   **A tab's close is a small title bar button** (2026-12-21, the user: "every tab bar does as it
   likes", a standard everywhere; option A of two, "a faint circle under every x", over a hover
   only; on every tab bar the theme draws): a small x in a faint 16 px circle, there at rest too, in
@@ -522,7 +547,8 @@ visible change of direction.
   rounded square (`radius.control`, the theme's one language, option 1 of three, over circles);
   12 px apart they read as three loose tiles ("silly and apart"), so 3 px (option 3 of three;
   declined: back to the hover alone, one rounded group round all three); 26 px was a notch too
-  big; then "very nice, but make it round": circles. Every title bar: Aurorae (and through it
+  big; then "very nice, but make it round": circles. 5 px from the right edge, as from the top
+  (2026-12-23, the user; 10 before). Every title bar: Aurorae (and through it
   GTK's buttons), JetBrains' (at the IDE's own 20 px) and Union's dock and sub-window title bars.
 - **Window title centred** (2026-12-11): the title sits in the middle of the title bar (Aurorae
   `TitleAlignment=Center`).
@@ -649,7 +675,9 @@ visible change of direction.
   (PyCharm and Dolphin side by side), shot in the VM and scaled on Windows into `docs/screenshots/`
   until 2026-12-14 (since 2026-12-15 shot on the Fedora machine itself, on an empty desktop with the tray's own
   apps hidden for the shot, and scaled with ImageMagick to 1920 and 640 px wide; since 2026-12-16 on the 4K screen, 16:9, on
-  an empty virtual desktop of their own with the dock briefly auto-hidden for the plain editions);
+  an empty virtual desktop of their own with the dock briefly auto-hidden for the plain editions;
+  since 2026-12-23 on the laptop's 16:10 screen, 1920x1200 and 640x400, with the task bar held to that
+  desktop for the shot: it lists every desktop's windows, whose titles are private);
   the look-and-feel packages copy them, so System Settings no longer shows Breeze's preview.
   Since 2026-12-14 the Dock editions have their own pair (`*-dock.jpg`): the same scene with the
   windows ending above the dock, which would otherwise hide under them.

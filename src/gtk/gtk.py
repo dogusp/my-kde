@@ -44,6 +44,25 @@ def for_target(block, path):
     return block
 
 
+def other_variant(css):
+    """(path, "light" or "dark") of the same accent's other variant beside this file."""
+    folder, name = os.path.split(css)
+    if name.startswith("my-kde-light"):
+        return os.path.join(folder, "my-kde" + name[len("my-kde-light"):]), "dark"
+    return os.path.join(folder, "my-kde-light" + name[len("my-kde"):]), "light"
+
+
+def with_other(block, css):
+    """GTK reads gtk.css once, at start, so an open GTK4 window kept its colours through a dark/light
+    switch (2026-12-23). The other variant goes in too, under GTK 4.20's prefers-color-scheme, which
+    follows the desktop live; an older GTK skips that part and has the active variant above it."""
+    path, scheme = other_variant(css)
+    other = read(path)
+    if other is None:
+        return block
+    return "%s\n\n@media (prefers-color-scheme: %s) {\n%s\n}" % (block, scheme, other.strip("\n"))
+
+
 def strip(text):
     """The file without our block (and the blank line we put before it)."""
     if BEGIN not in text:
@@ -72,7 +91,10 @@ def apply(css):
     for path in targets():
         old = read(path)
         base = strip(old) if old is not None else IMPORT + "\n"
-        new = base.rstrip("\n") + "\n\n" + BEGIN + "\n" + for_target(block, path) + "\n" + END + "\n"
+        ours = for_target(block, path)
+        if os.path.basename(os.path.dirname(path)) == "gtk-4.0":
+            ours = with_other(ours, css)
+        new = base.rstrip("\n") + "\n\n" + BEGIN + "\n" + ours + "\n" + END + "\n"
         if new != old:
             save(path, new)
             changed = True
