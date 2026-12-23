@@ -43,7 +43,7 @@ Tile {
                         height: width
                         visible: cover.status !== Image.Ready
                         source: "audio-x-generic-symbolic"
-                        opacity: 0.7
+                        opacity: Pal.state.secondary
                     }
                     Image {
                         id: cover
@@ -68,7 +68,7 @@ Tile {
                         Layout.fillWidth: true
                         text: tile.player ? [tile.player.artist, tile.player.identity].filter(s => !!s).join(" · ") : ""
                         font: Kirigami.Theme.smallFont
-                        opacity: 0.7
+                        opacity: Pal.state.secondary
                         elide: Text.ElideRight
                     }
                 }

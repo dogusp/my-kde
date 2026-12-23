@@ -23,7 +23,24 @@ panel.addWidget("org.kde.plasma.appmenu");      // the active app's menus, as on
 panel.addWidget("org.kde.plasma.panelspacer");
 panel.addWidget("org.mykde.sysmon");             // CPU, memory and network
 panel.addWidget("org.mykde.separator");
-panel.addWidget("org.kde.plasma.systemtray");   // install.sh puts the bell in its shown items
+// The tray as the Control Center needs it, from the start: this script also runs when System Settings
+// applies the theme's layout, where install.sh (src/bar/control-center.js) has no part, and the new
+// tray came with every system item and its arrow (2026-12-23). A plugin the tray does not know yet is
+// added by itself, so the ones left out are named as known.
+var tray = panel.addWidget("org.kde.plasma.systemtray");
+var KEPT = ["org.kde.plasma.battery", "org.kde.plasma.cameraindicator", "org.kde.plasma.notifications", "org.kde.plasma.keyboardindicator"];
+var MOVED = [
+    "org.kde.plasma.networkmanagement", "org.kde.plasma.bluetooth", "org.kde.plasma.volume",
+    "org.kde.plasma.brightness", "org.kde.plasma.mediacontroller", "org.kde.kscreen",
+    "org.kde.plasma.devicenotifier", "org.kde.plasma.clipboard", "org.kde.kdeconnect",
+    "org.kde.plasma.vault", "org.kde.plasma.dwellclicker", "org.kde.plasma.weather",
+    "org.kde.plasma.manage-inputmethod", "org.kde.plasma.printmanager", "org.kde.plasma.keyboardlayout"
+];
+tray.currentConfigGroup = ["General"];
+tray.writeConfig("knownItems", KEPT.concat(MOVED));
+tray.writeConfig("extraItems", KEPT);
+tray.writeConfig("shownItems", ["org.kde.plasma.notifications", "org.kde.plasma.battery"]);
+tray.writeConfig("disabledStatusNotifiers", ["Xwayland Video Bridge"]);
 panel.addWidget("org.mykde.controlcenter");      // Wi-Fi, sound, Do Not Disturb… as macOS's
 
 var drawer = panel.addWidget("org.mykde.clockdrawer");   // at the right end, as macOS's clock

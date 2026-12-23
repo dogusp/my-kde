@@ -1952,6 +1952,16 @@ PY
     # the dock an earlier release added: ./install.sh takes it away (retire_old)
     [[ "$have" == *dock* ]] && doc_bad "the old my-kde dock is still there: ./install.sh removes it"
     [[ ( "$have" == *bar* || ! -f "$STATE/layout-applied" ) && "$have" != *dock* ]] && ok "the panels are ours${have:+ ($have)}"
+    # a bar made anew (System Settings applying the theme's layout, a reset) is not in the once-per-bar
+    # record, so its tray may hold the system items the Control Center took, and its arrow
+    # (2026-12-23). A bar recorded there is the user's to change.
+    local stray
+    stray="$("$QDBUS" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+        'panels().forEach(function(p){if(!p.widgets("org.mykde.clockdrawer").length)return;p.widgets("org.kde.plasma.systemtray").forEach(function(t){t.currentConfigGroup=["General"];if(String(t.readConfig("extraItems","")).indexOf("org.kde.plasma.networkmanagement")>=0)print(p.id+" ");});});' 2>/dev/null || true)"
+    for line in $stray; do
+        cut -d: -f2 "$STATE/control-center" 2>/dev/null | grep -qx "$line" \
+            || doc_bad "the bar was made anew and its tray holds the items the Control Center took: ./install.sh plasma takes them out"
+    done
 
     CURRENT="files"
     # installed copies against a fresh build: an install that did not finish, or a git pull without one

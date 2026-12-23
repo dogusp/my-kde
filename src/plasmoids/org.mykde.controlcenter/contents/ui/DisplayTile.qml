@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
+import "Palette.js" as Pal
 import org.kde.kcmutils as KCMUtils
 import org.kde.plasma.workspace.dbus as DBus
 
@@ -79,7 +80,7 @@ Tile {
                 implicitWidth: Kirigami.Units.iconSizes.small
                 implicitHeight: implicitWidth
                 source: "brightness-high-symbolic"
-                opacity: 0.7
+                opacity: Pal.state.secondary
             }
             NotchSlider {
                 id: slider

@@ -17,6 +17,7 @@ var MOVED = [
     "org.kde.plasma.vault", "org.kde.plasma.dwellclicker", "org.kde.plasma.weather",
     "org.kde.plasma.manage-inputmethod", "org.kde.plasma.printmanager", "org.kde.plasma.keyboardlayout"
 ];
+var SHOWN = ["org.kde.plasma.notifications", "org.kde.plasma.battery"];
 var SNI_OFF = "Xwayland Video Bridge";
 var done = ",DONE,", out = [];
 
@@ -54,6 +55,12 @@ panels().forEach(function (p) {
             return true;
         });
         if (taken.length) t.writeConfig("extraItems", kept);
+        // the bell and the battery always show: passive (no notifications, plugged in) they would go
+        // behind the arrow. Only --layout put the bell here before, so a bar System Settings made
+        // kept its arrow (2026-12-23)
+        var shown = list(t, "shownItems");
+        var missing = SHOWN.filter(function (x) { return shown.indexOf(x) < 0; });
+        if (missing.length) t.writeConfig("shownItems", shown.concat(missing));
         var off = list(t, "disabledStatusNotifiers"), sni = "-";
         if (off.indexOf(SNI_OFF) < 0) {
             off.push(SNI_OFF);

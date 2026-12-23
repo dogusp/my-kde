@@ -200,6 +200,8 @@ visible change of direction.
   - **Glass, always**: the bar and Plasma's popups are translucent and blurred all the time, as
     macOS's menu bar (the Plasma style turns `AdaptiveTransparency` off: with it the bar went opaque
     under a maximised window, and Plasma then drew its popups solid, so the glass never showed).
+    **Dark popups at 0.90** (2026-12-23, the user, after an end-to-end review; 0.74 before): over a
+    white page the text read 4.0:1 and secondary text 2.2:1; `check.py` now measures the glass.
     Konsole is translucent with blur. **The light glass is frosted** (2026-12-21, the user, after a
     live check: KRunner and the Control Center showed the windows behind them as red and green
     stains, the light terminal the wallpaper as smudges): light popups at 0.94, the light terminal

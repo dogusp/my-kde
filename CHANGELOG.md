@@ -6,6 +6,24 @@ All notable changes to this project are written down here. The format follows
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-23
+
+### Changed
+
+- Dark popups (the Control Center, the calendar, KRunner, notifications) are 90 % opaque instead of
+  74 %, and secondary text on the shell's glass is a step stronger: over a white page they read
+  4.0:1 and 2.2:1. The static checks now measure text on the glass over white and black.
+
+### Fixed
+
+- A bar made anew (System Settings applying the theme's layout, a reset) no longer brings the tray's
+  arrow and the system items the Control Center took back: the layout script sets the tray itself,
+  the bell and the battery always show, and `--doctor` names a bar that still needs it.
+- A disabled switch keeps its track, and a disabled switch that is on keeps a faint accent; disabled
+  check boxes and radio buttons keep their box. They were drawn in the window's own colour.
+- The static checks pass on a fresh clone (the Firefox check ran before the build), a release checks
+  from an empty `build/`, and `release.sh publish` waits for CI and says what it found.
+
 ## [2.8.0] - 2026-12-21
 
 ### Added

@@ -75,7 +75,7 @@ MouseArea {
             visible: text !== ""
             text: toggle.detail
             font: Kirigami.Theme.smallFont
-            opacity: 0.7
+            opacity: Pal.state.secondary
             elide: Text.ElideRight
         }
     }

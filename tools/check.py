@@ -293,6 +293,7 @@ def check_contrast():
         p, name, c = v, v["name"], v["colors"]
         check_status(name, c)
         check_night_light(name, c)
+        check_glass(name, p)
         # the keyboard focus ring (accent at state.focus over the ground): WCAG 2.2 wants 3:1 for a
         # focus indicator against what is next to it
         a = p.get("state", {}).get("focus", 0)
@@ -318,6 +319,44 @@ def check_contrast():
             if low and contrast(col, ground) < low:
                 fail("contrast (%s): terminal colour %d (%s) is %.2f on the terminal ground, needs %.1f"
                      % (name, i, col, contrast(col, ground), low))
+
+
+def check_glass(name, p):
+    """Text on the shell's glass over the worst thing that can show through it, white behind a dark
+    popup and black behind a light one: at 0.74 a white page took the dark popups' secondary text
+    to 2.2:1 and no check knew (2026-12-23)."""
+    c, a = p["colors"], p["opacity"]["popup"]
+    over = lambda top, under, k: "#%02x%02x%02x" % tuple(
+        round(int(top[i:i + 2], 16) * k + int(under[i:i + 2], 16) * (1 - k)) for i in (1, 3, 5))
+    for behind in ("#ffffff", "#000000"):
+        popup = over(c["raised"], behind, a)
+        tile = over(c["fg"], popup, p["state"]["tile"])   # the Control Center's cards
+        for what, ink, where, ground in (
+                ("fg", c["fg"], "popup", popup), ("muted_glass", c["muted_glass"], "popup", popup),
+                ("fg", c["fg"], "tile", tile),
+                ("fg at state.secondary", over(c["fg"], tile, p["state"]["secondary"]), "tile", tile)):
+            if contrast(ink, ground) < 4.5:
+                fail("glass (%s): %s on a %s over %s reads %.2f:1, under 4.5 (opacity.popup %g)"
+                     % (name, what, where, behind, contrast(ink, ground), a))
+
+
+def check_tray_layout():
+    """The layout script and control-center.js leave the same items out of the tray: a bar made by
+    System Settings' Global Theme page only runs the first (2026-12-23)."""
+    items = lambda f: set(re.findall(r'"(org[^"]+)"', re.search(r"var MOVED = \[(.*?)\];", open(
+        os.path.join(ROOT, "src", *f), encoding="utf-8").read(), re.S).group(1)))
+    a = items(("bar", "control-center.js"))
+    b = items(("look-and-feel", "contents", "layouts", "org.kde.plasma.desktop-layout.js"))
+    if a != b:
+        fail("the layout's tray and src/bar/control-center.js differ: %s" % ", ".join(sorted(a ^ b)))
+    # the bell and the battery in both, or the passive one goes behind the arrow
+    for f, pat in ((("bar", "control-center.js"), r"var SHOWN = \[(.*?)\];"),
+                   (("look-and-feel", "contents", "layouts", "org.kde.plasma.desktop-layout.js"),
+                    r'writeConfig\("shownItems", \[(.*?)\]')):
+        m = re.search(pat, open(os.path.join(ROOT, "src", *f), encoding="utf-8").read(), re.S)
+        for item in ("org.kde.plasma.notifications", "org.kde.plasma.battery"):
+            if not m or item not in m.group(1):
+                fail("%s does not keep %s shown in the tray" % (f[-1], item))
 
 
 def check_sources():
@@ -1085,7 +1124,7 @@ def main():
     check_dolphin_sidebar_width()
     check_accent_picker()
     check_chrome_theme()
-    check_firefox_theme()
+    check_tray_layout()
     first = build()
     if first is not None:
         second = build()
@@ -1101,6 +1140,7 @@ def main():
         check_symbolic_sheets()
         check_close_icons()
         check_aurorae_strokes()
+        check_firefox_theme()
         check_editor_comments()
         check_filled_buttons()
         check_selection_status()

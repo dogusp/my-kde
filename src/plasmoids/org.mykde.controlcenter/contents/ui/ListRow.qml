@@ -62,14 +62,14 @@ MouseArea {
                 visible: text !== ""
                 text: row.detail
                 font: Kirigami.Theme.smallFont
-                opacity: 0.7
+                opacity: Pal.state.secondary
                 elide: Text.ElideRight
             }
         }
         PC3.Label {
             visible: row.opens
             text: "\u203a"
-            opacity: 0.7
+            opacity: Pal.state.secondary
         }
         PC3.BusyIndicator {
             visible: row.busy

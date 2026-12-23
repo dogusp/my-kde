@@ -107,7 +107,9 @@ EOF
         sed -i "0,/^## \[Unreleased\]\$/s//## [Unreleased]\n\n## [$v] - $today/" "$CHANGELOG"
     fi
 
-    say "static checks"
+    # from an empty build/, as CI and a fresh clone: 2.8.0 passed here on an old build/ and failed there
+    say "static checks, from an empty build/"
+    rm -rf "$ROOT/build"
     python3 tools/check.py
     bash -n install.sh
     if command -v shellcheck >/dev/null; then shellcheck --severity=warning install.sh; fi   # as CI does
@@ -153,6 +155,16 @@ EOF
     git push -q origin "v$v"
     say "pushed main and v$v"
     gh release create "v$v" --title "my-kde $v" --notes "$notes"
+    # the release is done only when CI says so (2.8.0 stood red and nobody looked)
+    local id="" i
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        id="$(gh run list --commit "$(git rev-parse HEAD)" --limit 1 --json databaseId --jq '.[0].databaseId' 2>/dev/null || true)"
+        [[ -n "$id" ]] && break
+        sleep 3
+    done
+    if [[ -z "$id" ]]; then say "warning: no CI run found for this commit; look at the Actions page"
+    elif gh run watch "$id" --exit-status >/dev/null 2>&1; then say "CI is green"
+    else say "CI FAILED: gh run view $id --log-failed"; return 1; fi
     [[ -z "$(git status --porcelain)" ]] || say "warning: the working tree is not clean after the release"
 }
 

@@ -648,13 +648,14 @@ radiodelegate {
         color: var(--mk-faint);
 
         & > indicator {
-            background-color: var(--mk-bg1);
+            background-color: mix({{bg1}}, {{fg}}, 0.08);
             border: 1px solid transparent;
+            box-shadow: none;
         }
     }
 
     &:checked:disabled > indicator {
-        background-color: var(--mk-bg3);
+        background-color: mix({{bg1}}, {{fg}}, 0.12);
         border-color: transparent;
         background-image-mask-color: var(--mk-faint);
     }
@@ -758,15 +759,21 @@ switchdelegate {
     &:disabled {
         color: var(--mk-faint);
 
+        /* the pill stays: in the window's own colour only the knob was left (2026-12-23) */
         & > indicator {
-            background-color: var(--mk-bg1);
+            background-color: mix({{bg1}}, {{fg}}, 0.1);
             border-color: transparent;
 
             & > handle {
                 background-color: var(--mk-faint);
                 border: none;
+                box-shadow: none;
             }
         }
+    }
+
+    &:checked:disabled > indicator {
+        background-color: mix({{bg1}}, {{control_fill}}, 0.35);
     }
 }
 

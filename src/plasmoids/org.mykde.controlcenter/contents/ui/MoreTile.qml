@@ -8,6 +8,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "Palette.js" as Pal
 import org.kde.plasma.components as PC3
 
 Tile {
@@ -32,7 +33,7 @@ Tile {
             visible: root.backgroundApps.length > 0
             text: i18n("In the Background")
             font: Kirigami.Theme.smallFont
-            opacity: 0.7
+            opacity: Pal.state.secondary
         }
         Repeater {
             model: root.backgroundApps

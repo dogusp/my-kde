@@ -46,13 +46,13 @@ RowLayout {
                 Layout.fillWidth: true
                 text: heading.link
                 font: Kirigami.Theme.smallFont
-                opacity: 0.7
+                opacity: Pal.state.secondary
                 elide: Text.ElideRight
             }
             PC3.Label {
                 text: "\u203a"
                 font: Kirigami.Theme.smallFont
-                opacity: 0.7
+                opacity: Pal.state.secondary
             }
         }
     }
